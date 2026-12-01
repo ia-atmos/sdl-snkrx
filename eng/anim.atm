@@ -87,7 +87,7 @@ task Springs (...) {
 ;; `dur` (its fields may overshoot the values by a tick).
 task Tween (dur, target, source, method) {
     pin from = []
-    loop k, _ in source {
+    loop k in source {
         set from@k = target@k
     }
     val f = method || linear
@@ -109,7 +109,7 @@ task Tween (dur, target, source, method) {
 ;; overshoot the values: `doc/relaxed.md`.)
 task TweenReal (dur, target, source, method) {
     pin from = []
-    loop k, _ in source {
+    loop k in source {
         set from@k = target@k
     }
     val f = method || linear

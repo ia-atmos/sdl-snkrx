@@ -16,7 +16,7 @@
 ;; The images of the classes, by name.
 pin CLASS_IMAGES = do {
     val t = []
-    loop k, _ in CLASS_SETS {
+    loop k in CLASS_SETS {
         set t@k = image(k)
     }
     t

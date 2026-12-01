@@ -49,6 +49,8 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #38 | loading the state copies field by field into the tables the engine shares (`src/save.atm:37`) | excerpt, bad | shown 2026-11-26: needs a merge into an existing table (`X.merge`, or a load into a table), or the engine not sharing `STATE.volume`; fixed (author's suggestion): the engine reads `STATE.volume` itself (`state.atm` comes before the engine), `VOLUME` is gone, and loading is `set STATE = load("state.atm") || STATE` |
 | #39 | the stars' pool bound to its context: `pin ss = in eng.on(STARS), tasks()` (`src/shared.atm:79`) | excerpt, good | shown 2026-11-26 |
 | #40 | Durations as time, not seconds times `1s` | work | done: 48 `await(secs(...))` to none, 2 commented `secs` (`HitCircle`, `SteeringImpulse`, which also pass seconds to `Tween`); R4 in `doc/relaxed.md`; the change of `chars2` was a rounding, not the name of a function: `secs(8*0.1 + 0.5 + 0.75)` is 2049999 us, a tick short of `800ms + 1250ms`; the walks of tables are in the order of insertion (`doc/compiler.md` 11), and no walk depends on names or addresses (43 tests identical twice, and with two unused globals) |
+| #41 | the classes of a party counted straight from the data, with no flags (`src/classes.atm:28-32`) | excerpt, good | shown 2026-12-01 |
+| #42 | a walk over keys only, written `loop k, _ in CLASS_SETS` | excerpt, minor | shown 2026-12-01: not bad, only wordy; with one variable a loop over a table already gives the key (`loop k in T`, checked); fixed in 4 places (`src/shop.atm:19`, `src/classes.atm:25`, `eng/anim.atm:90,112`), 43 tests identical |
 
 ## Items
 

@@ -22,7 +22,7 @@ func unit_level (u) {
 ;; The number of units of each class.
 func class_counts (units) {
     val n = []
-    loop k, _ in CLASS_SETS {
+    loop k in CLASS_SETS {
         set n@k = 0
     }
     loop _, u in units {
