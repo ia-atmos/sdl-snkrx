@@ -15,6 +15,7 @@ where it was seen, and its status.
 | 7 | A spawn in a loop or an `if` ends with its block, silently | caught at `3cc4855`: a compile error when the spawn ends its block; it found 3 more in the port |
 | 8 | A time await splits the time of the tick for every task | by design of the runtime, as far as the port knows; the port integrates on `:clock`, so a tick can take two steps (a question for the author) |
 | 9 | The new rules of `pin` | migrated at `3a6ffe9`, tests identical; three strange cases and one workaround (shared springs) left |
+| 11 | The walk of a table is in the order of insertion | by design (manual, `:table`); no change asked: the walks of the port are deterministic, and a time made from a float can be a microsecond short |
 
 The port followed `main` of the compiler; it was at `995c3b2` when the
 three fixes arrived. It is now pinned at `44dbe47` (`tools/setup.sh`),
@@ -796,3 +797,40 @@ sound, `-O2`, three runs alternated) takes 2.985 s against 2.937 s
 (2.985, 3.076, 2.927 against 3.037, 2.937, 2.767), within the spread of
 the runs; the 40 tests are identical, and with `ATMOS_ASAN=1` no test
 reports a leak.
+
+## 11. The walk of a table is in the order of insertion
+
+Seen at `7a15cdc` (sdl-snxkx#40). In Lua, `pairs` walks the hash part of
+a table in an order that depends on the hashes and the sizes of the
+table, and for keys that are tables or functions, on their addresses.
+Atmos is not Lua: its tables (`rt/tab.c`) keep their entries in an
+array in the order they were inserted, with a separate index for the
+lookup; a removed key leaves a hole that a rehash compacts, in order.
+The manual says it (`:table`: "the other keys and values of a table, in
+the order they were inserted"). The hash of a key, an address for a
+table, chooses only a slot of the index, never the order of a walk.
+
+So the walks of the port are deterministic. Measured on `main` at
+`e78d453`: `chars2` gives the same trace and screenshots with an unused
+global function (6 names, in 4 files: 24 copies), with `scale` renamed
+(3 names), and with `MALLOC_PERTURB_` at 0, 85, 165, and 255; the 43
+tests give the same results twice, and once with an unused function in
+`src/shared.atm` and an unused vector in `src/snake.atm`.
+
+The change of `chars2` that #40 attributed to the name `scale` came from
+a rounding instead: `WaveGroup` awaited `secs(n*0.1 + 0.5 + 0.75)`,
+which for the first wave (`n` = 8) is `math.floor(2.05 * 1000000)` =
+2049999 us, and now awaits `n*100ms + 1250ms`, 2050000 us. 2.05 s is
+exactly 123 ticks of 1/60 s, so the group ended one tick later, and the
+random draws after it moved. In a copy of `c17c92e`, putting back only
+that line gives the trace of `373cee3`; renaming `scale` to `zzzzz` in
+`c17c92e` changes nothing. The other conversions of `c17c92e` that
+differ by a microsecond (`scale(6s, 1.2)` is 7200000 us, where
+`secs(6*1.2)` was 7199999; the attack of an elite of level 7, 17, 23 to
+25, 31, 32, 54, 55, 62 or 66) do not show in the tests.
+
+No change is asked. A clock computed from a float is the place where a
+microsecond can go: `math.floor(x * 1s)` rounds down a product that is
+just short of a whole number. The port now writes durations as clock
+literals and integers (R4 of `relaxed.md`), so `secs` is left in two
+places only.

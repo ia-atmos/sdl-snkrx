@@ -48,7 +48,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #37 | an action of the input is one record, its count and its start together (`src/input.atm:9`) | excerpt, good | shown 2026-11-26 |
 | #38 | loading the state copies field by field into the tables the engine shares (`src/save.atm:37`) | excerpt, bad | shown 2026-11-26: needs a merge into an existing table (`X.merge`, or a load into a table), or the engine not sharing `STATE.volume`; fixed (author's suggestion): the engine reads `STATE.volume` itself (`state.atm` comes before the engine), `VOLUME` is gone, and loading is `set STATE = load("state.atm") || STATE` |
 | #39 | the stars' pool bound to its context: `pin ss = in eng.on(STARS), tasks()` (`src/shared.atm:79`) | excerpt, good | shown 2026-11-26 |
-| #40 | Durations as time, not seconds times `1s` | work | done: 48 `await(secs(...))` to none, 2 commented `secs` (`HitCircle`, `SteeringImpulse`, which also pass seconds to `Tween`); R4 in `doc/relaxed.md`; found: the run of `chars2` depends on the name of a new global function |
+| #40 | Durations as time, not seconds times `1s` | work | done: 48 `await(secs(...))` to none, 2 commented `secs` (`HitCircle`, `SteeringImpulse`, which also pass seconds to `Tween`); R4 in `doc/relaxed.md`; the change of `chars2` was a rounding, not the name of a function: `secs(8*0.1 + 0.5 + 0.75)` is 2049999 us, a tick short of `800ms + 1250ms`; the walks of tables are in the order of insertion (`doc/compiler.md` 11), and no walk depends on names or addresses (43 tests identical twice, and with two unused globals) |
 
 ## Items
 
@@ -219,8 +219,17 @@ duration to `Tween`, which takes seconds (converting `Tween` and its 32
 callers to time would remove them). The random draws as integers left
 all 43 tests identical. Found: adding the function `scale` alone
 changes the run of `chars2` from wave 2 on, and the same function named
-`zzzzz` does not (measured in copies of the tree, one group of the
-changes left out at a time, then the function alone): the order of
-something in the run depends on the layout of the globals, not on the
-program. `chars2` still shows its crits, barrages, critters, automatons
-and clear.
+`zzzzz` does not. Not so (re-measured): renaming `scale` in `c17c92e`,
+adding it alone to `373cee3`, and 24 unused globals in 4 files on
+`e78d453` leave `chars2` identical. The change came from `WaveGroup`:
+`secs(n*0.1 + 0.5 + 0.75)` for `n` = 8 was 2049999 us, a microsecond
+short of 123 ticks, and `n*100ms + 1250ms` is 2050000, so the first
+group ends a tick later; putting back that line alone in `c17c92e`
+gives the old trace. The walks of tables in Atmos are in the order of
+insertion (`rt/tab.c`, the manual's `:table`), not Lua's order of hash:
+the map walks of the game (`CLASS_SETS` in `shop.atm:19`,
+`classes.atm:25,40`; `stat_multipliers` in `unit.atm:106`; the fields
+of a tween in `eng/anim.atm:90-121`; `class_levels` in
+`classes.atm:69`) only fill or count, and nothing in the port sorts or
+keys by an address. `doc/compiler.md` 11. `chars2` still shows its
+crits, barrages, critters, automatons and clear.
