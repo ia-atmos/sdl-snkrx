@@ -182,21 +182,21 @@ task EliteAttack (A, e, fx, shots) {
     pin fxs = tasks()
     match e.elite {
         "speed_booster" => {
-            await(secs(rfloat(16, 24)))
+            await(rint(16s, 24s))
             hit(e, 10000)
             await false
         }
         "exploder" => {
-            await(secs(rfloat(16, 24)))
+            await(rint(16s, 24s))
             hit(e, 10000)
             await false
         }
         "shooter" => {
-            await(secs(rfloat(2, 4)))
+            await(rint(2s, 4s))
             set e.aiming += 1
             loop {
                 ;; as `set_every_multiplier('shooter', ...)` of the update
-                await(secs(rfloat(4, 6)*(1 - math.min(e.level*0.02, 0.25))))
+                await(scale(rint(4s, 6s), 1 - math.min(e.level*0.02, 0.25)))
                 ;; not while silenced or stunned
                 loop i in (if e.silenced || e.stunned => 0 => 3) {
                     if i > 0 {
@@ -271,7 +271,7 @@ task EliteAttack (A, e, fx, shots) {
         }
         "tank" => loop {
             ;; it pushes the closest enemy toward the leader
-            await(secs(rfloat(3, 5)*remap(A.ng || 0, 0, 5, 1, 0.75)))
+            await(scale(rint(3s, 5s), remap(A.ng || 0, 0, 5, 1, 0.75)))
             if !(e.silenced || e.stunned) {
                 val o = closest_enemy(A, e.x, e.y, 64, [e])
                 val l = A.units@0

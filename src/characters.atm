@@ -309,7 +309,7 @@ task Sentry (A, u, fx, shots) {
         await 15s
     } with {
         loop {
-            await(secs(rfloat(2.75, 3.5)*(if u.level == 3 => 0.75 => 1)))
+            await(scale(rint(2750ms, 3500ms), if u.level == 3 => 0.75 => 1))
             spawn @fx HfxUse(s.hit, 0.25, 200, 10)
             var r = s.r
             loop in 4 {
@@ -552,10 +552,10 @@ task Character (A, u, fx, shots) {
             pin tk = [ t=0 ]
             loop {
                 await Every(u, 4, tk)
-                spawn @acts DotAttack(A, u, 42, [duration=secs(rfloat(12, 16))], fx, 0)
+                spawn @acts DotAttack(A, u, 42, [duration=rint(12s, 16s)], fx, 0)
                 if sorcerer_due(A, u) {
                     spawn @acts SorcererRepeat(A, u, fx)
-                    spawn @acts DotAttack(A, u, 42, [duration=secs(rfloat(12, 16))], fx, 250ms)
+                    spawn @acts DotAttack(A, u, 42, [duration=rint(12s, 16s)], fx, 250ms)
                 }
             }
         }

@@ -48,6 +48,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #37 | an action of the input is one record, its count and its start together (`src/input.atm:9`) | excerpt, good | shown 2026-11-26 |
 | #38 | loading the state copies field by field into the tables the engine shares (`src/save.atm:37`) | excerpt, bad | shown 2026-11-26: needs a merge into an existing table (`X.merge`, or a load into a table), or the engine not sharing `STATE.volume`; fixed (author's suggestion): the engine reads `STATE.volume` itself (`state.atm` comes before the engine), `VOLUME` is gone, and loading is `set STATE = load("state.atm") || STATE` |
 | #39 | the stars' pool bound to its context: `pin ss = in eng.on(STARS), tasks()` (`src/shared.atm:79`) | excerpt, good | shown 2026-11-26 |
+| #40 | Durations as time, not seconds times `1s` | work | done: 48 `await(secs(...))` to none, 2 commented `secs` (`HitCircle`, `SteeringImpulse`, which also pass seconds to `Tween`); R4 in `doc/relaxed.md`; found: the run of `chars2` depends on the name of a new global function |
 
 ## Items
 
@@ -206,3 +207,20 @@ compiler), within the spread. Lines: `shared.atm` 115 -> 117,
 
 **#25** Measured on `main` (Escape at tick 20, click on a card at 42):
 gold 3 -> 1, units 0 -> 1. The test `tst/game/grab` of `exp-grab` shows it.
+
+**#40 Durations as time.** The 48 `await(secs(x))` of the time-units
+adaptation are gone. Constants and conditionals are clock literals;
+random durations are `rint` between two times; a duration scaled by a
+factor is `scale(t, m)` (`eng/anim.atm`); the tasks that wait a
+parameter take a time from their callers; the durations of curses,
+slows, stuns and dot areas are times where they are made. Two `secs`
+remain, commented: `HitCircle` and `SteeringImpulse` give the same
+duration to `Tween`, which takes seconds (converting `Tween` and its 32
+callers to time would remove them). The random draws as integers left
+all 43 tests identical. Found: adding the function `scale` alone
+changes the run of `chars2` from wave 2 on, and the same function named
+`zzzzz` does not (measured in copies of the tree, one group of the
+changes left out at a time, then the function alone): the order of
+something in the run depends on the layout of the globals, not on the
+program. `chars2` still shows its crits, barrages, critters, automatons
+and clear.

@@ -448,7 +448,7 @@ task Turret (A, x, y, parent, fx, shots) {
                 spawn @fxs TurretRearm(A, o, parent, fx, shots)
             }
             loop i in 3 {
-                await(secs(rfloat(0.1, 0.2)))
+                await(rint(100ms, 200ms))
                 spawn @fxs HfxUse(o.hit, 0.25, 200, 10)
                 spawn @fx HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
                 spawn @shots Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
@@ -742,7 +742,7 @@ task TurretRearm (A, o, parent, fx, shots) {
     await 1s
     pin fxs = tasks()
     loop in 3 {
-        await(secs(rfloat(0.1, 0.2)))
+        await(rint(100ms, 200ms))
         spawn @fxs HfxUse(o.hit, 0.25, 200, 10)
         spawn @fx HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
         spawn @shots Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,

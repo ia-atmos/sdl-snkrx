@@ -635,7 +635,7 @@ task WallArrow (x, y, r, color) {
             }
         }
     }
-    await(secs(rfloat(0.8, 2)))
+    await(rint(800ms, 2s))
     loop i in 7 {
         if i > 0 {
             await 50ms

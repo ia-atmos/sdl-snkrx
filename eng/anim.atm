@@ -146,7 +146,8 @@ task WaitReal (s) {
 }
 
 ;; A time of `x` seconds, in whole microseconds: a time is a whole number
-;; of units (a fraction is an error), and `x` is often a random float.
+;; of units (a fraction is an error). For a duration that is also given in
+;; seconds to `Tween`.
 func secs (x) {
     math.floor(x * 1s)
 }
