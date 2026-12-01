@@ -1,3 +1,6 @@
 ;; The game from the start, by script: the menu, a click on "arena run",
 ;; the transition, the next screen.
+;; included, not imported: `main.atm` is the program, whose last
+;; statement (the screens, a `par`) awaits; in a module it would suspend
+;; only the module, and this main chunk would end, and the program with it
 include "../../main.atm"

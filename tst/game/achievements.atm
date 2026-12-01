@@ -2,7 +2,7 @@
 ;; 25 at new game plus 1, with three warriors at level 2, gives the boss
 ;; level (cluster), new game plus 1, and all units at level 2; not the
 ;; warriors, whose second set is 6. Each once, and saved.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

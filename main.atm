@@ -1,7 +1,7 @@
 ;; SNKRX in Atmos: the screens, one after the other, under the
 ;; transitions between them.
 
-include "src/game.atm"
+import "src/game.atm"
 
 ;; A new run, as the button "arena run" of the original makes one.
 func new_run () {

@@ -11,6 +11,9 @@
 ROOT=$(cd "$(dirname "$0")" && pwd)
 export ATMOS_HOME="$ROOT/ext/atmos"
 export ATMOS_CFLAGS="${ATMOS_CFLAGS:--O2} -I$ROOT -I$ROOT/ext/box2d/include"
-export ATMOS_LDFLAGS="$ROOT/ext/box2d/build/libbox2d.a -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lm"
+export ATMOS_LDFLAGS="$ROOT/ext/box2d/build/libbox2d.a -lm"
+# the environment env-sdl, given to the compiler; its build (the SDL2
+# libraries, through pkg-config) is in its `env.cfg`
+ENV="$ROOT/ext/env-sdl/"
 [ $# -eq 0 ] && set -- main.atm
-cd "$ROOT" && exec "$ROOT/ext/atmos/atmos" "$@"
+cd "$ROOT" && exec "$ROOT/ext/atmos/atmos" --env="$ENV" "$@"

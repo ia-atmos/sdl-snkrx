@@ -3,7 +3,7 @@
 // It is included by `eng/eng.atm`, in a prelude, after the header of the
 // runtime of Atmos. It holds what is not game logic:
 //
-//   - the setup of the window of `env-sdl` (`ext/env-sdl/sdl.atm`), which
+//   - the setup of the window of `env-sdl` (`ext/env-sdl/env.atm`), which
 //     runs the loop, the events, the time, and the test mode: the port
 //     draws over its renderer, at the end of each frame (`eg_flush`);
 //   - drawing, as the original does with LÖVE: canvases of 480x270
@@ -42,17 +42,7 @@ static int           EG_SND  = 0;       // audio is open
 static Uint64        EG_PROF[3];        // SNX_PROFILE: time in logic, draw, render
 static double        EG_MX = 0, EG_MY = 0;  // the mouse at its last event, in game pixels
 
-static int eg_int (AVal v) {
-    return a_isnum(v) ? (int) a_dbl(v) : 0;
-}
-
-static double eg_dbl (AVal v) {
-    return a_isnum(v) ? a_dbl(v) : 0.0;
-}
-
-static const char* eg_cstr (AVal v) {
-    return (v.type == A_STR) ? A_STR_OF(v)->s : NULL;
-}
+#include "eng/val.h"                    // eg_int, eg_dbl, eg_cstr
 
 static SDL_Color eg_rgba (int64_t c) {
     SDL_Color r = {

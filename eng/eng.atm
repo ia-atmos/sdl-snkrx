@@ -1,5 +1,7 @@
 ;; The engine of the port, in Atmos, over `eng/eng.h` and the SDL
-;; environment `env-sdl` (`ext/env-sdl/sdl.atm`, see its `doc/api.md`).
+;; environment `env-sdl` (`ext/env-sdl/env.atm`, see its `doc/api.md`),
+;; which the program does not include: it is given to the compiler, with
+;; `atmos --env=ext/env-sdl/` (`run.sh`, `tst/run.sh`).
 ;;
 ;; The program runs inside the loop of env-sdl, which emits, once per
 ;; frame of exactly 1/60 s:
@@ -26,8 +28,6 @@
 ;; 480x270 pixels, scaled to the window. Shapes are drawn in the current
 ;; canvas, in the current transform, as `graphics` of the original.
 ;; Colors are integers 0xRRGGBBAA (see `rgba`).
-
-include "../ext/env-sdl/sdl.atm"
 
 ```:prelude.c
 #include "eng/eng.h"
@@ -284,7 +284,7 @@ func draw_image (img, x, y, r, sx, sy, color) {
 
 ;; The volumes of the tags of sounds of the original (`sfx`, `music`),
 ;; which multiply the volume of each instance, are `STATE.volume` of the
-;; game (`src/state.atm`, included before the engine).
+;; game (`src/state.atm`, imported before the engine).
 
 ;; A sound of the original by file name, with its tag, as `Sound(...)`.
 func sound (file, tag) {

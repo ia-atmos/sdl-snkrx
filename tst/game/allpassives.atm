@@ -1,6 +1,6 @@
 ;; All the passives at level 3, with a party of every kind, in a level
 ;; with elites: the effects run together.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

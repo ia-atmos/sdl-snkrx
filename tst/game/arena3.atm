@@ -1,6 +1,6 @@
 ;; The arena with strong seekers ahead of a snake of three: the leader
 ;; dies, the next unit leads, and so on.
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

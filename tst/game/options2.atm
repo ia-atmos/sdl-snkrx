@@ -2,7 +2,7 @@
 ;; turn off screen movement, and make the window larger; the key K makes
 ;; it smaller again. Then the leader turns toward the mouse, and the run
 ;; timer, the cooldowns, and the arrow on the snake show.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

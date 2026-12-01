@@ -1,7 +1,7 @@
 ;; The choice of a passive after level 3: the level is clear, four cards
 ;; come from the pool, a click on the first one takes it, and the run goes
 ;; to the shop with it.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

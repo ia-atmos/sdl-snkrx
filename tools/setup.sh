@@ -3,7 +3,8 @@
 #
 #   ext/atmos       the compiler, built with `make`
 #   ext/env-sdl     the SDL environment of Atmos (window, loop, events, time,
-#                   test mode), included by `eng/eng.atm`
+#                   test mode), given to the compiler with
+#                   `--env=ext/env-sdl/` (`run.sh`, `tst/run.sh`)
 #   ext/box2d       Box2D v3, built as `ext/box2d/build/libbox2d.a`
 #   ext/SNKRX       the original, the reference and the source of assets
 #
@@ -21,9 +22,10 @@ cd "$(dirname "$0")/.."
 mkdir -p ext
 
 # the compiler, at a commit: the port follows the rules of `pin` of
-# 98ad03a (see doc/compiler.md, 9)
-ATMOS_REV=7a15cdc
-ENVSDL_REV=acc3a6d
+# 98ad03a (see doc/compiler.md, 9); env-sdl 9ecbb50 exports its C door
+# to modules (`import`) in its `:prelude.h`
+ATMOS_REV=9b5d685
+ENVSDL_REV=9ecbb50
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
 

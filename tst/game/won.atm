@@ -1,6 +1,6 @@
 ;; The end of level 25: the game is won, the new game plus goes up, and
 ;; "loop" continues the run at level 26.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

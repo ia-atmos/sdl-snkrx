@@ -2,10 +2,10 @@
 ;; (radius 16), and a body that wanders. Positions every 60 ticks.
 
 pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-include "../../eng/eng.atm"
-include "../../eng/random.atm"
-include "../../eng/phys.atm"
-include "../../eng/steer.atm"
+import "../../eng/eng.atm"
+import "../../eng/random.atm"
+import "../../eng/phys.atm"
+import "../../eng/steer.atm"
 
 pin w = phys_world(32, [:enemy])
 phys_disable(w, :enemy, :enemy)

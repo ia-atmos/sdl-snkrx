@@ -25,9 +25,14 @@ On Ubuntu 24.04, with the packages listed in `tools/setup.sh`:
 
 ```
 tools/setup.sh      # the compiler, env-sdl, Box2D, and the original, in ext/
-./run.sh            # the game
+./run.sh            # the game: atmos --env=ext/env-sdl/ main.atm
 tst/run.sh          # the tests, with no screen
 ```
+
+The environment env-sdl is given to the compiler (`--env=ext/env-sdl/`,
+in `run.sh` and `tst/run.sh`), which takes the SDL2 libraries from its
+`env.cfg`. Each file of the port is a module (`import`), compiled apart
+and kept in `build/`, so a build compiles only the files that changed.
 
 ## Status
 

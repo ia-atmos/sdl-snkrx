@@ -1,5 +1,5 @@
 ;; The four elites and the boss of level 6 against a strong snake.
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

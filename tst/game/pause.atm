@@ -1,7 +1,7 @@
 ;; The options over the shop freeze it: a click on a card behind
 ;; them buys nothing (the original does not update the shop while it is
 ;; `paused`).
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Input()
 pin run = [ level=1, loop=0, gold=3, units=[], passives=[], shop_level=1, shop_xp=0 ]

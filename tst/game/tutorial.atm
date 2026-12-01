@@ -2,7 +2,7 @@
 ;; stops; a square and the icon of a class show their texts; a click on a
 ;; card below buys nothing; Escape closes it, and (as the original) the
 ;; same Escape opens the options.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Input()
 pin run = [ level=1, loop=0, gold=3, units=[], passives=[], shop_level=1, shop_xp=0 ]

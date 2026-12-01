@@ -1,7 +1,7 @@
 ;; The class levels of an arena, and the buffs of each unit from the
 ;; classes and the characters (`Player:update`): computed by hand in the
 ;; comments, from the formulas of the original.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

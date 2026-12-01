@@ -1,6 +1,6 @@
 ;; The characters that shoot, beyond the first ten: their projectiles and
 ;; their summons (pets, critters, automatons), in a level 3 arena.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

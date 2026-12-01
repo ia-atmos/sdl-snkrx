@@ -2,8 +2,8 @@
 ;; ColorRamp of the original on LÖVE 11.5, in `color.out`).
 
 pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-include "../../eng/eng.atm"
-include "../../eng/color.atm"
+import "../../eng/eng.atm"
+import "../../eng/color.atm"
 
 loop _, c in [hex("#303030"), hex("#dadada"), hex("#facf00"), hex("#e91d39"), hex("#4778ba")] {
     pin r = ramp(c)

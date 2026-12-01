@@ -1,7 +1,7 @@
 ;; Dragging a unit in the party of the shop, by script: the first unit
 ;; down to the last row (one row per tick), and the order saved with the
 ;; run. A ghost of its squares follows the mouse while it is dragged.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Input()
 pin run = [ level=2, loop=0, gold=0, shop_level=1, shop_xp=0, passives=[],

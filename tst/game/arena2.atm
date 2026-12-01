@@ -1,6 +1,6 @@
 ;; The arena with one unit turning left (key A held) among many seekers,
 ;; until it dies, and the arena returns.
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

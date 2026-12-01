@@ -2,7 +2,7 @@
 ;; the icon of a class of the party (its units light up), an item, a click
 ;; on it without the gold (a message for 2 s), the icon of a card, the
 ;; level of the shop, and the button "R".
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Input()
 pin run = [ level=2, loop=0, gold=2, shop_level=1, shop_xp=0,

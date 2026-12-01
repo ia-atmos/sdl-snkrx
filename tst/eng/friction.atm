@@ -7,8 +7,8 @@
 ;; impulse that stops the box (m*200), not against the whole (m*300).
 
 pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-include "../../eng/eng.atm"
-include "../../eng/phys.atm"
+import "../../eng/eng.atm"
+import "../../eng/phys.atm"
 
 pin w = phys_world(32, [:player])
 pin f = \(v) { string.format("%.1f", v) }

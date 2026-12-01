@@ -2,7 +2,7 @@
 ;; (`tools/bench/check.sh`): the level of SNX_LEVEL (1 or 2), traced
 ;; with SNX_TRACE=1, to compare the port with the original
 ;; (`doc/compiler.md`, 8).
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

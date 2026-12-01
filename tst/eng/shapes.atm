@@ -2,7 +2,7 @@
 ;; background with no shadow, and a main canvas with its shadow.
 
 pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-include "../../eng/eng.atm"
+import "../../eng/eng.atm"
 
 val bg   = eng.canvas(true, false)
 val main = eng.canvas(true, true)

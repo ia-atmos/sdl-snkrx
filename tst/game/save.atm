@@ -1,6 +1,6 @@
 ;; The save of a run: a run in the shop is saved, and "arena run" in the
 ;; menu continues it (as `system.save_run` and `load_run`).
-include "../../src/game.atm"
+import "../../src/game.atm"
 pin run = [ level=4, loop=0, gold=17, units=[ [character="vagrant", level=2, reserve=[1, 0]],
             [character="archer", level=1, reserve=[0, 0]] ],
             passives=[ [passive="centipede", level=2, xp=1] ], pool=["amplify", "ballista"],

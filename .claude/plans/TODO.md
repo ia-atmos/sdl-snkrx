@@ -51,6 +51,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #40 | Durations as time, not seconds times `1s` | work | done: 48 `await(secs(...))` to none, 2 commented `secs` (`HitCircle`, `SteeringImpulse`, which also pass seconds to `Tween`); R4 in `doc/relaxed.md`; the change of `chars2` was a rounding, not the name of a function: `secs(8*0.1 + 0.5 + 0.75)` is 2049999 us, a tick short of `800ms + 1250ms`; the walks of tables are in the order of insertion (`doc/compiler.md` 11), and no walk depends on names or addresses (43 tests identical twice, and with two unused globals) |
 | #41 | the classes of a party counted straight from the data, with no flags (`src/classes.atm:28-32`) | excerpt, good | shown 2026-12-01 |
 | #42 | a walk over keys only, written `loop k, _ in CLASS_SETS` | excerpt, minor | shown 2026-12-01: not bad, only wordy; with one variable a loop over a table already gives the key (`loop k in T`, checked); fixed in 4 places (`src/shop.atm:19`, `src/classes.atm:25`, `eng/anim.atm:90,112`), 43 tests identical |
+| #43 | environment by --env, include to import (atmos-lang#158/#162) | work | done (2026-12-01): lang `9b5d685`, env-sdl `9ecbb50`; env-sdl given with `--env=ext/env-sdl/` (no include, SDL libraries from its `env.cfg`); 91 of the 93 includes are imports (45 files), 2 left (`tst/game/menu`, `tst/game/run` include `main.atm`); 43 tests identical, ASAN (`ASAN=1 tst/run.sh`, 6m06s) 43 ok with no leak or error report; the suite 7m30s to 1m31s (cold cache), 1m15s (warm) |
 
 ## Items
 
@@ -235,3 +236,34 @@ of a tween in `eng/anim.atm:90-121`; `class_levels` in
 `classes.atm:69`) only fill or count, and nothing in the port sorts or
 keys by an address. `doc/compiler.md` 11. `chars2` still shows its
 crits, barrages, critters, automatons and clear.
+
+**#43 Environment by `--env`, include to import** (atmos-lang#158,
+#162; after the pilot `sdl-pingus`). Setup at lang `9b5d685` and
+env-sdl `9ecbb50` (`tools/setup.sh`); at those pins with the old code
+the 43 tests were identical (7m30s), with no change of the port for
+the language. Step 1: `eng/eng.atm` no longer includes
+`ext/env-sdl/sdl.atm`; `run.sh` and `tst/run.sh` give
+`--env=$ROOT/ext/env-sdl/` (its `env.cfg` brings the SDL2 packages
+through pkg-config), and `ATMOS_LDFLAGS` keeps only Box2D and `-lm`;
+43 identical. Step 2: 91 of the 93 `include`s of the port's own files (45
+files: `main.atm`, `src/game.atm`, the tests, `tools/bench/long.atm`)
+are `import`s: each file is a module, compiled apart and cached in
+`build/<flags>/`. The C: only `eng/eng.atm` (`eng/eng.h`) and
+`eng/phys.atm` (`eng/phys.h`) have C, each in its own `:prelude.c`,
+and no other file calls it; `eng/phys.atm` used `eg_int` and `eg_dbl`
+of `eng.h`, now in `eng/val.h` (`static inline`, no state), included
+by both headers. No `:prelude.h` was needed: the door of env-sdl
+(`sdl_win`, `sdl_ren`, `sdl_on_flush`, `SDL_TESTING`, `SDL_FRAME`) is
+in its own `:prelude.h`. The globals shared by files resolve as in one
+program: the engine reads `STATE.volume`, declared by
+`src/state.atm` (imported before it) or by each engine test before its
+import. Two includes are left, `tst/game/menu.atm` and
+`tst/game/run.atm` of `main.atm`: `main.atm` is the program, whose
+last statement (the screens, a `par`) awaits; as a module it suspends
+only itself, the main chunk of the test ends, and the program with it
+(seen: the trace stopped after `0 go mainmenu`). Results: 43 tests
+identical; ASAN (`ASAN=1 tst/run.sh`, 6m06s) 43 ok with no leak or error report. The suite took 7m30s before and 1m31s with
+an empty `build/` (1m15s once cached): each test compiled the whole
+game as one C file, and now compiles only its own module. A build of
+the game with `-O2` (`./run.sh -o build/snx main.atm`) takes 42.7 s
+from an empty cache, 0.26 s with nothing changed.

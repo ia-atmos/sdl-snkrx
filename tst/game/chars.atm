@@ -1,6 +1,6 @@
 ;; The ten characters of S6 against seekers, with no input: their
 ;; attacks, heals, buffs, and summons, until the waves of level 1 end.
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

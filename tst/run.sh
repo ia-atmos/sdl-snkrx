@@ -17,7 +17,10 @@ ROOT=$(pwd)
 ATMOS="$ROOT/ext/atmos/atmos"
 export ATMOS_HOME="$ROOT/ext/atmos"
 export ATMOS_CFLAGS="-O0 -I$ROOT -I$ROOT/ext/box2d/include"
-export ATMOS_LDFLAGS="$ROOT/ext/box2d/build/libbox2d.a -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lm"
+export ATMOS_LDFLAGS="$ROOT/ext/box2d/build/libbox2d.a -lm"
+# the environment env-sdl, given to the compiler; its build (the SDL2
+# libraries, through pkg-config) is in its `env.cfg`
+ENV="$ROOT/ext/env-sdl/"
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SDL_ATM_MUTE=1
 [ -n "$ASAN" ] && export ATMOS_ASAN=1
 OUT="$ROOT/build/tst"
@@ -38,7 +41,7 @@ for t in tst/*.atm tst/*/*.atm; do
         fi
         [ -z "$SDL_ATM_MUTE" ] && unset SDL_ATM_MUTE
         # a test that does not end is killed
-        timeout -k 10 "${TST_TIMEOUT:-600}" "$ATMOS" "$t" || echo "(exit $?)"
+        timeout -k 10 "${TST_TIMEOUT:-600}" "$ATMOS" --env="$ENV" "$t" || echo "(exit $?)"
     ) > "$OUT/$n.got" 2>&1 < /dev/null
     if [ "$UPDATE" = 1 ]; then
         if grep -q "==> ERROR" "$OUT/$n.got"; then

@@ -15,6 +15,7 @@
 // tasks of the two bodies.
 
 #include <box2d/box2d.h>
+#include "eng/val.h"                    // eg_int, eg_dbl
 
 static b2WorldId PW_WORLD;
 static int       PW_OK = 0;

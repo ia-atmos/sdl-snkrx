@@ -1,5 +1,5 @@
 ;; The data of the original, dumped from the running game (src/data.atm).
-include "../../src/data.atm"
+import "../../src/data.atm"
 print(#CHARACTERS.vagrant.classes, CHARACTERS.vagrant.classes@0, CHARACTERS.vagrant.classes@1)
 print(string.format("%08X", CHARACTERS.archer.color))
 print(CLASSES.ranger.stat_multipliers.aspd, CLASSES.warrior.stat_multipliers.hp)

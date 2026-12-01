@@ -1,6 +1,6 @@
 ;; The other bosses and elites: the forcer, the swarmer, the exploder, the
 ;; randomizer, a tank, and a spawner, with seekers around them.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

@@ -1,6 +1,6 @@
 ;; Level 1 by itself: the countdown, its two waves, and the end, with a
 ;; strong snake and no input (the seekers chase it into its units).
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

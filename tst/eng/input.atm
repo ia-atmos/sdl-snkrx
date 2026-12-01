@@ -2,7 +2,7 @@
 ;; and the game time in slow motion.
 
 pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-include "../../eng/eng.atm"
+import "../../eng/eng.atm"
 
 spawn {
     loop e on :mouse {

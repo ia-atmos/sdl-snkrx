@@ -1,5 +1,5 @@
 ;; Level 6, of a boss, from the countdown to its end.
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

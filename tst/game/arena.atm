@@ -1,6 +1,6 @@
 ;; The arena with a snake of three and three seekers, with no input: the
 ;; snake goes straight, bounces on the walls, and fights the seekers.
-include "../../src/game.atm"
+import "../../src/game.atm"
 
 spawn Background()
 spawn Camera()

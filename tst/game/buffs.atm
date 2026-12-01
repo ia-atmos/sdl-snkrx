@@ -1,6 +1,6 @@
 ;; The buffs from the passives (`Player:init` and `Player:update`), with
 ;; the values by hand in the comments.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()

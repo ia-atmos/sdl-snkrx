@@ -1,7 +1,7 @@
 ;; The options in the arena: Escape opens them and stops the game, a click
 ;; raises the volume of the sounds, another turns dark transitions on, and
 ;; Escape closes them.
-include "../../src/game.atm"
+import "../../src/game.atm"
 spawn Background()
 spawn Camera()
 spawn SlowMotion()
