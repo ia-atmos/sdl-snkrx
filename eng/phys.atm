@@ -22,7 +22,7 @@
 ;; with `until it.b == b`, since its subtree may hold the tasks of other
 ;; bodies (`doc/compiler.md`, 2).
 
-```:prelude
+```:prelude.c
 #include "eng/phys.h"
 ```
 

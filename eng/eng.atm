@@ -29,7 +29,7 @@
 
 include "../ext/env-sdl/sdl.atm"
 
-```:prelude
+```:prelude.c
 #include "eng/eng.h"
 ```
 

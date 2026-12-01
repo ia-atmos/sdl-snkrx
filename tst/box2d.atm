@@ -1,7 +1,7 @@
 ;; Box2D v3 linked through a native prelude: two circles, one moving
 ;; to the other, with the step of the first contact.
 
-```:prelude
+```:prelude.c
 #include <box2d/box2d.h>
 
 static int b2t_first_contact (void) {
