@@ -366,7 +366,7 @@ task Projectile (A, p, fx) {
                         if c == "lich" {
                             set p.v = p.v*1.1
                             if p.level == 3 {
-                                slow_enemy(t, 0.2, 2)
+                                slow_enemy(t, 0.2, 2s)
                             }
                         } else {
                             set p.v = p.v*1.25
@@ -499,7 +499,7 @@ task Homing (p) {
 task ArcanistShots (A, p, fx) {
     pin fxs = tasks()
     loop {
-        await(secs(if p.parent.level == 3 => 0.54 => 0.8))
+        await(if p.parent.level == 3 => 540ms => 800ms)
         pin es = enemies_in_circle(A, p.x, p.y, 128)
         loop i, e in es {
             while i < (if p.level == 3 => 2 => 1)
@@ -730,14 +730,14 @@ task Area (A, a, fx) {
             c == "elementor" => {
                 hit(e, 2*a.dmg + res(2*a.dmg), [area=a])
                 if a.level == 3 {
-                    slow_enemy(e, 0.4, 6)
+                    slow_enemy(e, 0.4, 6s)
                 }
             }
             c == "swordsman" => hit(e, a.dmg + a.dmg*0.15*n + res(a.dmg + a.dmg*0.15*n), [area=a])
             (c == "blade") && (a.level == 3) => hit(e, a.dmg + a.dmg*0.33*n + res(a.dmg + a.dmg*0.33*n), [area=a])
             c == "highlander" => hit(e, 6*a.dmg + res(6*a.dmg), [area=a])
-            c == "launcher" => curse(e, :launcher, 4*(a.hex_duration_m || 1), if a.level == 3 => 6*a.dmg => 2*a.dmg, a.parent)
-            c == "freezing_field" => slow_enemy(e, 0.5, 2)
+            c == "launcher" => curse(e, :launcher, scale(4s, a.hex_duration_m || 1), if a.level == 3 => 6*a.dmg => 2*a.dmg, a.parent)
+            c == "freezing_field" => slow_enemy(e, 0.5, 2s)
             else => hit(e, a.dmg + res(a.dmg), [area=a])
         }
         spawn @fx HitCircle(e.x, e.y, [rs=6, color=fg@0, duration=0.1])
@@ -916,7 +916,7 @@ task DotArea (A, a, fx) {
             loop _, e in es {
                 if cryo {
                     if a.level == 3 {
-                        slow_enemy(e, 0.4, 4)
+                        slow_enemy(e, 0.4, 4s)
                     }
                     hit(e, (a.dot_dmg_m || 1)*2*a.dmg, [area=a, dot=true])
                 } else {
@@ -934,8 +934,8 @@ task DotArea (A, a, fx) {
         }
     } with {
         ;; it lasts its duration, or the life of its unit
-        if a.duration && (a.duration > 0.5) {
-            await(secs(a.duration - 0.35))
+        if a.duration && (a.duration > 500ms) {
+            await(a.duration - 350ms)
             loop i in 7 {
                 if i > 0 {
                     await 50ms
@@ -1013,7 +1013,7 @@ task ForceArea (A, a, fx) {
             }
         }
     }
-    await(secs(d - 0.35))
+    await(d*1s - 350ms)
     if (a.character == "psykino") && (a.level == 3) {
         play(elementor1, [pitch=rfloat(0.9, 1.1), volume=0.5])
         loop _, e in enemies_in_circle(A, a.x, a.y, a.rs) {

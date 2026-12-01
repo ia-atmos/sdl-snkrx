@@ -42,7 +42,7 @@ func slow (amount, duration) {
 }
 
 ;; As `Seeker:slow(amount, duration)`: the enemy moves at `amount` of its
-;; speed for a while (a new slow restarts it).
+;; speed for a time `duration` (a new slow restarts it).
 func slow_enemy (to, amount, duration) {
     send(to, :Slowed [ to=to, amount=amount, duration=duration ])
 }
@@ -59,7 +59,7 @@ func curse (to, kind, duration, a1, a2, a3) {
 }
 
 ;; A stun, as the barbarian and the stunning strike: slowed to 0.1, no
-;; attacks, and twice the damage, for `d` seconds.
+;; attacks, and twice the damage, for a time `d`.
 func stun (to, d) {
     slow_enemy(to, 0.1, d)
     send(to, :Stun [ to=to, d=d ])
@@ -88,14 +88,14 @@ task SlowMotion () {
     }
 }
 
-;; Shows the bar of hp for `n` seconds, as `Unit:show_hp`: every call
+;; Shows the bar of hp for a time `n`, as `Unit:show_hp`: every call
 ;; restarts it (the bar shows while any is on).
 task ShowHp (u, n) {
     set u.hp_shown += 1
     defer {
         set u.hp_shown -= 1
     }
-    await(secs(n || 2))
+    await(n || 2s)
 }
 
 ;; The bar of hp of a unit, as `HPBar:draw`.
@@ -134,8 +134,8 @@ func angle_to (u, x, y) {
 ;; The bounce on a wall, felt by the i-th follower after a delay (the
 ;; `trigger:after` of `Player:on_collision_enter`): its flash and sound.
 task WallHit (f, delay, p1, p2, fx) {
-    await(secs(delay))
-    spawn @fx HfxUse(f.hit, 0.5, 200, 10, 0.1)
+    await(delay)
+    spawn @fx HfxUse(f.hit, 0.5, 200, 10, 100ms)
     play(player_hit_wall1, [pitch=p1, volume=0.1])
     play(pop1, [pitch=p2, volume=0.2])
 }
@@ -181,7 +181,7 @@ task Unit (A, u, fx, shots) {
     spawn {
         loop e on :Heal until it.to == u {
             spawn @fxs HfxUse(u.hit, 0.25, 200, 10)
-            spawn @fxs ShowHp(u, 1.5)
+            spawn @fxs ShowHp(u, 1500ms)
             set u.hp = math.min(u.hp + e.amount, u.max_hp)
             if u.chp {
                 spawn @fxs HfxUse(u.chp, 0.5)
@@ -412,7 +412,7 @@ task Unit (A, u, fx, shots) {
         } with {
             ;; the walls: it bounces, and the followers feel it in turn
             loop e on :collision.enter until (it.b == u.b) && (it.other.kind == :wall) {
-                spawn @fxs HfxUse(u.hit, 0.5, 200, 10, 0.1)
+                spawn @fxs HfxUse(u.hit, 0.5, 200, 10, 100ms)
                 spring_shake(2, math.pi - u.r)
                 bounce(u, e.nx, e.ny)
                 do {
@@ -429,7 +429,7 @@ task Unit (A, u, fx, shots) {
                 ;; original: the hits of the followers outlive the bounce
                 loop i, f in A.units {
                     if i > 0 {
-                        spawn @fx WallHit(f, i*(10.6/u.v), p + 0.025*i, p + 0.05*i, fx)
+                        spawn @fx WallHit(f, scale(10600ms, i/u.v), p + 0.025*i, p + 0.05*i, fx)
                     }
                 }
             }
@@ -474,7 +474,7 @@ task UnitDeathPassives (A, u, fx, shots) {
     }
     if u.hardening {
         loop _, o in A.units {
-            spawn @fx TimedBuff(o, "hardening_def_m", 2.5, 3)
+            spawn @fx TimedBuff(o, "hardening_def_m", 2.5, 3s)
         }
     }
     if u.annihilation && has_class(u, "voider") {

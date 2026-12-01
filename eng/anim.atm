@@ -150,3 +150,9 @@ task WaitReal (s) {
 func secs (x) {
     math.floor(x * 1s)
 }
+
+;; The time `t` scaled by a factor `m` (a buff, a level), rounded down to
+;; whole units.
+func scale (t, m) {
+    math.floor(t * m)
+}

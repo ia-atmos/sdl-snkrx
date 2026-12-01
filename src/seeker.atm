@@ -131,7 +131,7 @@ task Seeker (A, e, fx, shots) {
     }
     spawn {
         loop t on :Taunt until it.to == e {
-            spawn @curses Cursed(e, "taunted", t.by, 4)
+            spawn @curses Cursed(e, "taunted", t.by, 4s)
         }
     }
     spawn {
@@ -180,7 +180,7 @@ task Seeker (A, e, fx, shots) {
     ;; the walls
     spawn {
         loop c on :collision.enter until (it.b == e.b) && (it.other.kind == :wall) {
-            spawn @fxs HfxUse(e.hit, 0.15, 200, 10, 0.1)
+            spawn @fxs HfxUse(e.hit, 0.15, 200, 10, 100ms)
             bounce(e, c.nx, c.ny)
             ;; thrown by a juggernaut or a launcher, it hurts itself
             if e.juggernaut_push {
@@ -229,8 +229,8 @@ task Seeker (A, e, fx, shots) {
                 }
                 if h.dot {
                     ;; a damage over time lowers its defense and its speed for 1s
-                    spawn @fxs Cursed(e, "seeping_def_m", lv(passive_level(A, "seeping"), 0.85, 0.75, 0.65, 1), 1)
-                    spawn @fxs Cursed(e, "deceleration_mvspd_m", lv(passive_level(A, "deceleration"), 0.85, 0.75, 0.65, 1), 1)
+                    spawn @fxs Cursed(e, "seeping_def_m", lv(passive_level(A, "seeping"), 0.85, 0.75, 0.65, 1), 1s)
+                    spawn @fxs Cursed(e, "deceleration_mvspd_m", lv(passive_level(A, "deceleration"), 0.85, 0.75, 0.65, 1), 1s)
                 }
                 val cull = passive_level(A, "culling_strike")
                 if e.boss && cull && (e.hp <= (e.max_hp*lv(cull, 0.1, 0.2, 0.3))) {
@@ -384,7 +384,7 @@ task Seeker (A, e, fx, shots) {
     if e.bane {
         val b = e.bane.v.ref
         spawn @fx DotArea(A, [x=e.x, y=e.y, rs=(if b.level == 3 => 2 => 1)*b.area_size_m*27, color=purple@0,
-            dmg=b.area_dmg_m*b.dmg*(b.dot_dmg_m || 1), void_rift=true, duration=1], fx)
+            dmg=b.area_dmg_m*b.dmg*(b.dot_dmg_m || 1), void_rift=true, duration=1s], fx)
     }
     if e.infested {
         val f = e.infested.v
@@ -442,7 +442,7 @@ task SeekerSlows (e) {
         loop {
             set e.slowed = s.amount
             set s = par :any {
-                await(secs(s.duration))
+                await(s.duration)
                 nil
             } with {
                 await :Slowed until it.to == e
@@ -467,14 +467,14 @@ task Dot (e, dmg, duration, color, fx) {
 }
 
 ;; A curse of a kind, as the tagged timer of the original: the field holds
-;; it for `d` seconds, and a new curse of the kind replaces it (the old one
+;; it for a time `d`, and a new curse of the kind replaces it (the old one
 ;; then expires without clearing it).
 task Cursed (e, k, v, d) {
     ;; the token is made in the field, which owns it: one made here could
     ;; not go to the enemy, which outlives this task
     set e@k = [ v=v ]
     val token = e@k
-    await(secs(d))
+    await(d)
     if e@k == token {
         set e@k = nil
     }
@@ -483,7 +483,7 @@ task Cursed (e, k, v, d) {
 ;; A field for a while, and back (as `t:after(d, ...)` with no tag).
 task TimedField (e, k, v, back, d) {
     set e@k = v
-    await(secs(d))
+    await(d)
     set e@k = back
 }
 
@@ -492,7 +492,7 @@ task TimedField (e, k, v, back, d) {
 task LauncherCurse (e, c) {
     set e.launcher_curse = []
     val token = e.launcher_curse
-    await(secs(c.duration))
+    await(c.duration)
     if e.launcher_curse == token {
         set e.launcher_push = c.a1
         push(e, rfloat(50, 75)*(c.a2.knockback_m || 1), rtable([0, math.pi, math.pi/2, -math.pi/2]))
@@ -530,11 +530,11 @@ task Strikes (A, e, h, fx) {
     }
     val ss = passive_level(A, "stunning_strike")
     if ss && rbool(lv(ss, 8, 16, 24)) {
-        stun(e, 2)
+        stun(e, 2s)
     }
     val sl = passive_level(A, "silencing_strike")
     if sl && rbool(lv(sl, 8, 16, 24)) {
-        await Cursed(e, "silenced", true, 4)
+        await Cursed(e, "silenced", true, 4s)
     }
 }
 

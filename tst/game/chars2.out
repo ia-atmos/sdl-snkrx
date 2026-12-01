@@ -24,97 +24,91 @@
 386	add	Seeker 92.0 123.0
 386	enemy.die	speed_booster
 393	wave	2
-424	add	SpawnMarker 400.0 211.0
-426	add	SpawnMarker 80.0 59.0
-504	add	Seeker 388.0 199.0
-505	add	Seeker 68.0 47.0
-510	add	Seeker 412.0 199.0
-511	add	Seeker 92.0 47.0
-516	add	Seeker 412.0 223.0
-517	add	Seeker 92.0 71.0
-522	add	Seeker 388.0 223.0
-523	add	Seeker 68.0 71.0
-528	add	Critter 76.7 51.0
-528	add	Critter 76.7 51.0
-528	enemy.die	seeker
-528	add	Critter 76.7 51.0
-528	add	Critter 76.7 51.0
-528	add	Critter 76.7 51.0
-529	enemy.die	seeker
-534	enemy.die	speed_booster
-543	add	SpawnMarker 400.0 59.0
-553	enemy.die	seeker
-581	enemy.die	seeker
-584	enemy.die	speed_booster
-589	enemy.die	seeker
-604	enemy.die	seeker
-623	add	Seeker 388.0 47.0
-629	add	Seeker 412.0 47.0
-635	add	Seeker 412.0 71.0
-641	add	Seeker 388.0 71.0
-656	add	Critter 379.6 64.3
-656	add	Critter 379.6 64.3
-656	enemy.die	seeker
-656	add	Critter 379.6 64.3
-656	add	Critter 379.6 64.3
-656	add	Critter 379.6 64.3
-659	enemy.die	seeker
-680	enemy.die	seeker
-680	enemy.die	seeker
-680	wave	3
-710	add	SpawnMarker 240.0 135.0
+424	add	SpawnMarker 80.0 59.0
+429	add	SpawnMarker 80.0 211.0
+431	add	SpawnMarker 240.0 135.0
+431	add	SpawnMarker 400.0 211.0
+504	add	Seeker 68.0 47.0
+508	add	Seeker 68.0 199.0
+510	add	Seeker 228.0 123.0
+510	add	Seeker 92.0 47.0
+511	crit	dual_gunner
+511	add	Seeker 388.0 199.0
+511	enemy.die	seeker
+514	add	Seeker 92.0 199.0
+516	add	Seeker 252.0 123.0
+517	add	Seeker 412.0 199.0
+524	enemy.die	seeker
+535	enemy.die	speed_booster
+540	enemy.die	seeker
+543	add	SpawnMarker 80.0 59.0
+556	enemy.die	seeker
+556	unit.hit	cannoneer 350.2
+570	enemy.die	seeker
+590	enemy.die	seeker
+600	enemy.die	speed_booster
+623	add	Seeker 68.0 47.0
+629	add	Seeker 92.0 47.0
+635	add	Seeker 92.0 71.0
+641	add	Seeker 68.0 71.0
+704	enemy.die	seeker
+722	enemy.die	seeker
 726	add	Automaton 376.9 150.8
-790	add	Seeker 228.0 123.0
-790	enemy.die	seeker
-796	add	Seeker 252.0 123.0
-797	crit	beastmaster
-797	add	Critter 327.2 150.8
-797	add	Critter 327.2 150.8
-797	enemy.die	seeker
-803	barrage	barrager
-814	add	Seeker 240.0 135.0
-814	enemy.die	seeker
-818	barrage	barrager
-820	add	Seeker 228.0 123.0
-820	enemy.die	seeker
-826	add	Seeker 252.0 123.0
-827	crit	assassin
-829	enemy.die	speed_booster
-844	add	Seeker 240.0 135.0
-844	enemy.die	seeker
-850	add	Seeker 228.0 123.0
-853	enemy.die	seeker
-856	add	Seeker 252.0 123.0
-859	enemy.die	seeker
-859	wave	4
-889	add	SpawnMarker 400.0 135.0
-969	add	Seeker 388.0 123.0
-975	add	Seeker 412.0 123.0
-981	add	Seeker 412.0 147.0
-984	enemy.die	seeker
-987	add	Seeker 388.0 147.0
+764	crit	spellblade
+780	enemy.die	seeker
+823	enemy.die	seeker
+823	wave	3
+853	add	SpawnMarker 80.0 135.0
+933	add	Seeker 68.0 123.0
+936	enemy.die	seeker
+939	add	Seeker 92.0 123.0
+941	enemy.die	seeker
+955	barrage	barrager
+957	add	Seeker 80.0 135.0
+957	enemy.die	seeker
+963	add	Seeker 68.0 123.0
+965	enemy.die	seeker
+969	add	Seeker 92.0 123.0
+973	enemy.die	seeker
+987	add	Seeker 80.0 135.0
 988	enemy.die	seeker
-988	enemy.die	seeker
-992	enemy.die	seeker
-993	add	Seeker 400.0 135.0
-999	add	Seeker 388.0 123.0
-999	enemy.die	speed_booster
-1005	add	Seeker 412.0 123.0
-1011	add	Seeker 412.0 147.0
-1017	add	Seeker 388.0 147.0
-1020	enemy.die	seeker
-1022	enemy.die	seeker
-1023	add	Seeker 400.0 135.0
-1029	add	Seeker 388.0 123.0
-1035	add	Seeker 412.0 123.0
-1038	enemy.die	seeker
-1041	add	Seeker 412.0 147.0
-1047	add	Seeker 388.0 147.0
-1047	enemy.die	seeker
-1050	enemy.die	seeker
-1052	enemy.die	seeker
-1073	enemy.die	seeker
+993	add	Seeker 68.0 123.0
+996	enemy.die	seeker
+999	add	Seeker 92.0 123.0
+1001	enemy.die	seeker
+1001	wave	4
+1031	add	SpawnMarker 400.0 135.0
 1086	add	Automaton 134.6 150.8
-1099	enemy.die	seeker
-1114	enemy.die	seeker
-1114	clear	3
+1111	add	Seeker 388.0 123.0
+1113	crit	beastmaster
+1113	add	Critter 223.9 150.8
+1113	add	Critter 223.9 150.8
+1117	add	Seeker 412.0 123.0
+1123	add	Seeker 412.0 147.0
+1126	crit	dual_gunner
+1129	add	Seeker 388.0 147.0
+1131	enemy.die	seeker
+1132	enemy.die	seeker
+1135	add	Seeker 400.0 135.0
+1135	enemy.die	seeker
+1135	enemy.die	seeker
+1136	enemy.die	seeker
+1141	add	Seeker 388.0 123.0
+1141	enemy.die	seeker
+1147	add	Seeker 412.0 123.0
+1147	enemy.die	seeker
+1153	add	Seeker 412.0 147.0
+1159	add	Seeker 388.0 147.0
+1161	enemy.die	seeker
+1161	unit.hit	thief 300.0
+1165	add	Seeker 400.0 135.0
+1168	enemy.die	seeker
+1169	barrage	barrager
+1171	add	Seeker 388.0 123.0
+1171	enemy.die	seeker
+1171	unit.hit	thief 290.0
+1176	barrage	corruptor
+1177	add	Seeker 412.0 123.0
+1177	enemy.die	seeker
+1177	enemy.die	seeker
+1190	clear	3

@@ -144,9 +144,9 @@ task Attack (A, u, size, mods, fx) {
 }
 
 ;; As `Player:dot_attack(area, mods)`: a damage over time area at the unit
-;; (after `d` seconds, for a repeat).
+;; (after a time `d`, for a repeat).
 task DotAttack (A, u, size, mods, fx, d) {
-    await(secs(d))
+    await(d)
     shake(2, 0.5)
     spawn @fx HfxUse(u.shoot, 0.25)
     spawn @fx DotArea(A, [x=u.x, y=u.y, r=u.r, rs=u.area_size_m*(size || 64), color=u.color,
@@ -248,7 +248,7 @@ task HealingOrb (A, x, y, fx, extra) {
     ;; haste: the units run faster for 4s
     if passive_level(A, "haste") {
         loop _, u in A.units {
-            spawn @fx Cursed(u, "hasted", eng.tick()/60, 4)
+            spawn @fx Cursed(u, "hasted", eng.tick()/60, 4s)
         }
     }
     ;; divine barrage: the leader shoots five arrows that bounce
@@ -434,9 +434,9 @@ task Character (A, u, fx, shots) {
                 set n += 1
                 if (n == 3) && (u.level == 3) {
                     set n = 0
-                    spawn @acts Volley(A, u, r, 15, 0.05, [knockback=14], fx, shots)
+                    spawn @acts Volley(A, u, r, 15, 50ms, [knockback=14], fx, shots)
                 } else {
-                    spawn @acts Volley(A, u, r, 3, 0.075, [knockback=(if u.level == 3 => 14 => 7)], fx, shots)
+                    spawn @acts Volley(A, u, r, 3, 75ms, [knockback=(if u.level == 3 => 14 => 7)], fx, shots)
                 }
             }
         }
@@ -448,7 +448,7 @@ task Character (A, u, fx, shots) {
                 spawn @acts Shoot(A, u, r, [pierce=10000, v=40], fx, shots)
                 if sorcerer_due(A, u) {
                     spawn @acts SorcererRepeat(A, u, fx)
-                    spawn @acts Later(0.25, \{ toward(e) }, A, u, [pierce=10000, v=40], fx, shots)
+                    spawn @acts Later(250ms, \{ toward(e) }, A, u, [pierce=10000, v=40], fx, shots)
                 }
             }
         }
@@ -457,7 +457,7 @@ task Character (A, u, fx, shots) {
             spawn @acts Construct(A, u, 0, fx, shots)
             if sorcerer_due(A, u) {
                 spawn @acts SorcererRepeat(A, u, fx)
-                spawn @acts Construct(A, u, 0.25, fx, shots)
+                spawn @acts Construct(A, u, 250ms, fx, shots)
             }
         }
         "elementor" => loop {
@@ -472,13 +472,13 @@ task Character (A, u, fx, shots) {
                 spawn @acts PsychicStrike(A, u, rs, 0, fx)
                 if sorcerer_due(A, u) {
                     spawn @acts SorcererRepeat(A, u, fx)
-                    spawn @acts PsychicStrike(A, u, rs, 0.1, fx)
+                    spawn @acts PsychicStrike(A, u, rs, 100ms, fx)
                 }
             }
         }
         "barbarian" => loop {
             await Cooldown(u, 8, \{ near(48) })
-            spawn @acts Attack(A, u, 96, [stun=4], fx)
+            spawn @acts Attack(A, u, 96, [stun=4s], fx)
         }
         "juggernaut" => loop {
             await Cooldown(u, 8, \{ near(64) })
@@ -497,7 +497,7 @@ task Character (A, u, fx, shots) {
             play(buff1, [pitch=rfloat(0.9, 1.1), volume=0.5])
             loop _, e in A.enemies {
                 if math.sqrt((e.x - u.x)*(e.x - u.x) + (e.y - u.y)*(e.y - u.y)) < 128 {
-                    curse(e, :launcher, 4*(u.hex_duration_m || 1), if u.level == 3 => 6*u.dmg => 2*u.dmg, u)
+                    curse(e, :launcher, scale(4s, u.hex_duration_m || 1), if u.level == 3 => 6*u.dmg => 2*u.dmg, u)
                     spawn @fx HitCircle(u.x, u.y, [rs=6, color=yellow@0, duration=0.1])
                     spawn @fx LightningLine(u, e, yellow@0, fx)
                 }
@@ -507,7 +507,7 @@ task Character (A, u, fx, shots) {
             await Cooldown(u, 6, \{ near(96) })
             play(buff1, [pitch=rfloat(0.9, 1.1), volume=0.5])
             loop _, e in curse_targets(A, u, 6) {
-                curse(e, :jester, 6*(u.hex_duration_m || 1), u.level == 3, u)
+                curse(e, :jester, scale(6s, u.hex_duration_m || 1), u.level == 3, u)
                 spawn @fx HitCircle(u.x, u.y, [rs=6, color=red@0, duration=0.1])
                 spawn @fx LightningLine(u, e, red@0, fx)
             }
@@ -516,7 +516,7 @@ task Character (A, u, fx, shots) {
             await Cooldown(u, 6, \{ near(96) })
             play(buff1, [pitch=rfloat(0.9, 1.1), volume=0.5])
             loop _, e in curse_targets(A, u, 6) {
-                curse(e, :bane, 6*(u.hex_duration_m || 1), u.level == 3, u)
+                curse(e, :bane, scale(6s, u.hex_duration_m || 1), u.level == 3, u)
                 spawn @fx HitCircle(u.x, u.y, [rs=6, color=purple@0, duration=0.1])
                 spawn @fx LightningLine(u, e, purple@0, fx)
             }
@@ -525,7 +525,7 @@ task Character (A, u, fx, shots) {
             await Cooldown(u, 6, \{ near(96) })
             play(buff1, [pitch=rfloat(0.9, 1.1), volume=0.5])
             loop _, e in curse_targets(A, u, 8) {
-                curse(e, :infestor, 6*(u.hex_duration_m || 1), if u.level == 3 => 6 => 2, u.dmg, u)
+                curse(e, :infestor, scale(6s, u.hex_duration_m || 1), if u.level == 3 => 6 => 2, u.dmg, u)
                 spawn @fx HitCircle(u.x, u.y, [rs=6, color=orange@0, duration=0.1])
                 spawn @fx LightningLine(u, e, orange@0, fx)
             }
@@ -534,7 +534,7 @@ task Character (A, u, fx, shots) {
             await Cooldown(u, 6, \{ near(96) })
             play(buff1, [pitch=rfloat(0.9, 1.1), volume=0.5])
             loop _, e in curse_targets(A, u, 3) {
-                curse(e, :usurer, 10000, u.level == 3, u)
+                curse(e, :usurer, 10000s, u.level == 3, u)
                 dot(e, u.dmg*(u.dot_dmg_m || 1)*(A.chronomancer_dot || 1), 10000)
                 spawn @fx HitCircle(u.x, u.y, [rs=6, color=purple@0, duration=0.1])
                 spawn @fx LightningLine(u, e, purple@0, fx)
@@ -545,17 +545,17 @@ task Character (A, u, fx, shots) {
             spawn @acts Silence(A, u, 0, fx)
             if sorcerer_due(A, u) {
                 spawn @acts SorcererRepeat(A, u, fx)
-                spawn @acts Silence(A, u, 0.5, fx)
+                spawn @acts Silence(A, u, 500ms, fx)
             }
         }
         "witch" => do {
             pin tk = [ t=0 ]
             loop {
                 await Every(u, 4, tk)
-                spawn @acts DotAttack(A, u, 42, [duration=rfloat(12, 16)], fx, 0)
+                spawn @acts DotAttack(A, u, 42, [duration=secs(rfloat(12, 16))], fx, 0)
                 if sorcerer_due(A, u) {
                     spawn @acts SorcererRepeat(A, u, fx)
-                    spawn @acts DotAttack(A, u, 42, [duration=rfloat(12, 16)], fx, 0.25)
+                    spawn @acts DotAttack(A, u, 42, [duration=secs(rfloat(12, 16))], fx, 250ms)
                 }
             }
         }
@@ -567,7 +567,7 @@ task Character (A, u, fx, shots) {
             pin tk = [ t=0 ]
             loop {
                 await Every(u, 5, tk)
-                spawn @acts DotAttack(A, u, 24, [duration=12, plague_doctor_unmovable=true], fx, 0)
+                spawn @acts DotAttack(A, u, 24, [duration=12s, plague_doctor_unmovable=true], fx, 0)
             }
         }
         "cryomancer" => do {
@@ -598,7 +598,7 @@ task Character (A, u, fx, shots) {
                 spawn @acts Erupt(A, u, 0, fx)
                 if sorcerer_due(A, u) {
                     spawn @acts SorcererRepeat(A, u, fx)
-                    spawn @acts Erupt(A, u, 0.5, fx)
+                    spawn @acts Erupt(A, u, 500ms, fx)
                 }
             }
         }
@@ -624,7 +624,7 @@ task Character (A, u, fx, shots) {
             }
         }
         "host" => loop {
-            await(secs(if u.level == 3 => 1 => 2))
+            await(if u.level == 3 => 1s => 2s)
             play(critter1, [pitch=rfloat(0.95, 1.05), volume=0.35])
             loop in (if u.level == 3 => 2 => 1) {
                 spawn @shots Critter(A, u.x, u.y, rfloat(0, 2*math.pi), 10, u.dmg, u, fx)
@@ -641,7 +641,7 @@ task Character (A, u, fx, shots) {
             await 8s
             play(stormweaver1, [pitch=rfloat(0.95, 1.05), volume=0.5])
             loop _, o in A.units {
-                send(o, :Infuse [ to=o, d=4 ])
+                send(o, :Infuse [ to=o, d=4s ])
             }
         }
         "chronomancer" => do {
@@ -659,7 +659,7 @@ task Character (A, u, fx, shots) {
             spawn @acts Ward(A, u, 0, fx)
             if sorcerer_due(A, u) {
                 spawn @acts SorcererRepeat(A, u, fx)
-                spawn @acts Ward(A, u, 0.5, fx)
+                spawn @acts Ward(A, u, 500ms, fx)
             }
         }
         "priest" => do {
@@ -713,23 +713,23 @@ task Volley (A, u, r, n, gap, mods, fx, shots) {
     pin ss = tasks()
     loop i in n {
         if i > 0 {
-            await(secs(gap))
+            await(gap)
         }
         spawn @ss Shoot(A, u, r + rfloat(-math.pi/32, math.pi/32), mods, fx, shots)
     }
     await :all ss
 }
 
-;; A shot again after `d` seconds, as the repeat of a sorcerer.
+;; A shot again after a time `d`, as the repeat of a sorcerer.
 task Later (d, r, A, u, mods, fx, shots) {
-    await(secs(d))
+    await(d)
     await Shoot(A, u, r(), mods, fx, shots)
 }
 
 ;; The artificer builds an automaton where it is, at the peak of a spawn
-;; effect, if no enemy is there (after `d` seconds, for a repeat).
+;; effect, if no enemy is there (after a time `d`, for a repeat).
 task Construct (A, u, d, fx, shots) {
-    await(secs(d))
+    await(d)
     val x, y = u.x, u.y
     await SpawnEffect(x, y, u.color, fx)
     play(artificer1, [pitch=rfloat(0.95, 1.05), volume=0.5])
@@ -755,7 +755,7 @@ task SorcererRepeat (A, u, fx) {
     if u.burning_field {
         play(fire1, [pitch=rfloat(0.9, 1.1), volume=0.5])
         spawn @fx DotArea(A, [x=e2.x, y=e2.y, rs=u.area_size_m*24, color=red@0, dmg=30*u.area_dmg_m*(u.dot_dmg_m || 1),
-                              duration=2, character="burning_field"], fx)
+                              duration=2s, character="burning_field"], fx)
     }
     val e3 = rtable(A.enemies)
     if u.freezing_field {
@@ -768,7 +768,7 @@ task SorcererRepeat (A, u, fx) {
 ;; The psychic strikes a random enemy around it with a small area (and
 ;; another one 0.5s later at level 3).
 task PsychicStrike (A, u, rs, d, fx) {
-    await(secs(d))
+    await(d)
     val e = random_enemy(A, u.x, u.y, rs)
     if e {
         await Attack(A, u, 32, [x=e.x, y=e.y], fx)
@@ -793,10 +793,10 @@ task Strikes (A, u, fx) {
 ;; The silencer silences a few enemies around it (and damages them over
 ;; time at level 3).
 task Silence (A, u, d, fx) {
-    await(secs(d))
+    await(d)
     play(buff1, [pitch=rfloat(0.9, 1.1), volume=0.5])
     loop _, e in curse_targets(A, u, 6) {
-        curse(e, :silencer, 6*(u.hex_duration_m || 1), u.level == 3, u)
+        curse(e, :silencer, scale(6s, u.hex_duration_m || 1), u.level == 3, u)
         if u.level == 3 {
             dot(e, u.dmg*(u.dot_dmg_m || 1)*(A.chronomancer_dot || 1), 6*(u.hex_duration_m || 1))
         }
@@ -821,7 +821,7 @@ func free_at (A, x, y, rs) {
 ;; The vulcanist raises a volcano halfway between itself and the middle
 ;; of the enemies, as soon as the place is free (tried every 0.1s).
 task Erupt (A, u, d, fx) {
-    await(secs(d))
+    await(d)
     var x, y = 0, 0
     if #A.enemies > 0 {
         loop _, e in A.enemies {
@@ -896,14 +896,14 @@ task Gamble (A, u, fx) {
     if (u.level == 3) && rbool(60) {
         val n = if rbool(40) => (if rbool(20) => 3 => 2) => 1
         loop i in n {
-            spawn @cs Cast(A, u, 1.1 + i*0.1, 0.25*(i + 1), fx)
+            spawn @cs Cast(A, u, 1.1 + i*0.1, (i + 1)*250ms, fx)
         }
     }
     await :all cs
 }
 
 task Cast (A, u, pitch, d, fx) {
-    await(secs(d))
+    await(d)
     val gold = A.run && A.run.gold || 0
     val vol = math.max(0, math.min(remap(gold, 0, 50, 0, 0.5), 0.75))
     if #A.enemies > 0 {
@@ -942,7 +942,7 @@ task Bless (A, u, fx) {
     loop in n {
         val o = attacking_unit(A)
         if o {
-            spawn @fx TimedBuff(o, "fairy_aspd_m", if u.level == 3 => 3 => 2, 5.98)
+            spawn @fx TimedBuff(o, "fairy_aspd_m", if u.level == 3 => 3 => 2, 5980ms)
         }
     }
     play(heal1, [pitch=rfloat(0.95, 1.05), volume=0.5])
@@ -956,7 +956,7 @@ task Bless (A, u, fx) {
 ;; The warden puts a force field around a random unit (two at level 3),
 ;; as soon as no enemy is on it (tried every 0.1s).
 task Ward (A, u, d, fx) {
-    await(secs(d))
+    await(d)
     pin us = []
     loop _, o in A.units {
         set us@+ = o
@@ -1172,6 +1172,6 @@ func unit_buffs (A, u) {
 ;; `t:after(d, function() u.field = 1 end)`).
 task TimedBuff (u, k, v, d) {
     set u@k = v
-    await(secs(d))
+    await(d)
     set u@k = 1
 }

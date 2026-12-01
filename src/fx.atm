@@ -107,14 +107,15 @@ func hfx (x) {
 }
 
 ;; As `hfx:use(name, x, k, d, flash_duration)`: pulls the spring and
-;; flashes, as a task: the caller spawns it, and it ends with the caller.
+;; flashes for a time `dur`, as a task: the caller spawns it, and it ends
+;; with the caller.
 task HfxUse (h, x, k, d, dur) {
     spring_pull(h.s, x, k, d)
     set h.f += 1
     defer {
         set h.f -= 1
     }
-    await(secs(dur || 0.15))
+    await(dur || 150ms)
 }
 
 ;; As `HitCircle`: a circle that lasts a moment. Options: `rs`, `color`,
@@ -124,6 +125,7 @@ task HitCircle (x, y, o) {
     var rs = o.rs || 8
     var color = o.color || fg@0
     val dur = o.duration || 0.05
+    val t = secs(dur)       ;; `duration` in seconds, as `Tween` takes it
     pin st = [ rs=rs ]
     spawn {
         loop on :draw {
@@ -132,14 +134,14 @@ task HitCircle (x, y, o) {
     }
     spawn {
         if o.change_color {
-            await(secs(o.change_color@0 * dur))
+            await(scale(t, o.change_color@0))
             set color = o.change_color@1
         }
     }
     if o.scale_down {
         await Tween(dur, st, [rs=0], cubic_in_out)
     } else {
-        await(secs(dur))
+        await(t)
     }
 }
 
