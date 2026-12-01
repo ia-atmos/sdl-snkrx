@@ -144,3 +144,9 @@ task UISprings (...) {
 task WaitReal (s) {
     await(math.floor(s*60 + 0.5), :frame)
 }
+
+;; A time of `x` seconds, in whole microseconds: a time is a whole number
+;; of units (a fraction is an error), and `x` is often a random float.
+func secs (x) {
+    math.floor(x * 1s)
+}

@@ -146,7 +146,7 @@ task Attack (A, u, size, mods, fx) {
 ;; As `Player:dot_attack(area, mods)`: a damage over time area at the unit
 ;; (after `d` seconds, for a repeat).
 task DotAttack (A, u, size, mods, fx, d) {
-    await(d * 1s)
+    await(secs(d))
     shake(2, 0.5)
     spawn @fx HfxUse(u.shoot, 0.25)
     spawn @fx DotArea(A, [x=u.x, y=u.y, r=u.r, rs=u.area_size_m*(size || 64), color=u.color,
@@ -309,7 +309,7 @@ task Sentry (A, u, fx, shots) {
         await 15s
     } with {
         loop {
-            await((rfloat(2.75, 3.5)*(if u.level == 3 => 0.75 => 1)) * 1s)
+            await(secs(rfloat(2.75, 3.5)*(if u.level == 3 => 0.75 => 1)))
             spawn @fx HfxUse(s.hit, 0.25, 200, 10)
             var r = s.r
             loop in 4 {
@@ -624,7 +624,7 @@ task Character (A, u, fx, shots) {
             }
         }
         "host" => loop {
-            await((if u.level == 3 => 1 => 2) * 1s)
+            await(secs(if u.level == 3 => 1 => 2))
             play(critter1, [pitch=rfloat(0.95, 1.05), volume=0.35])
             loop in (if u.level == 3 => 2 => 1) {
                 spawn @shots Critter(A, u.x, u.y, rfloat(0, 2*math.pi), 10, u.dmg, u, fx)
@@ -713,7 +713,7 @@ task Volley (A, u, r, n, gap, mods, fx, shots) {
     pin ss = tasks()
     loop i in n {
         if i > 0 {
-            await(gap * 1s)
+            await(secs(gap))
         }
         spawn @ss Shoot(A, u, r + rfloat(-math.pi/32, math.pi/32), mods, fx, shots)
     }
@@ -722,14 +722,14 @@ task Volley (A, u, r, n, gap, mods, fx, shots) {
 
 ;; A shot again after `d` seconds, as the repeat of a sorcerer.
 task Later (d, r, A, u, mods, fx, shots) {
-    await(d * 1s)
+    await(secs(d))
     await Shoot(A, u, r(), mods, fx, shots)
 }
 
 ;; The artificer builds an automaton where it is, at the peak of a spawn
 ;; effect, if no enemy is there (after `d` seconds, for a repeat).
 task Construct (A, u, d, fx, shots) {
-    await(d * 1s)
+    await(secs(d))
     val x, y = u.x, u.y
     await SpawnEffect(x, y, u.color, fx)
     play(artificer1, [pitch=rfloat(0.95, 1.05), volume=0.5])
@@ -768,7 +768,7 @@ task SorcererRepeat (A, u, fx) {
 ;; The psychic strikes a random enemy around it with a small area (and
 ;; another one 0.5s later at level 3).
 task PsychicStrike (A, u, rs, d, fx) {
-    await(d * 1s)
+    await(secs(d))
     val e = random_enemy(A, u.x, u.y, rs)
     if e {
         await Attack(A, u, 32, [x=e.x, y=e.y], fx)
@@ -793,7 +793,7 @@ task Strikes (A, u, fx) {
 ;; The silencer silences a few enemies around it (and damages them over
 ;; time at level 3).
 task Silence (A, u, d, fx) {
-    await(d * 1s)
+    await(secs(d))
     play(buff1, [pitch=rfloat(0.9, 1.1), volume=0.5])
     loop _, e in curse_targets(A, u, 6) {
         curse(e, :silencer, 6*(u.hex_duration_m || 1), u.level == 3, u)
@@ -821,7 +821,7 @@ func free_at (A, x, y, rs) {
 ;; The vulcanist raises a volcano halfway between itself and the middle
 ;; of the enemies, as soon as the place is free (tried every 0.1s).
 task Erupt (A, u, d, fx) {
-    await(d * 1s)
+    await(secs(d))
     var x, y = 0, 0
     if #A.enemies > 0 {
         loop _, e in A.enemies {
@@ -903,7 +903,7 @@ task Gamble (A, u, fx) {
 }
 
 task Cast (A, u, pitch, d, fx) {
-    await(d * 1s)
+    await(secs(d))
     val gold = A.run && A.run.gold || 0
     val vol = math.max(0, math.min(remap(gold, 0, 50, 0, 0.5), 0.75))
     if #A.enemies > 0 {
@@ -956,7 +956,7 @@ task Bless (A, u, fx) {
 ;; The warden puts a force field around a random unit (two at level 3),
 ;; as soon as no enemy is on it (tried every 0.1s).
 task Ward (A, u, d, fx) {
-    await(d * 1s)
+    await(secs(d))
     pin us = []
     loop _, o in A.units {
         set us@+ = o
@@ -994,7 +994,8 @@ task WardWhenFree (A, o, fx) {
         until !busy
         await 100ms
     }
-    await ForceField(A, o, fx)
+    pin f = spawn ForceField(A, o, fx)     ;; owned here, for its `set :out`
+    await f
 }
 
 ;; A spawn effect in green, and an orb at its peak if nothing is there.
@@ -1007,7 +1008,8 @@ task HealAt (A, x, y, fx, extra) {
         }
     }
     if free {
-        await HealingOrb(A, x, y, fx, extra)
+        pin o = spawn HealingOrb(A, x, y, fx, extra)    ;; owned here, for its `set :out`
+        await o
     }
 }
 
@@ -1170,6 +1172,6 @@ func unit_buffs (A, u) {
 ;; `t:after(d, function() u.field = 1 end)`).
 task TimedBuff (u, k, v, d) {
     set u@k = v
-    await(d * 1s)
+    await(secs(d))
     set u@k = 1
 }

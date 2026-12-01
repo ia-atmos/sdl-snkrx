@@ -95,7 +95,7 @@ task ShowHp (u, n) {
     defer {
         set u.hp_shown -= 1
     }
-    await((n || 2) * 1s)
+    await(secs(n || 2))
 }
 
 ;; The bar of hp of a unit, as `HPBar:draw`.
@@ -134,7 +134,7 @@ func angle_to (u, x, y) {
 ;; The bounce on a wall, felt by the i-th follower after a delay (the
 ;; `trigger:after` of `Player:on_collision_enter`): its flash and sound.
 task WallHit (f, delay, p1, p2, fx) {
-    await(delay * 1s)
+    await(secs(delay))
     spawn @fx HfxUse(f.hit, 0.5, 200, 10, 0.1)
     play(player_hit_wall1, [pitch=p1, volume=0.1])
     play(pop1, [pitch=p2, volume=0.2])

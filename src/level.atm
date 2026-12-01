@@ -55,7 +55,7 @@ task WaveGroup (A, n, foes, fx, shots) {
     ]
     val p = rtable(ps)
     par :all {
-        await((n*0.1 + 0.5 + 0.75) * 1s)
+        await(secs(n*0.1 + 0.5 + 0.75))
     } with {
         await MarkAndSpawn(A, p, n, false, foes, fx, shots)
     }
@@ -169,7 +169,7 @@ task Respawns (A, foes, spawns, fx, shots) {
 ;; The groups of `Respawns`, which last as the flag of the original.
 task RespawnGroup (A, q, foes, fx, shots) {
     par :all {
-        await((1.125 + q*0.25) * 1s)
+        await(secs(1.125 + q*0.25))
     } with {
         await MarkAndSpawnK(A, spawn_points(A), 4, q, true, foes, fx, shots)
     }

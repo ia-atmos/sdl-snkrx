@@ -28,7 +28,7 @@ task SpawnMarker (x, y) {
         loop {
             ;; shown
             par :any {
-                await((rfloat(0.195, 0.24)*m) * 1s)
+                await(secs(rfloat(0.195, 0.24)*m))
             } with {
                 loop on :draw {
                     eng.push(x, y, r, s.x)
@@ -43,7 +43,7 @@ task SpawnMarker (x, y) {
             }
             set m = m*rfloat(0.84, 0.87)
             ;; hidden
-            await((rfloat(0.195, 0.24)*m) * 1s)
+            await(secs(rfloat(0.195, 0.24)*m))
             set m = m*rfloat(0.84, 0.87)
         }
     }
@@ -161,7 +161,7 @@ task MarkAndSpawnK (A, ps, k, n, pass, foes, fx, shots) {
 
 ;; A group of `MarkAndSpawnK`, 0 to 0.2s later, at a place taken from `ps`.
 task MarkLater (A, ps, n, pass, foes, fx, shots) {
-    await((rfloat(0, 0.2)) * 1s)
+    await(secs(rfloat(0, 0.2)))
     await MarkAndSpawn(A, rtable_remove(ps), n, pass, foes, fx, shots)
 }
 

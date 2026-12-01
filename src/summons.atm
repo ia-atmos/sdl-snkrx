@@ -221,7 +221,7 @@ task Automaton (A, x, y, parent, fx, shots) {
     }
     var target = nil
     par :any {
-        await((18*(parent.conjurer_buff_m || 1)) * 1s)
+        await(secs(18*(parent.conjurer_buff_m || 1)))
     } with {
         loop on :step {
             set a.x, a.y = body_pos(a.b)
@@ -429,7 +429,7 @@ task Turret (A, x, y, parent, fx, shots) {
         }
     }
     par :any {
-        await((24*(parent.conjurer_buff_m || 1)) * 1s)
+        await(secs(24*(parent.conjurer_buff_m || 1)))
     } with {
         loop on :step {
             val e = closest_enemy(A, o.x, o.y, 256)
@@ -448,7 +448,7 @@ task Turret (A, x, y, parent, fx, shots) {
                 spawn @fxs TurretRearm(A, o, parent, fx, shots)
             }
             loop i in 3 {
-                await((rfloat(0.1, 0.2)) * 1s)
+                await(secs(rfloat(0.1, 0.2)))
                 spawn @fxs HfxUse(o.hit, 0.25, 200, 10)
                 spawn @fx HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
                 spawn @shots Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
@@ -506,10 +506,10 @@ task Tree (A, x, y, parent, fx) {
         }
     }
     par :any {
-        await((12*(parent.conjurer_buff_m || 1)) * 1s)
+        await(secs(12*(parent.conjurer_buff_m || 1)))
     } with {
         loop {
-            await((if parent.level == 3 => 3 => 6) * 1s)
+            await(secs(if parent.level == 3 => 3 => 6))
             spawn @fxs HfxUse(o.hit, 0.2)
             spawn @fx HealingOrb(A, o.x, o.y, fx)
             taunt(A, o, parent, fx)
@@ -569,7 +569,7 @@ task Volcano (A, x, y, parent, fx) {
     play(fire1, [pitch=rfloat(0.95, 1.05), volume=0.5])
     spawn {
         loop in (if parent.level == 3 => 8 => 4) {
-            await((if parent.level == 3 => 0.5 => 1) * 1s)
+            await(secs(if parent.level == 3 => 0.5 => 1))
             shake(4, 0.5)
             play(rtable([earth1, earth2, earth3]), [pitch=rfloat(0.95, 1.05), volume=0.25])
             play(rtable([fire1, fire2, fire3]), [pitch=rfloat(0.95, 1.05), volume=0.25])
@@ -725,7 +725,7 @@ func taunt (A, o, parent, fx) {
 ;; Rearm: the constructs act again (an automaton shoots after 0.25s, a
 ;; turret fires a burst after 1s, a tree grows an orb after 0.25s).
 task AutomatonShot (A, a, parent, d, fx, shots) {
-    await(d * 1s)
+    await(secs(d))
     val e = closest_enemy(A, a.x, a.y, 96)
     if e && a.alive {
         play(turret1, [pitch=rfloat(0.95, 1.05), volume=0.1])
@@ -742,7 +742,7 @@ task TurretRearm (A, o, parent, fx, shots) {
     await 1s
     pin fxs = tasks()
     loop in 3 {
-        await((rfloat(0.1, 0.2)) * 1s)
+        await(secs(rfloat(0.1, 0.2)))
         spawn @fxs HfxUse(o.hit, 0.25, 200, 10)
         spawn @fx HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
         spawn @shots Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,

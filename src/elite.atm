@@ -182,25 +182,25 @@ task EliteAttack (A, e, fx, shots) {
     pin fxs = tasks()
     match e.elite {
         "speed_booster" => {
-            await((rfloat(16, 24)) * 1s)
+            await(secs(rfloat(16, 24)))
             hit(e, 10000)
             await false
         }
         "exploder" => {
-            await((rfloat(16, 24)) * 1s)
+            await(secs(rfloat(16, 24)))
             hit(e, 10000)
             await false
         }
         "shooter" => {
-            await((rfloat(2, 4)) * 1s)
+            await(secs(rfloat(2, 4)))
             set e.aiming += 1
             loop {
                 ;; as `set_every_multiplier('shooter', ...)` of the update
-                await((rfloat(4, 6)*(1 - math.min(e.level*0.02, 0.25))) * 1s)
+                await(secs(rfloat(4, 6)*(1 - math.min(e.level*0.02, 0.25))))
                 ;; not while silenced or stunned
                 loop i in (if e.silenced || e.stunned => 0 => 3) {
                     if i > 0 {
-                        await((math.max(1 - e.level*0.01, 0.25)*0.15) * 1s)
+                        await(secs(math.max(1 - e.level*0.01, 0.25)*0.15))
                     }
                     play(shoot1, [pitch=rfloat(0.95, 1.05), volume=0.1])
                     spawn @fxs HfxUse(e.hit, 0.25, 200, 10, 0.1)
@@ -271,7 +271,7 @@ task EliteAttack (A, e, fx, shots) {
         }
         "tank" => loop {
             ;; it pushes the closest enemy toward the leader
-            await((rfloat(3, 5)*remap(A.ng || 0, 0, 5, 1, 0.75)) * 1s)
+            await(secs(rfloat(3, 5)*remap(A.ng || 0, 0, 5, 1, 0.75)))
             if !(e.silenced || e.stunned) {
                 val o = closest_enemy(A, e.x, e.y, 64, [e])
                 val l = A.units@0
@@ -296,7 +296,7 @@ task SteeringImpulse (st, f, r, s) {
         set st.ix = 0
         set st.iy = 0
     }
-    await((s/2) * 1s)
+    await(secs(s/2))
     await Tween(s/2, st, [ix=0, iy=0], linear)
 }
 
@@ -451,7 +451,7 @@ task ForcerPull (A, e, fx) {
         }
     }
     spawn {
-        await((2 - 0.05*7) * 1s)
+        await(secs(2 - 0.05*7))
         loop i in 7 {
             if i > 0 {
                 await 50ms

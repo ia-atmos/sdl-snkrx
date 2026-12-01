@@ -101,11 +101,11 @@ task ChoosePassive (A, ui) {
                     (e.id == :reroll) && (e.but == :left) => {
                         if !free && (run.gold < 5) {
                             play(error1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                            spring_pull(springs@(e.id), 0.2, 200, 10)
+                            spring_pull(spring_of(springs@(e.id)), 0.2, 200, 10)
                             emit @me :Message [ slot=:reroll, lines=info_line("[fg]not enough gold") ]
                         } else {
                             play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                            spring_pull(springs@(e.id), 0.2, 200, 10)
+                            spring_pull(spring_of(springs@(e.id)), 0.2, 200, 10)
                             if !free {
                                 set run.gold -= 5
                             }

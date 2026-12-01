@@ -110,7 +110,7 @@ task Options (kind, host) {
         val e = await <:Button.click || :key.dn>
         val id = if e ?? :key.dn => (match e.key { "Escape" => :resume ; "R" => (if kind == :menu => nil => :restart) ; else => nil }) => e.id
         if id {
-            option_sound(id, springs@(e.id))
+            option_sound(id, spring_of(springs@(e.id)))
         }
         until id == :resume
         match id {

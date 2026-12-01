@@ -83,7 +83,7 @@ task Credits () {
     par :any {
         loop e on :Button.click {
             until e.id == :close
-            url_click(springs@(e.id), urls@(e.id))
+            url_click(spring_of(springs@(e.id)), urls@(e.id))
         }
     } with {
         await :key.dn until it.key == "Escape"
@@ -119,10 +119,10 @@ task WinButtons (last) {
             }
             loop e on :Button.click {
                 match e.id {
-                    :follow => url_click(springs@(e.id), "https://store.steampowered.com/dev/a327ex/")
-                    :soundtrack => url_click(springs@(e.id), "https://kubbimusic.com/album/ember")
-                    :nimble => url_click(springs@(e.id), "https://store.steampowered.com/app/259780/Nimble_Quest/")
-                    :underlords => url_click(springs@(e.id), "https://store.steampowered.com/app/1046930/Dota_Underlords/")
+                    :follow => url_click(spring_of(springs@(e.id)), "https://store.steampowered.com/dev/a327ex/")
+                    :soundtrack => url_click(spring_of(springs@(e.id)), "https://kubbimusic.com/album/ember")
+                    :nimble => url_click(spring_of(springs@(e.id)), "https://store.steampowered.com/app/259780/Nimble_Quest/")
+                    :underlords => url_click(spring_of(springs@(e.id)), "https://store.steampowered.com/app/1046930/Dota_Underlords/")
                     :credits => emit @me :Credits.open
                     else => emit @:global :Won.pick [ id=e.id ]
                 }

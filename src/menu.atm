@@ -58,7 +58,7 @@ task Menu () {
     spawn {
         loop {
             await 2s
-            spring_pull(springs@(:soundtrack), 0.025, 200, 10)
+            spring_pull(spring_of(springs@:soundtrack), 0.025, 200, 10)
         }
     }
 
@@ -80,7 +80,7 @@ task Menu () {
             \{ (it == :soundtrack) || (it == :discord) } => {
                 ;; the original opens a page in the browser
                 play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                spring_pull(springs@(e.id), 0.2, 200, 10)
+                spring_pull(spring_of(springs@(e.id)), 0.2, 200, 10)
                 play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
             }
             :options => {

@@ -49,9 +49,10 @@ func shop_text (s) {
 ;; With `info`, a text shows while the mouse is over it, made again when
 ;; a click changes it (`LevelButton:create_info_text`).
 task ShopButton (owner, id, x, y, look, info) {
-    pin s = spring(1)
+    set pub = [ spring = spring(1) ]
+    val s = pub.spring
     if owner.pub && owner.pub.springs {
-        set :out owner.pub.springs@id = s     ;; the owner pulls it on a click
+        set :out owner.pub.springs@id = task  ;; the owner pulls its spring on a click
     }
     spawn UISprings(s)
     pin draw = func (over) {
@@ -546,9 +547,10 @@ task Party (shop, run, fx) {
 ;; experience change. Out of the shop (`shop` is nil), it is smaller (`sc`,
 ;; in a card of 30x45), with no experience, and it is not clicked.
 task ItemCard (shop, i, x, y, p, sc) {
-    pin s = spring(1)
+    set pub = [ spring = spring(1) ]
+    val s = pub.spring
     if shop && shop.pub && shop.pub.items {
-        set :out shop.pub.items@i = s         ;; the shop pulls it on `:Shop.item_up`
+        set :out shop.pub.items@i = task      ;; the shop pulls its spring on `:Shop.item_up`
     }
     spawn UISprings(s)
     val w = if shop => 40 => 30
@@ -948,7 +950,7 @@ task ShopMain (run, shop) {
                 val p = run.passives@(e.i)
                 if run.gold < 5 {
                     play(error1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                    spring_pull(items@(e.i), 0.2, 200, 10)
+                    spring_pull(spring_of(items@(e.i)), 0.2, 200, 10)
                     emit @:task :Message [ slot=:item, lines=gold_short ]
                 } else {
                     play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
@@ -964,7 +966,7 @@ task ShopMain (run, shop) {
                             play(level_up1, [pitch=1, volume=0.5])
                         }
                     }
-                    spring_pull(items@(e.i), 0.2, 200, 10)
+                    spring_pull(spring_of(items@(e.i)), 0.2, 200, 10)
                     set run.gold -= 5
                     emit @:task :Shop.gold
                 }
@@ -993,10 +995,10 @@ task ShopMain (run, shop) {
             }
             (id == :reroll) && (but == :left) => {
                 if run.gold < 2 {
-                    error(springs@(e.id))
+                    error(spring_of(springs@(e.id)))
                     emit @:task :Message [ slot=:reroll, lines=gold_short ]
                 } else {
-                    switch(springs@(e.id))
+                    switch(spring_of(springs@(e.id)))
                     set run.cards = roll_cards(run)
                     emit @:task :Shop.reroll
                     set run.gold -= 2
@@ -1005,14 +1007,14 @@ task ShopMain (run, shop) {
             }
             (id == :lock) && (but == :left) => {
                 set run.locked = !run.locked
-                switch(springs@(e.id))
+                switch(spring_of(springs@(e.id)))
             }
             (id == :level) && (but == :left) && (run.shop_level < 5) => {
                 if run.gold < 5 {
-                    error(springs@(e.id))
+                    error(spring_of(springs@(e.id)))
                     emit @:task :Message [ slot=:level, lines=gold_short ]
                 } else {
-                    switch(springs@(e.id))
+                    switch(spring_of(springs@(e.id)))
                     set run.shop_xp += 1
                     if run.shop_xp >= shop_max_xp(run.shop_level) {
                         set run.shop_xp = 0
@@ -1024,10 +1026,10 @@ task ShopMain (run, shop) {
             }
             (id == :level) && (but == :right) && (run.shop_level > 1) => {
                 if run.gold < 10 {
-                    error(springs@(e.id))
+                    error(spring_of(springs@(e.id)))
                     emit @:task :Message [ slot=:level, lines=gold_short ]
                 } else {
-                    switch(springs@(e.id))
+                    switch(spring_of(springs@(e.id)))
                     set run.shop_xp = 0
                     set run.shop_level -= 1
                     set run.gold -= 10
@@ -1051,8 +1053,8 @@ task ShopMain (run, shop) {
                         lines=info_line("[fg]cannot start the round with [yellow]0 [fg]units") ]
                 } else {
                     play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                    if springs@(e.id) {
-                        spring_pull(springs@(e.id), 0.2, 200, 10)
+                    if spring_of(springs@(e.id)) {
+                        spring_pull(spring_of(springs@(e.id)), 0.2, 200, 10)
                     }
                     play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
                     play(ui_transition1, [pitch=rfloat(0.95, 1.05), volume=0.5])

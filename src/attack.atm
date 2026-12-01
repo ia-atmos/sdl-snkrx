@@ -499,7 +499,7 @@ task Homing (p) {
 task ArcanistShots (A, p, fx) {
     pin fxs = tasks()
     loop {
-        await((if p.parent.level == 3 => 0.54 => 0.8) * 1s)
+        await(secs(if p.parent.level == 3 => 0.54 => 0.8))
         pin es = enemies_in_circle(A, p.x, p.y, 128)
         loop i, e in es {
             while i < (if p.level == 3 => 2 => 1)
@@ -635,7 +635,7 @@ task WallArrow (x, y, r, color) {
             }
         }
     }
-    await(rfloat(0.8, 2) * 1s)
+    await(secs(rfloat(0.8, 2)))
     loop i in 7 {
         if i > 0 {
             await 50ms
@@ -935,7 +935,7 @@ task DotArea (A, a, fx) {
     } with {
         ;; it lasts its duration, or the life of its unit
         if a.duration && (a.duration > 0.5) {
-            await((a.duration - 0.35) * 1s)
+            await(secs(a.duration - 0.35))
             loop i in 7 {
                 if i > 0 {
                     await 50ms
@@ -1013,7 +1013,7 @@ task ForceArea (A, a, fx) {
             }
         }
     }
-    await((d - 0.35) * 1s)
+    await(secs(d - 0.35))
     if (a.character == "psykino") && (a.level == 3) {
         play(elementor1, [pitch=rfloat(0.9, 1.1), volume=0.5])
         loop _, e in enemies_in_circle(A, a.x, a.y, a.rs) {

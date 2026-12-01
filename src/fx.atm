@@ -114,7 +114,7 @@ task HfxUse (h, x, k, d, dur) {
     defer {
         set h.f -= 1
     }
-    await((dur || 0.15) * 1s)
+    await(secs(dur || 0.15))
 }
 
 ;; As `HitCircle`: a circle that lasts a moment. Options: `rs`, `color`,
@@ -132,14 +132,14 @@ task HitCircle (x, y, o) {
     }
     spawn {
         if o.change_color {
-            await((o.change_color@0 * dur) * 1s)
+            await(secs(o.change_color@0 * dur))
             set color = o.change_color@1
         }
     }
     if o.scale_down {
         await Tween(dur, st, [rs=0], cubic_in_out)
     } else {
-        await(dur * 1s)
+        await(secs(dur))
     }
 }
 

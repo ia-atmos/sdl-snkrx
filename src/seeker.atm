@@ -442,7 +442,7 @@ task SeekerSlows (e) {
         loop {
             set e.slowed = s.amount
             set s = par :any {
-                await(s.duration * 1s)
+                await(secs(s.duration))
                 nil
             } with {
                 await :Slowed until it.to == e
@@ -474,7 +474,7 @@ task Cursed (e, k, v, d) {
     ;; not go to the enemy, which outlives this task
     set e@k = [ v=v ]
     val token = e@k
-    await(d * 1s)
+    await(secs(d))
     if e@k == token {
         set e@k = nil
     }
@@ -483,7 +483,7 @@ task Cursed (e, k, v, d) {
 ;; A field for a while, and back (as `t:after(d, ...)` with no tag).
 task TimedField (e, k, v, back, d) {
     set e@k = v
-    await(d * 1s)
+    await(secs(d))
     set e@k = back
 }
 
@@ -492,7 +492,7 @@ task TimedField (e, k, v, back, d) {
 task LauncherCurse (e, c) {
     set e.launcher_curse = []
     val token = e.launcher_curse
-    await(c.duration * 1s)
+    await(secs(c.duration))
     if e.launcher_curse == token {
         set e.launcher_push = c.a1
         push(e, rfloat(50, 75)*(c.a2.knockback_m || 1), rtable([0, math.pi, math.pi/2, -math.pi/2]))
