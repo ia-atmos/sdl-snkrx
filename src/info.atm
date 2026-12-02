@@ -244,13 +244,13 @@ func class_pips (s) {
 }
 
 ;; The icon of a class (`ClassIcon`): in its color when the units reach
-;; its first set, with a pip per unit of the class. On a card, `next` is
+;; its first set, with a pip per unit of the class. On a card, `card` is
 ;; the character of the card: the pip it would add blinks. Under the
 ;; mouse, it shows the sets of the class; in the party (`party`), it also
 ;; lights up the units of the class (`:Shop.highlight [class, on]`). In
 ;; the tutorial (`tut`, the list of its texts), its text is that of
 ;; `TutorialClassIcon`, at another place.
-task ClassIcon (x, y, class, units, next, s, party, tut) {
+task ClassIcon (x, y, class, units, card, s, party, tut) {
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s)
     val sets = classes.SETS@class
@@ -295,13 +295,13 @@ task ClassIcon (x, y, class, units, next, s, party, tut) {
     loop on :draw {
         val n = classes.counts(units)@class
         var next_n = nil
-        if next {
+        if card {
             set next_n = n + 1
             if next_n > sets@(#sets - 1) {
                 set next_n = nil
             }
             loop _, u in units {
-                if classes.unit_character(u) == next {
+                if classes.unit_character(u) == card {
                     set next_n = nil
                 }
             }

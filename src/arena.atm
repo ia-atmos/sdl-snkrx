@@ -151,8 +151,8 @@ task Arena (A, enemies) {
     pin ui = tasks()
     pin spawns = tasks()
 
-    loop _, r in arena_walls(A) {
-        spawn @main Wall(A, r@0, r@1, r@2, r@3)
+    loop _, rect in arena_walls(A) {
+        spawn @main Wall(A, rect@0, rect@1, rect@2, rect@3)
     }
     spawn shared.Stars()
 

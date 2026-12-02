@@ -456,13 +456,13 @@ func snake_places (A) {
 func snake_remove (A, u) {
     val was_leader = A.units@0 == u
     set A.units = do {
-        val us = []
+        val kept = []
         loop _, o in A.units {
             if o != u {
-                set us@+ = o
+                set kept@+ = o
             }
         }
-        us
+        kept
     }
     val us = A.units
     set A.places = nil

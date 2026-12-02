@@ -43,10 +43,10 @@ func to_rgb (h, s, l) {
             else        => p
         }
     }
-    val q = if l < 0.5 => l*(1 + s) => l + s - l*s
-    val p = 2*l - q
-    return clamp(to(p, q, h + 0.33334), 0, 1), clamp(to(p, q, h), 0, 1),
-           clamp(to(p, q, h - 0.33334), 0, 1)
+    val hi = if l < 0.5 => l*(1 + s) => l + s - l*s
+    val lo = 2*l - hi
+    return clamp(to(lo, hi, h + 0.33334), 0, 1), clamp(to(lo, hi, h), 0, 1),
+           clamp(to(lo, hi, h - 0.33334), 0, 1)
 }
 
 ;; A color lightened by v, as `Color:lighten(v)` (negative darkens).

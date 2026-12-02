@@ -459,15 +459,15 @@ task Projectile (A, p, fx) {
         spawn @fx vfx.HitParticle(dx, dy, [r=random.float(0, 2*math.pi), color=p.color])
     }
     spawn @fx vfx.HitCircle(dx, dy, [scale_down=true])
-    val pp = p.parent
+    val owner = p.parent
     match c {
-        "wizard" => spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=pp.area_size_m*24, color=p.color,
-                                        dmg=pp.area_dmg_m*p.dmg, character=c, level=p.level, parent=pp], fx)
-        "blade" => spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=pp.area_size_m*64, color=p.color,
-                                       dmg=pp.area_dmg_m*p.dmg, character=c, level=p.level, parent=pp], fx)
+        "wizard" => spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=owner.area_size_m*24, color=p.color,
+                                        dmg=owner.area_dmg_m*p.dmg, character=c, level=p.level, parent=owner], fx)
+        "blade" => spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=owner.area_size_m*64, color=p.color,
+                                       dmg=owner.area_dmg_m*p.dmg, character=c, level=p.level, parent=owner], fx)
         "cannoneer" => {
-            spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=pp.area_size_m*96, color=p.color,
-                               dmg=2*pp.area_dmg_m*p.dmg, character=c, level=p.level, parent=pp], fx)
+            spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=owner.area_size_m*96, color=p.color,
+                               dmg=2*owner.area_dmg_m*p.dmg, character=c, level=p.level, parent=owner], fx)
             if p.level == 3 {
                 spawn @fx Bombard(A, p, fx)
             }

@@ -251,11 +251,11 @@ task Seeker (A, e, fx, shots) {
                 if e.boss && cull && (e.hp <= (e.max_hp*passives.lv(cull, 0.1, 0.2, 0.3))) {
                     set e.hp = 0
                 }
-                val pj = h.projectile
-                if pj && pj.spawn_critters_on_hit {
+                val proj = h.projectile
+                if proj && proj.spawn_critters_on_hit {
                     eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                    loop in pj.spawn_critters_on_hit {
-                        spawn @shots summons.Critter(A, e.x, e.y, random.float(0, 2*math.pi), 10, pj.parent.dmg, pj.parent, fx)
+                    loop in proj.spawn_critters_on_hit {
+                        spawn @shots summons.Critter(A, e.x, e.y, random.float(0, 2*math.pi), 10, proj.parent.dmg, proj.parent, fx)
                     }
                 }
             }

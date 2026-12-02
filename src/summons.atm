@@ -96,7 +96,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
                     random.table([random.float(-12*math.pi, -4*math.pi), random.float(4*math.pi, 12*math.pi)]))
                 phys.body_set(c.b, :damping, 1.5)
                 phys.body_set(c.b, :angular_damping, 1.5)
-                val e = par :any {
+                val push = par :any {
                     loop on :step {
                         set c.x, c.y = phys.body_pos(c.b)
                         set c.r = phys.body_angle(c.b)
@@ -107,9 +107,9 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
                 } with {
                     await :Push until it.to == c
                 }
-                until !e
-                set p.f = e.f
-                set p.r = e.r
+                until !push
+                set p.f = push.f
+                set p.r = push.r
             }
             phys.body_set(c.b, :damping, 0)
             phys.body_set(c.b, :angular_damping, 0)

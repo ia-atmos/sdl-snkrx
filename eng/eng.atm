@@ -155,9 +155,9 @@ pin eng = [
     ellipse = func (x, y, rx, ry, color, lw) {
         `eg_ellipse(eg_dbl($x), eg_dbl($y), eg_dbl($rx), eg_dbl($ry), eg_color($color), eg_dbl($lw));`
     },
-    ;; arc: type :pie, :open, or :closed, from angle r1 to r2
-    arc = func (type, x, y, r, r1, r2, color, lw) {
-        val t = match type { :open => 1 ; :closed => 2 ; else => 0 }
+    ;; arc: kind :pie, :open, or :closed, from angle r1 to r2
+    arc = func (kind, x, y, r, r1, r2, color, lw) {
+        val t = match kind { :open => 1 ; :closed => 2 ; else => 0 }
         `eg_arc(eg_int($t), eg_dbl($x), eg_dbl($y), eg_dbl($r), eg_dbl($r1), eg_dbl($r2), eg_color($color), eg_dbl($lw));`
     },
     ;; polygon: a convex polygon [x1,y1,x2,y2,...]

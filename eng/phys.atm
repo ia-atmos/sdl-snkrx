@@ -59,14 +59,14 @@ func trigger (w, t1, t2) {
 ;; A body at (x,y), as `set_as_circle`,
 ;; `set_as_rectangle`, or `set_as_polygon`: `shape` is [:circle, r],
 ;; [:rect, w, h], or [:polygon, [x1,y1,...]] (points relative to x,y).
-;; `type` is :static, :kinematic, or :dynamic. `rec` is the public
+;; `kind` is :static, :kinematic, or :dynamic. `rec` is the public
 ;; record of the body, which other bodies receive in their events; its
 ;; field `b` is set to the body. The world keeps the record, which may
 ;; come fresh (it is then owned by the world, with the block of `w`), and
 ;; returns it.
-func body (w, rec, type, x, y, tag, shape) {
+func body (w, rec, kind, x, y, tag, shape) {
     val t = w.tags@tag
-    val k = match type { :static => 0 ; :kinematic => 1 ; else => 2 }
+    val k = match kind { :static => 0 ; :kinematic => 1 ; else => 2 }
     val b = `:number pw_body(eg_int($k), eg_dbl($x), eg_dbl($y))`
     val cat  = t.cat
     val mask = ~t.masks

@@ -81,7 +81,7 @@ task Screens () {
         ;; the run, and the next screen: [task, argument, name]
         pin g = [ run=new_run(), screen=[ menu.Menu, nil, "mainmenu" ] ]
         loop {
-            val next = do {
+            val to = do {
                 eng.trace("go", g.screen@2)
                 pin s = spawn (g.screen@0)(g.screen@1)
                 val e = await <:goto || s>
@@ -92,7 +92,7 @@ task Screens () {
                 e
             }
             eng.slow(1)
-            match next.screen {
+            match to.screen {
                 :buy_screen => emit @:global :Music [ v=0.2, d=1 ]
                 :restart => {
                     emit @:global :Music.stop
@@ -100,9 +100,9 @@ task Screens () {
                 }
                 else => emit @:global :Music [ v=0.5, d=2 ]
             }
-            set g.screen = match next.screen {
+            set g.screen = match to.screen {
                 :buy_screen => do {
-                    if next.counting {
+                    if to.counting {
                         ;; the shop gains experience after each even level
                         ;; (`Arena:transition`)
                         if ((g.run.level % 2) == 0) && (g.run.shop_level < 5) {

@@ -197,8 +197,8 @@ task EliteAttack (A, e, fx, shots) {
                 ;; near the leader, and 10s after the last headbutt (not while
                 ;; silenced or stunned)
                 loop on :step {
-                    val l = A.units@0
-                    until l && (math.sqrt((e.x - l.x)*(e.x - l.x) + (e.y - l.y)*(e.y - l.y)) < 76) &&
+                    val lead = A.units@0
+                    until lead && (math.sqrt((e.x - lead.x)*(e.x - lead.x) + (e.y - lead.y)*(e.y - lead.y)) < 76) &&
                           !e.silenced && !e.stunned
                 }
                 ;; charges for 2s, turning white
@@ -229,12 +229,12 @@ task EliteAttack (A, e, fx, shots) {
                             until !e.headbutting
                         }
                     } with {
-                        val c = await :collision.enter until (it.b == e.b) && (it.other.kind == :enemy)
+                        val hit = await :collision.enter until (it.b == e.b) && (it.other.kind == :enemy)
                         val vx, vy = phys.body_vel(e.b)
-                        act.push(c.other, math.sqrt(vx*vx + vy*vy)/4, act.angle_to(c.other, e.x, e.y), nil, true)
-                        spawn @fx vfx.HitCircle(c.x, c.y, [rs=6, color=colors.fg@0, duration=0.1])
+                        act.push(hit.other, math.sqrt(vx*vx + vy*vy)/4, act.angle_to(hit.other, e.x, e.y), nil, true)
+                        spawn @fx vfx.HitCircle(hit.x, hit.y, [rs=6, color=colors.fg@0, duration=0.1])
                         loop in 2 {
-                            spawn @fx vfx.HitParticle(c.x, c.y, [color=e.color])
+                            spawn @fx vfx.HitParticle(hit.x, hit.y, [color=e.color])
                         }
                         eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
                     }
@@ -326,9 +326,9 @@ func others (A, e) {
 ;; 6), a mine, or a burst of projectiles.
 task Sacrifice (A, e, es, what, fx, shots) {
     pin ss = []
-    loop _, o in es {
-        if (o != e) && (o.kind == :enemy) {
-            set ss@+ = o
+    loop _, s in es {
+        if (s != e) && (s.kind == :enemy) {
+            set ss@+ = s
         }
     }
     if #ss == 0 {
@@ -398,9 +398,9 @@ task ForcerPull (A, e, fx) {
         set x = x/#A.enemies
         set y = y/#A.enemies
     } else {
-        val l = A.units@0
-        set x = l && l.x || (W/2)
-        set y = l && l.y || (H/2)
+        val lead = A.units@0
+        set x = lead && lead.x || (W/2)
+        set y = lead && lead.y || (H/2)
     }
     val px = x + random.float(-16, 16)
     val py = y + random.float(-16, 16)
@@ -528,7 +528,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
                     random.table([random.float(-12*math.pi, -4*math.pi), random.float(4*math.pi, 12*math.pi)]))
                 phys.body_set(c.b, :damping, 1.5)
                 phys.body_set(c.b, :angular_damping, 1.5)
-                val e = par :any {
+                val push = par :any {
                     loop on :step {
                         set c.x, c.y = phys.body_pos(c.b)
                         set c.r = phys.body_angle(c.b)
@@ -539,9 +539,9 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
                 } with {
                     await :Push until it.to == c
                 }
-                until !e
-                set p.f = e.f
-                set p.r = e.r
+                until !push
+                set p.f = push.f
+                set p.r = push.r
             }
             phys.body_set(c.b, :damping, 0)
             phys.body_set(c.b, :angular_damping, 0)

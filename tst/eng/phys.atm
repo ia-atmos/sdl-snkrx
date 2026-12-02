@@ -12,40 +12,40 @@ pin f = \(v) { string.format("%.1f", v) }
 
 task Ball (name, x, y, vx, tag, rest) {
     set pub = [ name=name ]
-    val b = phys.body(w, pub, :dynamic, x, y, tag, [:circle, 4]).b
-    set :out w.objs@b.task = task     ;; its contacts come to this task
+    val body = phys.body(w, pub, :dynamic, x, y, tag, [:circle, 4]).b
+    set :out w.objs@body.task = task     ;; its contacts come to this task
     if rest {
-        phys.body_restitution(b, rest)
+        phys.body_restitution(body, rest)
     }
     defer {
-        phys.body_free(w, b)
+        phys.body_free(w, body)
     }
-    phys.body_set(b, :velocity, vx, 0)
+    phys.body_set(body, :velocity, vx, 0)
     set pub.report = func () {
-        val px, py = phys.body_pos(b)
-        val vx2, vy2 = phys.body_vel(b)
+        val px, py = phys.body_pos(body)
+        val vx2, vy2 = phys.body_vel(body)
         print(name, f(px), f(py), f(vx2), f(vy2))
     }
     par {
-        loop e on :collision.enter until it.b == b {
-            print(eng.tick(), name, "collision with", e.other.name)
+        loop ev on :collision.enter until it.b == body {
+            print(eng.tick(), name, "collision with", ev.other.name)
         }
     } with {
-        loop e on :trigger.enter until it.b == b {
-            print(eng.tick(), name, "trigger with", e.other.name)
+        loop ev on :trigger.enter until it.b == body {
+            print(eng.tick(), name, "trigger with", ev.other.name)
         }
     } with {
-        loop e on :trigger.exit until it.b == b {
-            print(eng.tick(), name, "trigger exit", e.other.name)
+        loop ev on :trigger.exit until it.b == body {
+            print(eng.tick(), name, "trigger exit", ev.other.name)
         }
     }
 }
 
 task Wall (x, y, w2, h2) {
     set pub = [ name=:wall ]
-    val b = phys.body(w, pub, :static, x, y, :solid, [:polygon, [-w2,-h2, w2,-h2, w2,h2, -w2,h2]]).b
+    val body = phys.body(w, pub, :static, x, y, :solid, [:polygon, [-w2,-h2, w2,-h2, w2,h2, -w2,h2]]).b
     defer {
-        phys.body_free(w, b)
+        phys.body_free(w, body)
     }
     await false
 }

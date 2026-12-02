@@ -26,8 +26,9 @@ mkdir -p ext
 # 98ad03a (see doc/compiler.md, 9), and its files are closed modules
 # (`val x = import "x.atm"`, lang 8507724, atmos-lang#169/#172), as
 # those of env-sdl on its branch `import-mod` (6592ee8, not yet merged
-# on its main)
-ATMOS_REV=7b55336
+# on its main); a name is declared once in a block and its inner
+# blocks (56abc1b, atmos-lang#178/#179)
+ATMOS_REV=56abc1b
 ENVSDL_REV=e120e2d
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
