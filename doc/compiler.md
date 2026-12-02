@@ -796,7 +796,7 @@ The rules of 2026-11-21 (`atmos-pin#17`, the ceiling on the value only;
 env-sdl): the logic of the stress (`SNX_PROFILE=1`, no window, no
 sound, `-O2`, three runs alternated) takes 2.985 s against 2.937 s
 (2.985, 3.076, 2.927 against 3.037, 2.937, 2.767), within the spread of
-the runs; the 40 tests are identical, and with `ATMOS_ASAN=1` no test
+the runs; the 40 tests are identical, and with the address sanitizer no test
 reports a leak.
 
 ## 11. The walk of a table is in the order of insertion

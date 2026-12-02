@@ -35,7 +35,7 @@ STRESS = 200      # seekers more in the arena of the scenario "stress"
 
 def build ():
     # the build of main.cfg (-O2)
-    subprocess.run(["ext/atmos/atmos", "-o", "build/snx", "main"], check=True)
+    subprocess.run(["ext/atmos/atmos", "--emit=exe:build/snx", "main"], check=True)
     # the original gets the bench (as tools/bench/run.sh)
     main = open("ext/SNKRX/main.lua").read()
     if "SNKRX_BENCH" not in main:

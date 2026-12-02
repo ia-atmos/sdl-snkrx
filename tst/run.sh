@@ -17,14 +17,13 @@ ROOT=$(pwd)
 ATMOS="$ROOT/ext/atmos/atmos"
 # What `main.cfg` gives the game, given here to each test: a `.cfg` is
 # read beside its program only (`atmos x` reads `x.cfg`), and a test has
-# none. The environments env-sdl (its `env.cfg` has the SDL2 libraries)
-# and Box2D (`box2d/`, its sources, compiled once in `box2d/build/`), the
-# headers of the port; -O0, for the builds of the tests to be short.
-export ATMOS_CFLAGS="-O0 -I$ROOT"
-export ATMOS_LDFLAGS="-lm"
-ENVS="--env=$ROOT/ext/env-sdl/ --env=$ROOT/box2d/"
+# none. The environments env-sdl (its `env.cfg` has the SDL2 libraries),
+# Box2D (`box2d/`, its sources, compiled once in `box2d/build/`), and the
+# port (`port/`, the headers of the engine and -lm).
+ENVS="--env=$ROOT/ext/env-sdl/ --env=$ROOT/box2d/ --env=$ROOT/port/"
+# -O0 -g (`--debug=syms`): the builds of the tests stay short
+DEBUG=--debug=syms${ASAN:+,asan}
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SDL_ATM_MUTE=1
-[ -n "$ASAN" ] && export ATMOS_ASAN=1
 OUT="$ROOT/build/tst"
 mkdir -p "$OUT" tst/shots
 [ "$1" = "update" ] && UPDATE=1
@@ -43,7 +42,7 @@ for t in tst/*.atm tst/*/*.atm; do
         fi
         [ -z "$SDL_ATM_MUTE" ] && unset SDL_ATM_MUTE
         # a test that does not end is killed
-        timeout -k 10 "${TST_TIMEOUT:-600}" "$ATMOS" $ENVS "$t" || echo "(exit $?)"
+        timeout -k 10 "${TST_TIMEOUT:-600}" "$ATMOS" $ENVS $DEBUG "$t" || echo "(exit $?)"
     ) > "$OUT/$n.got" 2>&1 < /dev/null
     if [ "$UPDATE" = 1 ]; then
         if grep -q "==> ERROR" "$OUT/$n.got"; then

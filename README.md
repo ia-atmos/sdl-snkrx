@@ -33,8 +33,9 @@ What the build needs is in `main.cfg`, beside `main.atm`, which `atmos
 main` reads: the environments env-sdl (`env`, which takes the SDL2
 libraries from its own `env.cfg`) and `box2d/` (an environment that
 registers nothing: its `env.cfg` lists the sources of Box2D, compiled
-once into `box2d/build/` and shared by the game and the tests), and the
-headers of the port. Each file of the port is a closed module
+once into `box2d/build/` and shared by the game and the tests), and
+`port/` (the headers of the engine and `-lm`, for the tests as well).
+`ASAN=1 tst/run.sh` runs the tests with the address sanitizer. Each file of the port is a closed module
 (`val x = import "x.atm"`, its names as `x.f`, and a table of what it
 exports at its end), compiled apart and kept in `build/`, so a build
 compiles only the files that changed.
