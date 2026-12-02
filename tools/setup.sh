@@ -5,10 +5,8 @@
 #   ext/env-sdl     the SDL environment of Atmos (window, loop, events, time,
 #                   test mode), named by `main.cfg` (`env`), which
 #                   `atmos main` reads
-#   ext/box2d       Box2D v3, built as `ext/box2d/build/libbox2d.a`, which
-#                   `main.cfg` (`ld.lib`) and `tst/run.sh` link: built
-#                   here once, and not from `cc.src` of `main.cfg`, since
-#                   the tests have no `.cfg` and would need it again
+#   ext/box2d       Box2D v3, its sources, which the environment `box2d/`
+#                   compiles (`cc.src`) the first time a program uses it
 #   ext/SNKRX       the original, the reference and the source of assets
 #
 # System packages (Ubuntu 24.04), installed once:
@@ -47,19 +45,10 @@ fi
 if [ ! -d ext/box2d ]; then
     git clone -q --depth 1 -b "$BOX2D_REV" https://github.com/erincatto/box2d ext/box2d
 fi
-(
-    cd ext/box2d
-    mkdir -p build
-    for f in src/*.c; do
-        o="build/$(basename "$f" .c).o"
-        [ "$o" -nt "$f" ] || cc -std=gnu17 -O2 -Iinclude -c "$f" -o "$o"
-    done
-    ar rcs build/libbox2d.a build/*.o
-)
 
 if [ ! -d ext/SNKRX ]; then
     git clone -q https://github.com/a327ex/SNKRX ext/SNKRX
 fi
 (cd ext/SNKRX && git checkout -q "$SNKRX_REV")
 
-echo "ok: ext/atmos/atmos ext/env-sdl ext/box2d/build/libbox2d.a ext/SNKRX"
+echo "ok: ext/atmos/atmos ext/env-sdl ext/box2d ext/SNKRX"
