@@ -1,39 +1,41 @@
 ;; Random numbers, as `Random` of the original. The seed comes from
 ;; SNX_SEED, or else from the clock (the test mode seeds 1).
 
+val eng = import "eng.atm"
+
 math.randomseed(tonumber(os.getenv("SNX_SEED") || "") ||
                 (if eng.testing() => 1 => os.time()))
 
 ;; A real in [a,b], as `random:float(a, b)`.
-func rfloat (a, b) {
+func float (a, b) {
     val lo = a || 0
     val hi = if b == nil => 1 => b
     lo + math.random()*(hi - lo)
 }
 
 ;; An integer in [a,b], as `random:int(a, b)`.
-func rint (a, b) {
+func int (a, b) {
     math.random(a, b)
 }
 
 ;; An element of a vector, as `random:table(t)`.
-func rtable (t) {
+func table (t) {
     t@(math.random(#t))
 }
 
 ;; True with a chance in percent, as `random:bool(chance)`.
-func rbool (chance) {
+func bool (chance) {
     math.random(1, 1000) < 10*(chance || 50)
 }
 
 ;; An index of a vector of weights, as `random:weighted_pick(...)`
 ;; (indexes from 0).
-func rweighted (ws) {
+func weighted (ws) {
     var total = 0
     loop _, w in ws {
         set total += w
     }
-    var t = rfloat(0, total)
+    var t = float(0, total)
     var pick = nil
     loop i, w in ws {
         if t < w {
@@ -46,6 +48,11 @@ func rweighted (ws) {
 }
 
 ;; Removes and returns a random element, as `random:table_remove(t)`.
-func rtable_remove (t) {
+func table_remove (t) {
     vector.remove(t, math.random(#t))
 }
+
+[
+    float=float, int=int, table=table, bool=bool, weighted=weighted,
+    table_remove=table_remove,
+]

@@ -5,52 +5,58 @@
 ;; It returns :quit, or emits `:goto [screen, ...]` when the run starts
 ;; and lives on until the transition covers it.
 
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val text = import "../eng/text.atm"
+val snd = import "sounds.atm"
+val shared = import "shared.atm"
+val button = import "button.atm"
+val arena = import "arena.atm"
+val options = import "options.atm"
+val W, H = eng.W, eng.H
+
 ;; The arena of the menu, 80% of the screen.
 val MENU_X1 = W/2 - 0.8*W/2
 val MENU_Y1 = H/2 - 0.8*H/2
 val MENU_X2 = W/2 + 0.8*W/2
 val MENU_Y2 = H/2 + 0.8*H/2
 
-func rect_vertices (x1, y1, x2, y2) {
-    [x1,y1, x2,y1, x2,y2, x1,y2]
-}
-
-val modal_transparent = rgba(0.1, 0.1, 0.1, 0.6)
-
 task Menu () {
     set pub = [ springs=[] ]                ;; the springs its buttons lend
     val springs = pub.springs
-    pin title = text([ [text="[wavy_mid, fg]SNKRX", font=fat_font, alignment=:center] ])
+    pin title = text.new([ [text="[wavy_mid, fg]SNKRX", font=shared.fat_font, alignment=:center] ])
 
     ;; the arena, with a snake that runs by itself, as the original's
-    pin A = new_arena(1, true)
+    pin A = arena.new_arena(1, true)
     set A.start = [
-        x = W/2 + rfloat(-48, 48),
-        y = H/2 + 16 + rfloat(-48, 48),
-        r = rtable([-math.pi/4, math.pi/4, 3*math.pi/4, -3*math.pi/4]),
+        x = W/2 + random.float(-48, 48),
+        y = H/2 + 16 + random.float(-48, 48),
+        r = random.table([-math.pi/4, math.pi/4, 3*math.pi/4, -3*math.pi/4]),
     ]
     set A.run = [ units=[["psykino", 1], ["magician", 1], ["bane", 1], ["scout", 1],
                          ["cannoneer", 1], ["swordsman", 1], ["archer", 1]] ]
-    spawn Arena(A)
+    spawn arena.Arena(A)
 
     ;; everything dimmed under the interface
     spawn {
         loop on :draw {
-            eng.rect(W/2, H/2, 2*W, 2*H, nil, nil, modal_transparent)
+            eng.rect(W/2, H/2, 2*W, 2*H, nil, nil, shared.modal_transparent)
         }
     }
 
     pin bs = tasks()
-    spawn @bs Button(task, :arena_run, 55, H/2 - 10, "arena run")
-    spawn @bs Button(task, :options,   47, H/2 + 12, "options")
-    spawn @bs Button(task, :quit,      37, H/2 + 34, "quit")
+    spawn @bs button.Button(task, :arena_run, 55, H/2 - 10, "arena run")
+    spawn @bs button.Button(task, :options,   47, H/2 + 12, "options")
+    spawn @bs button.Button(task, :quit,      37, H/2 + 34, "quit")
     val soundtrack =
-        spawn @bs Button(task, :soundtrack, W - 72, H - 40, "buy the soundtrack!")
-    spawn @bs Button(task, :discord, W - 92, H - 17, "join the community discord!")
+        spawn @bs button.Button(task, :soundtrack, W - 72, H - 40, "buy the soundtrack!")
+    spawn @bs button.Button(task, :discord, W - 92, H - 17, "join the community discord!")
 
     spawn {
         loop on :draw {
-            text_draw(title, 60, H/2 - 40)
+            text.draw(title, 60, H/2 - 40)
         }
     }
 
@@ -58,7 +64,7 @@ task Menu () {
     spawn {
         loop {
             await 2s
-            spring_pull(spring_of(springs@:soundtrack), 0.025, 200, 10)
+            anim.spring_pull(button.spring_of(springs@:soundtrack), 0.025, 200, 10)
         }
     }
 
@@ -67,10 +73,10 @@ task Menu () {
         val id = if e ?? :key.dn => (if e.key == "Escape" => :options => nil) => e.id
         match id {
             :arena_run => {
-                play(ui_transition2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                emit @:global :goto [ screen=:buy_screen, x=W/2, y=H/2, color=fg@0,
+                eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
+                eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
+                eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
+                emit @:global :goto [ screen=:buy_screen, x=W/2, y=H/2, color=colors.fg@0,
                                       text="[wavy, bg]starting..." ]
                 await false
             }
@@ -79,15 +85,19 @@ task Menu () {
             }
             \{ (it == :soundtrack) || (it == :discord) } => {
                 ;; the original opens a page in the browser
-                play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                spring_pull(spring_of(springs@(e.id)), 0.2, 200, 10)
-                play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+                eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
+                anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)
+                eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
             }
             :options => {
-                play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                await Options(:menu)
+                eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
+                await options.Options(:menu)
             }
             else => nil
         }
     }
 }
+
+[
+    Menu=Menu,
+]

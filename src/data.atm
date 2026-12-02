@@ -2367,3 +2367,20 @@ pin SHOP_ODDS = [
 ]
 
 pin UNLEVELLABLE_ITEMS = ["speed_3", "damage_4", "shoot_5", "death_6", "lasting_7", "kinetic_bomb", "porcupine_technique", "last_stand", "annihilation", "tremor", "heavy_impact", "fracture", "meat_shield", "divine_punishment", "unleash", "freezing_field", "burning_field", "gravity_field", "magnetism", "insurance", "dividends", "haste", "rearm", "ceremonial_dagger", "burning_strike", "lucky_strike", "healing_strike", "psycholeak", "divine_blessing", "hardening"]
+
+;; The achievements of the original, kept here and not in Steam: those of
+;; the boss levels, of the new game plus, and of the wins.
+pin ACHIEVEMENTS = [
+    "speed_booster", "exploder", "swarmer", "forcer", "cluster",
+    "new_game_1", "new_game_5",
+    "rangers_win", "warriors_win", "mages_win", "rogues_win", "healers_win", "enchanters_win",
+    "nukers_win", "conjurers_win", "psykers_win", "cursers_win", "forcers_win", "swarmers_win",
+    "voiders_win", "sorcerers_win", "mercenaries_win",
+    "level_2_win", "level_3_win",
+]
+
+[
+    CLASSES=CLASSES, CHARACTERS=CHARACTERS, TIER_CHARACTERS=TIER_CHARACTERS,
+    PASSIVES=PASSIVES, LEVELS=LEVELS, SHOP_ODDS=SHOP_ODDS,
+    UNLEVELLABLE_ITEMS=UNLEVELLABLE_ITEMS, ACHIEVEMENTS=ACHIEVEMENTS,
+]

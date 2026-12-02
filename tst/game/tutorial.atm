@@ -2,9 +2,14 @@
 ;; stops; a square and the icon of a class show their texts; a click on a
 ;; card below buys nothing; Escape closes it, and (as the original) the
 ;; same Escape opens the options.
-import "../../src/game.atm"
-spawn Background()
-spawn Input()
+
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val input = import "../../src/input.atm"
+val shop = import "../../src/shop.atm"
+
+spawn shared.Background()
+spawn input.Input()
 pin run = [ level=1, loop=0, gold=3, units=[], passives=[], shop_level=1, shop_xp=0 ]
 spawn {
     loop e on :mouse.button.dn {
@@ -18,4 +23,4 @@ spawn {
         print("key", eng.tick(), e.key, "gold", run.gold, "units", #run.units)
     }
 }
-await Shop(run)
+await shop.Shop(run)

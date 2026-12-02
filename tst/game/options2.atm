@@ -2,20 +2,29 @@
 ;; turn off screen movement, and make the window larger; the key K makes
 ;; it smaller again. Then the leader turns toward the mouse, and the run
 ;; timer, the cooldowns, and the arrow on the snake show.
-import "../../src/game.atm"
-spawn Background()
-spawn Camera()
-spawn SlowMotion()
-spawn Input()
-spawn WindowKeys()
+
+val STATE = import "../../src/state.atm"
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+val options = import "../../src/options.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn snake.SlowMotion()
+spawn input.Input()
+spawn options.WindowKeys()
 
 set STATE.run_timer = true
 set STATE.cooldown_snake = true
 set STATE.arrow_snake = true
 pin run = [ level=2, loop=0, gold=3, time=100, units=[ ["vagrant", 1], ["swordsman", 1], ["archer", 1] ], passives=[], pool=[] ]
-pin A = new_arena(2)
+pin A = arena.new_arena(2)
 set A.run = run
-spawn Arena(A, [[440, 240, 1]])
+spawn arena.Arena(A, [[440, 240, 1]])
 spawn {
     loop on :mouse.button.up {
         await :frame
@@ -32,7 +41,7 @@ spawn {
     loop in 6 {
         val l = A.units@0
         print("tick", eng.tick(), "r", string.format("%.2f", l.r), "time", math.floor(run.time + 0.5),
-              "cam", string.format("%.1f %.1f", CAM.x, CAM.y))
+              "cam", string.format("%.1f %.1f", vfx.CAM.x, vfx.CAM.y))
         await 500ms
     }
 }

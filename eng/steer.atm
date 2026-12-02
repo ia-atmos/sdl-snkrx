@@ -3,12 +3,15 @@
 ;; `eng/phys.atm`.
 ;;
 ;; A steerable is a record of a body. In each tick, its task first calls
-;; `steer_update`, which applies the forces asked in the previous tick,
+;; `update`, which applies the forces asked in the previous tick,
 ;; and then asks new ones with `seek_point`, `wander`, and `separate`, in
 ;; the order of the original (`update_game_object` comes first in the
 ;; update of an object). The original keeps a flag per behavior for the
-;; tick; here the forces add up in one vector, which `steer_update`
+;; tick; here the forces add up in one vector, which `update`
 ;; consumes.
+
+val random = import "random.atm"
+val phys = import "phys.atm"
 
 func vtruncate (x, y, max) {
     val l2 = x*x + y*y
@@ -24,7 +27,7 @@ func vnormalize (x, y) {
 
 ;; As `set_as_steerable(max_v, max_f, max_turn_rate, turn_multiplier)`.
 func steerable (b, max_v, max_f, max_turn_rate, turn_multiplier) {
-    val r = rfloat(0, 2*math.pi)
+    val r = random.float(0, 2*math.pi)
     :Steer [
         b = b,
         max_v = max_v || 100,
@@ -43,15 +46,15 @@ func steerable (b, max_v, max_f, max_turn_rate, turn_multiplier) {
 
 ;; As `steering_update`: applies the forces, limits the velocity, and
 ;; updates the heading. The mass of the steering is 1, as the original.
-func steer_update (st) {
+func update (st) {
     if !st.enabled {
         return nil
     }
     val fx, fy = vtruncate(st.fx, st.fy, st.max_f)
-    body_set(st.b, :force, fx + st.ax, fy + st.ay)
-    val vx, vy = body_vel(st.b)
+    phys.body_set(st.b, :force, fx + st.ax, fy + st.ay)
+    val vx, vy = phys.body_vel(st.b)
     val tx, ty = vtruncate(vx, vy, st.max_v)
-    body_set(st.b, :velocity, tx + st.ix, ty + st.iy)
+    phys.body_set(st.b, :velocity, tx + st.ix, ty + st.iy)
     if (tx*tx + ty*ty) > 0.00001 {
         val hx, hy = vnormalize(tx, ty)
         set st.hx = hx
@@ -65,14 +68,14 @@ func steer_update (st) {
 
 ;; As `apply_steering_force(f, r)` with no duration: a force that stays
 ;; until another one replaces it, as in the original.
-func steer_force (st, f, r) {
+func force (st, f, r) {
     set st.ax = f*math.cos(r)
     set st.ay = f*math.sin(r)
 }
 
 ;; As `seek_point(x, y, deceleration, weight)`.
 func seek_point (st, x, y, decel, weight) {
-    val px, py = body_pos(st.b)
+    val px, py = phys.body_pos(st.b)
     val tx = x - px
     val ty = y - py
     val d = math.sqrt(tx*tx + ty*ty)
@@ -80,7 +83,7 @@ func seek_point (st, x, y, decel, weight) {
         val v = math.min(d/((decel || 1)*0.08), st.max_v)
         val dvx = v*tx/d
         val dvy = v*ty/d
-        val vx, vy = body_vel(st.b)
+        val vx, vy = phys.body_vel(st.b)
         val w = (weight || 1) * st.turn_multiplier
         set st.fx += (dvx - vx)*w
         set st.fy += (dvy - vy)*w
@@ -90,12 +93,12 @@ func seek_point (st, x, y, decel, weight) {
 ;; As `wander(rs, distance, jitter, weight)`.
 func wander (st, rs, distance, jitter, weight) {
     val j = jitter || 20
-    val nx, ny = vnormalize(st.wx + rfloat(-1, 1)*j, st.wy + rfloat(-1, 1)*j)
+    val nx, ny = vnormalize(st.wx + random.float(-1, 1)*j, st.wy + random.float(-1, 1)*j)
     set st.wx = nx * (rs || 40)
     set st.wy = ny * (rs || 40)
     val lx = st.wx + (distance || 40)
     val ly = st.wy
-    val px, py = body_pos(st.b)
+    val px, py = phys.body_pos(st.b)
     ;; the target in world space: rotated by (heading, side), translated
     val gx = st.hx*lx + st.sx*ly + px
     val gy = st.hy*lx + st.sy*ly + py
@@ -107,7 +110,7 @@ func wander (st, rs, distance, jitter, weight) {
 ;; As `steering_separate(rs, classes, weight)`: away from the others
 ;; closer than 2*rs. `others` is a vector of records with `x` and `y`.
 func separate (st, rs, others, weight) {
-    val px, py = body_pos(st.b)
+    val px, py = phys.body_pos(st.b)
     var fx, fy = 0, 0
     loop _, o in others {
         val dx = px - o.x
@@ -142,14 +145,27 @@ func lerp_angle (v, src, dst) {
     src + d*math.max(0, math.min(1, v))
 }
 
+;; As `math.lerp_angle_dt(f, dt, src, dst)`.
+func lerp_angle_dt (f, dt, src, dst) {
+    lerp_angle(1 - math.pow(f, dt), src, dst)
+}
+
 ;; As `rotate_towards_velocity(lerp)`.
 func rotate_towards_velocity (b, lerp) {
-    val vx, vy = body_vel(b)
-    body_set(b, :angle, lerp_angle(lerp, body_angle(b), math.atan2(vy, vx)))
+    val vx, vy = phys.body_vel(b)
+    phys.body_set(b, :angle, lerp_angle(lerp, phys.body_angle(b), math.atan2(vy, vx)))
 }
 
 ;; As `rotate_towards_object(o, lerp)`.
 func rotate_towards_point (b, x, y, lerp) {
-    val px, py = body_pos(b)
-    body_set(b, :angle, lerp_angle(lerp, body_angle(b), math.atan2(y - py, x - px)))
+    val px, py = phys.body_pos(b)
+    phys.body_set(b, :angle, lerp_angle(lerp, phys.body_angle(b), math.atan2(y - py, x - px)))
 }
+
+[
+    vnormalize=vnormalize, steerable=steerable, update=update, force=force,
+    seek_point=seek_point, wander=wander, separate=separate,
+    lerp_angle_dt=lerp_angle_dt,
+    rotate_towards_velocity=rotate_towards_velocity,
+    rotate_towards_point=rotate_towards_point,
+]

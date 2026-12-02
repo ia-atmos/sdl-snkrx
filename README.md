@@ -24,15 +24,18 @@ the phases of the game disappear.
 On Ubuntu 24.04, with the packages listed in `tools/setup.sh`:
 
 ```
-tools/setup.sh      # the compiler, env-sdl, Box2D, and the original, in ext/
-./run.sh            # the game: atmos --env=ext/env-sdl/ main.atm
-tst/run.sh          # the tests, with no screen
+tools/setup.sh          # the compiler, env-sdl, Box2D, and the original, in ext/
+ext/atmos/atmos main    # the game
+tst/run.sh              # the tests, with no screen
 ```
 
-The environment env-sdl is given to the compiler (`--env=ext/env-sdl/`,
-in `run.sh` and `tst/run.sh`), which takes the SDL2 libraries from its
-`env.cfg`. Each file of the port is a module (`import`), compiled apart
-and kept in `build/`, so a build compiles only the files that changed.
+What the build needs is in `main.cfg`, beside `main.atm`, which `atmos
+main` reads: the environment env-sdl (`env`, which takes the SDL2
+libraries from its own `env.cfg`), the headers of the port and of Box2D,
+and the library of Box2D. Each file of the port is a closed module
+(`val x = import "x.atm"`, its names as `x.f`, and a table of what it
+exports at its end), compiled apart and kept in `build/`, so a build
+compiles only the files that changed.
 
 ## Status
 

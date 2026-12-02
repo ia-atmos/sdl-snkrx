@@ -1,13 +1,19 @@
 ;; The arena with a snake of three and three seekers, with no input: the
 ;; snake goes straight, bounces on the walls, and fights the seekers.
-import "../../src/game.atm"
 
-spawn Background()
-spawn Camera()
-spawn Input()
-spawn SlowMotion()
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
 
-pin A = new_arena(1)
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+spawn snake.SlowMotion()
+
+pin A = arena.new_arena(1)
 set A.run = [ units=[["vagrant", 1], ["swordsman", 1], ["archer", 1]], gold=3 ]
-val r = await Arena(A, [[200, 60, 1], [300, 200, 1], [100, 200, 1]])
+val r = await arena.Arena(A, [[200, 60, 1], [300, 200, 1], [100, 200, 1]])
 print(eng.tick(), r)

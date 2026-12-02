@@ -1,19 +1,35 @@
 ;; The choice of a passive after every third level (`Arena:set_passives`
 ;; and `PassiveCard`, `arena.lua:679-756`, `buy_screen.lua:1360-1420`).
 
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val text = import "../eng/text.atm"
+val data = import "data.atm"
+val snd = import "sounds.atm"
+val classes = import "classes.atm"
+val passives = import "passives.atm"
+val shared = import "shared.atm"
+val vfx = import "fx.atm"
+val info = import "info.atm"
+val button = import "button.atm"
+val shop = import "shop.atm"
+val W, H = eng.W, eng.H
+
 ;; A card of a passive to choose (`PassiveCard`): its name and its icon,
 ;; and under the mouse what it does. A click (or its number) emits
 ;; `:Passive.pick [i]` to the screen.
 task PassiveCard (screen, i, x, y, passive) {
-    pin s = spring(1)
-    spring_pull(s, 0.2, 200, 10)
-    spawn UISprings(s)
-    pin name = text([ [text="[fg, wavy_mid]" ++ PASSIVES@passive.name, font=pixul_font, alignment=:center] ])
+    pin s = anim.spring(1)
+    anim.spring_pull(s, 0.2, 200, 10)
+    spawn anim.UISprings(s)
+    pin name = text.new([ [text="[fg, wavy_mid]" ++ data.PASSIVES@passive.name, font=shared.pixul_font, alignment=:center] ])
     spawn {
         loop on :draw {
             eng.push(x, y, 0, s.x)
-            text_draw(name, x, y - 20)
-            draw_image(PASSIVE_IMAGES@passive, x, y + 24, 0, 1, 1, fg@0)
+            text.draw(name, x, y - 20)
+            eng.draw_image(passives.IMAGES@passive, x, y + 24, 0, 1, 1, colors.fg@0)
             eng.pop()
         }
     }
@@ -26,8 +42,8 @@ task PassiveCard (screen, i, x, y, passive) {
             if !inside() {
                 await :mouse.motion until inside()
             }
-            play(ui_hover1, [pitch=rfloat(1.3, 1.5), volume=0.5])
-            spring_pull(s, 0.2, 200, 10)
+            eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
+            anim.spring_pull(s, 0.2, 200, 10)
             par :any {
                 await :mouse.motion until !inside()
             } with {
@@ -35,8 +51,8 @@ task PassiveCard (screen, i, x, y, passive) {
                     emit @screen :Passive.pick [ i=i ]
                 }
             } with {
-                await InfoText(W/2, H/2 + H/4 - 6,
-                    [ [text=PASSIVES@passive.description, font=pixul_font, alignment=:center, height_multiplier=1.25] ], true)
+                await info.InfoText(W/2, H/2 + H/4 - 6,
+                    [ [text=data.PASSIVES@passive.description, font=shared.pixul_font, alignment=:center, height_multiplier=1.25] ], true)
             }
         }
     } with {
@@ -55,20 +71,20 @@ task ChoosePassive (A, ui) {
     val springs = pub.springs
     eng.cursor(true)
     val run = A.run
-    spawn @ui Modal()
-    spawn @ui TweenReal(4, CAM, [x=W/2, y=H/2, r=0], linear)
-    spawn @ui Text2(W/2 + 45, H/2 - 75, text([ [text="[fg, wavy]choose one", font=fat_font, alignment=:center] ]))
-    spawn @ui Build(run, H - 30)
+    spawn @ui shared.Modal()
+    spawn @ui anim.TweenReal(4, vfx.CAM, [x=W/2, y=H/2, r=0], anim.linear)
+    spawn @ui shared.Text2(W/2 + 45, H/2 - 75, text.new([ [text="[fg, wavy]choose one", font=shared.fat_font, alignment=:center] ]))
+    spawn @ui shop.Build(run, H - 30)
     spawn {
         loop on :draw {
-            text_draw(shop_text("[wavy_mid, fg]gold: [yellow]" ++ tostring(run.gold)), W - 40, H - 17)
+            text.draw(shared.shop_text("[wavy_mid, fg]gold: [yellow]" ++ tostring(run.gold)), W - 40, H - 17)
         }
     }
     pin ms = tasks()
-    spawn @ms Messages(:reroll, W/2, H/2 + 10, true)
+    spawn @ms info.Messages(:reroll, W/2, H/2 + 10, true)
     var free = A.level == 3
     loop _, u in run.units {
-        if (unit_character(u) == "merchant") && (unit_level(u) == 3) {
+        if (classes.unit_character(u) == "merchant") && (classes.unit_level(u) == 3) {
             set free = true
         }
     }
@@ -77,9 +93,9 @@ task ChoosePassive (A, ui) {
     ;; the button and its look (a closure of `free`) are of this task, which
     ;; lasts until the next screen (the transition is its last step)
     pin bs = tasks()
-    spawn @bs ShopButton(me, :reroll, W - 40, H - 40, \{
+    spawn @bs shop.ShopButton(me, :reroll, W - 40, H - 40, \{
         [ w=60, h=16, out="[bg10]reroll: [yellow]" ++ (if free => "0" => "5"),
-          over="[fgm5]reroll: " ++ (if free => "0" => "5"), color=bg@(-2) ] })
+          over="[fgm5]reroll: " ++ (if free => "0" => "5"), color=colors.bg@(-2) ] })
     loop {
         val picked = do {
             pin cs = tasks()
@@ -87,7 +103,7 @@ task ChoosePassive (A, ui) {
             val w = 4*70 + 3*20
             loop i in 4 {
                 if #run.pool > 0 {
-                    val p = rtable_remove(run.pool)
+                    val p = random.table_remove(run.pool)
                     set cards@+ = p
                     spawn @cs PassiveCard(me, i, W/2 - w/2 + i*90 + 35 + 45, H/2 - (if (i % 2) == 0 => 20 => 0), p)
                 }
@@ -100,12 +116,12 @@ task ChoosePassive (A, ui) {
                     e ?? :Passive.pick => break(e.i)
                     (e.id == :reroll) && (e.but == :left) => {
                         if !free && (run.gold < 5) {
-                            play(error1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                            spring_pull(spring_of(springs@(e.id)), 0.2, 200, 10)
-                            emit @me :Message [ slot=:reroll, lines=info_line("[fg]not enough gold") ]
+                            eng.play(snd.error1, [pitch=random.float(0.95, 1.05), volume=0.5])
+                            anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)
+                            emit @me :Message [ slot=:reroll, lines=info.line("[fg]not enough gold") ]
                         } else {
-                            play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                            spring_pull(spring_of(springs@(e.id)), 0.2, 200, 10)
+                            eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
+                            anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)
                             if !free {
                                 set run.gold -= 5
                             }
@@ -126,8 +142,8 @@ task ChoosePassive (A, ui) {
                 }
             }
             if picked != nil {
-                play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-                trace("passive", cards@picked)
+                eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
+                eng.trace("passive", cards@picked)
             }
             break
         }
@@ -137,6 +153,10 @@ task ChoosePassive (A, ui) {
     }
     ;; the global time comes back in 0.25s before the transition (the main
     ;; group stays stopped, as `main_slow_amount`)
-    await WaitReal(0.25)
-    await ClearGo(A)
+    await anim.WaitReal(0.25)
+    await shared.ClearGo(A)
 }
+
+[
+    ChoosePassive=ChoosePassive,
+]

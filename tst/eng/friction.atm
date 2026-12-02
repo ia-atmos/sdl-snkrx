@@ -6,23 +6,21 @@
 ;; the restitution after the friction: the friction works against the
 ;; impulse that stops the box (m*200), not against the whole (m*300).
 
-pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-import "../../eng/eng.atm"
-import "../../eng/phys.atm"
+val phys = import "../../eng/phys.atm"
 
-pin w = phys_world(32, [:player])
+pin w = phys.world(32, [:player])
 pin f = \(v) { string.format("%.1f", v) }
 
-val wall = body(w, [ name=:wall ], :static, 200, 100, :solid, [:rect, 10, 200]).b
-val box = body(w, [ name=:box ], :dynamic, 150, 100, :player, [:rect, 14, 6]).b
-body_restitution(box, 0.5)
-body_set(box, :fixed_rotation, 1)
-body_set(box, :velocity, 200, 200)
+val wall = phys.body(w, [ name=:wall ], :static, 200, 100, :solid, [:rect, 10, 200]).b
+val box = phys.body(w, [ name=:box ], :dynamic, 150, 100, :player, [:rect, 14, 6]).b
+phys.body_restitution(box, 0.5)
+phys.body_set(box, :fixed_rotation, 1)
+phys.body_set(box, :velocity, 200, 200)
 
 loop i in (1, 30) {
-    phys_step(w, 1/60)
+    phys.step(w, 1/60)
     if i % 5 == 0 {
-        val vx, vy = body_vel(box)
+        val vx, vy = phys.body_vel(box)
         print(i, f(vx), f(vy))
     }
 }

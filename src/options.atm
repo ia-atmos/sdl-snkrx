@@ -7,6 +7,19 @@
 ;; The window starts at the size of the desktop, as the original, or at
 ;; the size saved.
 
+val STATE = import "state.atm"
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val text = import "../eng/text.atm"
+val snd = import "sounds.atm"
+val saves = import "save.atm"
+val shared = import "shared.atm"
+val vfx = import "fx.atm"
+val button = import "button.atm"
+val W, H = eng.W, eng.H
+
 ;; The text of an option.
 func onoff (b) {
     if b => "yes" => "no"
@@ -32,7 +45,7 @@ task PauseTime (st) {
 ;; The new game plus in play, in the menu.
 task NgText () {
     loop on :draw {
-        text_draw(shop_text("[bg10]current: " ++ tostring(STATE.ng)), W/2 + 63, H - 50)
+        text.draw(shared.shop_text("[bg10]current: " ++ tostring(STATE.ng)), W/2 + 63, H - 50)
     }
 }
 
@@ -44,14 +57,14 @@ task Options (kind, host) {
     val springs = pub.springs
     eng.cursor(true)
     pin ps = tasks()
-    spawn @ps Modal()
+    spawn @ps shared.Modal()
     ;; the game stops in 0.25s, and comes back in 0.25s
     pin st = [ v=1 ]
     spawn @ps PauseTime(st)
-    spawn @ps TweenReal(0.25, st, [v=0], linear)
+    spawn @ps anim.TweenReal(0.25, st, [v=0], anim.linear)
     if kind == :arena {
-        spawn @ps Text2(W/2, H/2 - 108, text([ [text="[bg10]<-, a or m1       ->, d or m2", font=fat_font, alignment=:center] ]), 0.6, 0.6)
-        spawn @ps Text2(W/2, H/2 - 92, text([ [text="[bg10]turn left                                            turn right", font=pixul_font, alignment=:center] ]))
+        spawn @ps shared.Text2(W/2, H/2 - 108, text.new([ [text="[bg10]<-, a or m1       ->, d or m2", font=shared.fat_font, alignment=:center] ]), 0.6, 0.6)
+        spawn @ps shared.Text2(W/2, H/2 - 92, text.new([ [text="[bg10]turn left                                            turn right", font=shared.pixul_font, alignment=:center] ]))
     }
     val me = task
     pin label = func (id) {
@@ -100,7 +113,7 @@ task Options (kind, host) {
             do {
                 pin bs = tasks()
                 loop _, p in places {
-                    spawn @bs Button(me, p@0, p@1, p@2, label(p@0), p@3 && [ w=p@3 ])
+                    spawn @bs button.Button(me, p@0, p@1, p@2, label(p@0), p@3 && [ w=p@3 ])
                 }
                 await :Options.changed
             }
@@ -110,7 +123,7 @@ task Options (kind, host) {
         val e = await <:Button.click || :key.dn>
         val id = if e ?? :key.dn => (match e.key { "Escape" => :resume ; "R" => (if kind == :menu => nil => :restart) ; else => nil }) => e.id
         if id {
-            option_sound(id, spring_of(springs@(e.id)))
+            option_sound(id, button.spring_of(springs@(e.id)))
         }
         until id == :resume
         match id {
@@ -129,9 +142,9 @@ task Options (kind, host) {
             :movement => {
                 set STATE.screen_movement = !STATE.screen_movement
                 if !STATE.screen_movement {
-                    set CAM.x = W/2
-                    set CAM.y = H/2
-                    set CAM.r = 0
+                    set vfx.CAM.x = W/2
+                    set vfx.CAM.y = H/2
+                    set vfx.CAM.r = 0
                 }
             }
             :size_down => window_step(-0.5)
@@ -141,29 +154,29 @@ task Options (kind, host) {
             :ng_down => set STATE.ng = math.max(0, math.min(STATE.ng - 1, 5))
             :ng_up => set STATE.ng = math.max(0, math.min(STATE.ng + 1, STATE.ng_max))
             :restart => {
-                save("state.atm", STATE)
-                emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=fg@0, text="[wavy, bg]restarting..." ]
+                saves.save("state.atm", STATE)
+                emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg@0, text="[wavy, bg]restarting..." ]
                 await false
             }
             :menu => {
-                save("state.atm", STATE)
-                emit @:global :goto [ screen=:menu, x=W/2, y=H/2, color=fg@0, text="[wavy, bg].." ]
+                saves.save("state.atm", STATE)
+                emit @:global :goto [ screen=:menu, x=W/2, y=H/2, color=colors.fg@0, text="[wavy, bg].." ]
                 await false
             }
             :quit => {
-                save("state.atm", STATE)
+                saves.save("state.atm", STATE)
                 emit @:global :goto [ screen=:quit ]
                 await false
             }
         }
-        save("state.atm", STATE)
+        saves.save("state.atm", STATE)
         emit @me :Options.changed
     }
     ;; the input comes back at once, before the game time does
     if host {
         emit @host :Options.closing
     }
-    await TweenReal(0.25, st, [v=1], linear)
+    await anim.TweenReal(0.25, st, [v=1], anim.linear)
     eng.cursor((kind != :arena) || STATE.mouse_control)
 }
 
@@ -186,7 +199,7 @@ task PauseKey (run) {
     } with {
         await RunClock(run)
     }
-    play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+    eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
 }
 
 ;; In the shop, the shop itself opens the options (`:Shop.options`), so
@@ -219,25 +232,25 @@ task RunClock (run) {
 ;; "reset video settings", and quit are silent.
 func option_sound (id, spring) {
     val pull = func () {
-        play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
+        eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
         if spring {
-            spring_pull(spring, 0.2, 200, 10)
+            anim.spring_pull(spring, 0.2, 200, 10)
         }
-        play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+        eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
     }
     ifs {
         (id == :restart) || (id == :menu) => {
-            play(ui_transition2, [pitch=rfloat(0.95, 1.05), volume=0.5])
+            eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
             pull()
         }
         (id == :sfx) || (id == :music) => pull()
         (id == :resume) || (id == :reset_video) || (id == :quit) => nil
         (id == :size_down) => {
             if (STATE.sx || 2) > 1 {
-                play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+                eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
             }
         }
-        else => play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+        else => eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
     }
 }
 
@@ -254,8 +267,13 @@ func window_step (d) {
 task WindowKeys () {
     loop e on :key.dn {
         match e.key {
-            "K" => if (STATE.sx || 2) > 1 { window_step(-0.5) ; save("state.atm", STATE) }
-            "L" => { window_step(0.5) ; save("state.atm", STATE) }
+            "K" => if (STATE.sx || 2) > 1 { window_step(-0.5) ; saves.save("state.atm", STATE) }
+            "L" => { window_step(0.5) ; saves.save("state.atm", STATE) }
         }
     }
 }
+
+[
+    Options=Options, Pause=Pause, ShopPause=ShopPause, RunClock=RunClock,
+    WindowKeys=WindowKeys,
+]

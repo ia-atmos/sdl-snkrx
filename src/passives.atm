@@ -6,8 +6,10 @@
 ;; a field with the level of each passive, as `Player:init`
 ;; (`self[v.passive] = v.level`), which its behaviors read.
 
+val eng = import "../eng/eng.atm"
+
 ;; The passives of a new run, in the order of the original.
-pin PASSIVE_POOL = [
+pin POOL = [
     "centipede", "ouroboros_technique_r", "ouroboros_technique_l", "amplify", "resonance", "ballista",
     "call_of_the_void", "crucio", "speed_3", "damage_4", "shoot_5", "death_6", "lasting_7",
     "defensive_stance", "offensive_stance", "kinetic_bomb", "porcupine_technique", "last_stand", "seeping",
@@ -25,19 +27,19 @@ pin PASSIVE_POOL = [
     "kinetic_strike",
 ]
 
-func passive_pool () {
+func pool () {
     val p = []
-    loop _, x in PASSIVE_POOL {
+    loop _, x in POOL {
         set p@+ = x
     }
     p
 }
 
 ;; The icons of the passives, by name.
-pin PASSIVE_IMAGES = do {
+pin IMAGES = do {
     val t = []
-    loop _, p in PASSIVE_POOL {
-        set t@p = image(p)
+    loop _, p in POOL {
+        set t@p = eng.image(p)
     }
     t
 }
@@ -53,3 +55,19 @@ func unit_passives (u, passives) {
 func lv (l, v1, v2, v3, none) {
     match l { 1 => v1 ; 2 => v2 ; 3 => v3 ; else => none }
 }
+
+;; The level of a passive of the run, or nil.
+func level (A, name) {
+    var l = nil
+    loop _, p in A.run && A.run.passives || [] {
+        if p.passive == name {
+            set l = p.level
+        }
+    }
+    l
+}
+
+[
+    POOL=POOL, pool=pool, IMAGES=IMAGES, unit_passives=unit_passives, lv=lv,
+    level=level,
+]

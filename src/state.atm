@@ -1,12 +1,16 @@
 ;; The state that outlives a run, as `state` of the original (`main.lua`,
 ;; saved by `system.save_state`): the new game plus reached and the one in
-;; play, and the options.
-pin var STATE = [
+;; play, and the options. It is the value of this module: one table for
+;; the whole game, which the load fills in place (`src/save.atm`).
+
+val eng = import "../eng/eng.atm"
+
+pin STATE = [
     ng_max = 0,         ;; new_game_plus
     ng = 0,             ;; current_new_game_plus
     dark_transitions = false,
     screen_shake = true,
-    volume = [ sfx=0.5, music=0.5 ],   ;; the volumes of the sounds and of the music (read by the engine)
+    volume = eng.VOLUME,        ;; the volumes of the sounds and of the music (the engine's)
     mouse_control = false,      ;; the leader turns toward the mouse
     run_timer = false,          ;; the time of the run, in the arena
     cooldown_snake = false,     ;; the cooldown of each unit, under it
@@ -16,13 +20,4 @@ pin var STATE = [
     achievements = [],          ;; the achievements, by name (`achievement_*`)
 ]
 
-;; The achievements of the original, kept here and not in Steam: those of
-;; the boss levels, of the new game plus, and of the wins.
-pin ACHIEVEMENTS = [
-    "speed_booster", "exploder", "swarmer", "forcer", "cluster",
-    "new_game_1", "new_game_5",
-    "rangers_win", "warriors_win", "mages_win", "rogues_win", "healers_win", "enchanters_win",
-    "nukers_win", "conjurers_win", "psykers_win", "cursers_win", "forcers_win", "swarmers_win",
-    "voiders_win", "sorcerers_win", "mercenaries_win",
-    "level_2_win", "level_3_win",
-]
+STATE

@@ -1,9 +1,15 @@
 ;; Dragging a unit in the party of the shop, by script: the first unit
 ;; down to the last row (one row per tick), and the order saved with the
 ;; run. A ghost of its squares follows the mouse while it is dragged.
-import "../../src/game.atm"
-spawn Background()
-spawn Input()
+
+val eng = import "../../eng/eng.atm"
+val saves = import "../../src/save.atm"
+val shared = import "../../src/shared.atm"
+val input = import "../../src/input.atm"
+val shop = import "../../src/shop.atm"
+
+spawn shared.Background()
+spawn input.Input()
 pin run = [ level=2, loop=0, gold=0, shop_level=1, shop_xp=0, passives=[],
             units=[ [character="swordsman", level=1, reserve=[1, 0]], [character="archer", level=1, reserve=[0, 0]],
                     [character="cleric", level=2, reserve=[0, 0]] ] ]
@@ -26,8 +32,8 @@ spawn {
     loop e on :mouse.button.up {
         print("up", eng.tick(), order())
         await 100ms
-        pin r = load("run.atm")
+        pin r = saves.load("run.atm")
         print("saved", string.join(loop_chars_of(r.units), " "))
     }
 }
-await Shop(run)
+await shop.Shop(run)

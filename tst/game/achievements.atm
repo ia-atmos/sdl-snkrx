@@ -2,30 +2,40 @@
 ;; 25 at new game plus 1, with three warriors at level 2, gives the boss
 ;; level (cluster), new game plus 1, and all units at level 2; not the
 ;; warriors, whose second set is 6. Each once, and saved.
-import "../../src/game.atm"
-spawn Background()
-spawn Camera()
-spawn SlowMotion()
-spawn Input()
+
+val STATE = import "../../src/state.atm"
+val data = import "../../src/data.atm"
+val saves = import "../../src/save.atm"
+val passives = import "../../src/passives.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn snake.SlowMotion()
+spawn input.Input()
 
 set STATE.ng = 1
 set STATE.ng_max = 1
-pin run = [ level=25, loop=0, gold=10, passives=[], pool=passive_pool(), shop_level=1, shop_xp=0,
+pin run = [ level=25, loop=0, gold=10, passives=[], pool=passives.pool(), shop_level=1, shop_xp=0,
             units=[ [character="swordsman", level=2, reserve=[0, 0]], [character="barbarian", level=2, reserve=[0, 0]],
                     [character="juggernaut", level=2, reserve=[0, 0]] ] ]
-pin A = new_arena(25)
+pin A = arena.new_arena(25)
 set A.run = run
-spawn Arena(A, [ [100, 100, 1] ])
+spawn arena.Arena(A, [ [100, 100, 1] ])
 await :goto
-val saved = load("state.atm")
-loop _, a in ACHIEVEMENTS {
+val saved = saves.load("state.atm")
+loop _, a in data.ACHIEVEMENTS {
     if saved.achievements@a {
         print("achievement_" ++ a, true)
     }
 }
 set STATE.achievements = []
-state_load()
-loop _, a in ACHIEVEMENTS {
+saves.state_load()
+loop _, a in data.ACHIEVEMENTS {
     if STATE.achievements@a {
         print("loaded", a)
     }

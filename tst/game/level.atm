@@ -1,16 +1,22 @@
 ;; Level 1 by itself: the countdown, its two waves, and the end, with a
 ;; strong snake and no input (the seekers chase it into its units).
-import "../../src/game.atm"
 
-spawn Background()
-spawn Camera()
-spawn Input()
-spawn SlowMotion()
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+spawn snake.SlowMotion()
 
 pin run = [ level=1, loop=0, gold=3,
             units=[["vagrant", 3], ["vagrant", 3], ["vagrant", 3], ["vagrant", 3]] ]
-pin A = new_arena(1)
+pin A = arena.new_arena(1)
 set A.run = run
-spawn Arena(A)
+spawn arena.Arena(A)
 val e = await :goto
 print(eng.tick(), e.screen, run.gold, A.gold_gained, A.interest)

@@ -13,17 +13,21 @@
 ;; timers of the original (`cbyc`, `nudge_down`) are tasks that set them
 ;; (see `Cbyc`, `NudgeDown`).
 
+val eng = import "eng.atm"
+val colors = import "color.atm"
+val anim = import "anim.atm"
+
 ;; The colors of the tags, by name.
 pin TAG_COLORS = [
-    red=red@0, orange=orange@0, yellow=yellow@0, yellow2=yellow2@0,
-    green=green@0, purple=purple@0, blue=blue@0, blue2=blue2@0,
-    bg=bg@0, bg3=bg@3, bg10=bg@10, bgm2=bg@(-2), light_bg=bg@5,
-    fg=fg@0, fgm1=fg@(-1), fgm2=fg@(-2), fgm3=fg@(-3), fgm4=fg@(-4),
-    fgm5=fg@(-5), fgm6=fg@(-6), fgm7=fg@(-7), fgm8=fg@(-8), fgm9=fg@(-9),
-    fgm10=fg@(-10), greenm5=green@(-5), green5=green@5, blue5=blue@5,
-    bluem5=blue@(-5), blue25=blue2@5, blue2m5=blue2@(-5), yellow25=yellow2@5,
-    yellow2m5=yellow2@(-5), redm5=red@(-5), orangem5=orange@(-5),
-    purplem5=purple@(-5), yellowm5=yellow@(-5),
+    red=colors.red@0, orange=colors.orange@0, yellow=colors.yellow@0, yellow2=colors.yellow2@0,
+    green=colors.green@0, purple=colors.purple@0, blue=colors.blue@0, blue2=colors.blue2@0,
+    bg=colors.bg@0, bg3=colors.bg@3, bg10=colors.bg@10, bgm2=colors.bg@(-2), light_bg=colors.bg@5,
+    fg=colors.fg@0, fgm1=colors.fg@(-1), fgm2=colors.fg@(-2), fgm3=colors.fg@(-3), fgm4=colors.fg@(-4),
+    fgm5=colors.fg@(-5), fgm6=colors.fg@(-6), fgm7=colors.fg@(-7), fgm8=colors.fg@(-8), fgm9=colors.fg@(-9),
+    fgm10=colors.fg@(-10), greenm5=colors.green@(-5), green5=colors.green@5, blue5=colors.blue@5,
+    bluem5=colors.blue@(-5), blue25=colors.blue2@5, blue2m5=colors.blue2@(-5), yellow25=colors.yellow2@5,
+    yellow2m5=colors.yellow2@(-5), redm5=colors.red@(-5), orangem5=colors.orange@(-5),
+    purplem5=colors.purple@(-5), yellowm5=colors.yellow@(-5),
 ]
 
 ;; The waves of the tags, by name: amplitude and frequency.
@@ -35,7 +39,7 @@ pin TAG_WAVES = [
 ]
 
 ;; The characters of a line, each with its tags, as `Text:parse`.
-func text_parse (s) {
+func parse (s) {
     val cs = []
     var tags = []               ;; the tags of the characters that follow
     var i = 0
@@ -64,14 +68,14 @@ func text_parse (s) {
 ;; A text of lines, laid out as `Text:format_text`. The text has copies
 ;; of the lines: they may come from anywhere (an event, a table of the
 ;; caller), and the text may go further than they could.
-func text (lines) {
+func new (lines) {
     val t = :Text [ lines=[], w=0, h=0 ]
     loop _, l in lines {
         val line = vector.insert(t.lines, X.copy(l))
-        set line.chars = text_parse(line.text)
+        set line.chars = parse(line.text)
         set line.raw = string.join(loop_chars(line.chars))
     }
-    text_layout(t)
+    layout(t)
     t
 }
 
@@ -87,15 +91,15 @@ func loop_chars (cs) {
 func text_set (t, i, s) {
     val line = t.lines@i
     set line.text = s
-    set line.chars = text_parse(s)
+    set line.chars = parse(s)
     set line.raw = string.join(loop_chars(line.chars))
-    text_layout(t)
+    layout(t)
 }
 
-func text_layout (t) {
+func layout (t) {
     set t.w = 0
     loop _, line in t.lines {
-        val lw = math.max(text_width(line.font, line.raw), line.alignment_width || 0)
+        val lw = math.max(eng.text_width(line.font, line.raw), line.alignment_width || 0)
         if lw > t.w {
             set t.w = lw
         }
@@ -107,7 +111,7 @@ func text_layout (t) {
         loop _, c in line.chars {
             set c.x = x
             set c.y = y
-            set x += text_width(line.font, c.c)
+            set x += eng.text_width(line.font, c.c)
         }
         set line.width = x
         set y += h
@@ -128,11 +132,11 @@ func text_layout (t) {
 
 ;; Draws a text centered at (x,y), as `Text:draw(x, y, r, sx, sy)`. The
 ;; waves follow the real time of the game (`time` of the original).
-func text_draw (t, x, y, r, sx, sy) {
+func draw (t, x, y, r, sx, sy) {
     val time = eng.tick() / 60
     loop _, line in t.lines {
         loop i, c in line.chars {
-            var color = c.color || white@0
+            var color = c.color || colors.white@0
             var oy = 0
             loop _, tag in c.tags {
                 val k = TAG_COLORS@tag
@@ -145,7 +149,7 @@ func text_draw (t, x, y, r, sx, sy) {
                 }
             }
             eng.push(x, y, r, sx, sy)
-            print_at(line.font, c.c, x + c.x - t.w/2, y + c.y - t.h/2, 0,
+            eng.print_at(line.font, c.c, x + c.x - t.w/2, y + c.y - t.h/2, 0,
                      line.sx || 1, line.sy || line.sx || 1, 0, oy + (c.oy || 0), color)
             eng.pop()
         }
@@ -165,7 +169,7 @@ task NudgeDown (t) {
     }
     pin st = [ oy=-4 ]
     par :any {
-        await Tween(0.1, st, [oy=0], linear)
+        await anim.Tween(0.1, st, [oy=0], anim.linear)
     } with {
         loop {
             loop _, c in cs {
@@ -178,3 +182,8 @@ task NudgeDown (t) {
         set c.oy = 0
     }
 }
+
+[
+    parse=parse, new=new, loop_chars=loop_chars, layout=layout, draw=draw,
+    NudgeDown=NudgeDown,
+]

@@ -13,15 +13,26 @@
 ;; the order they opened, as the objects of a group (a text opened later
 ;; is on top), whatever their places in the tree of tasks.
 
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val text = import "../eng/text.atm"
+val data = import "data.atm"
+val snd = import "sounds.atm"
+val classes = import "classes.atm"
+val shared = import "shared.atm"
+val W, H = eng.W, eng.H
+
 ;; The texts that are open, in the order they opened: [t, x, y, st, s]
 ;; each. The first one draws all of them.
 pin INFO = []
 
-func info_draw (list) {
+func draw (list) {
     loop _, r in list {
         eng.push(r.x, r.y, 0, r.st.sx*r.s.x, r.st.sy*r.s.x)
-        eng.rect(r.x, r.y, r.t.w + 16, r.t.h + 4, r.t.h/12, r.t.h/12, bg@(-2))
-        text_draw(r.t, r.x, r.y + 2)
+        eng.rect(r.x, r.y, r.t.w + 16, r.t.h + 4, r.t.h/12, r.t.h/12, colors.bg@(-2))
+        text.draw(r.t, r.x, r.y + 2)
         eng.pop()
     }
 }
@@ -34,7 +45,7 @@ func info_draw (list) {
 task InfoText (x, y, lines, real, list) {
     val l = list || INFO
     ;; made in the list, which outlives this task
-    val r = vector.insert(l, [ t=text(lines), x=x, y=y, st=[ sx=0, sy=0 ], s=spring(1) ])
+    val r = vector.insert(l, [ t=text.new(lines), x=x, y=y, st=[ sx=0, sy=0 ], s=anim.spring(1) ])
     val st = r.st
     val s = r.s
     defer {
@@ -45,25 +56,25 @@ task InfoText (x, y, lines, real, list) {
             }
         }
     }
-    val Springs_ = if real => UISprings => Springs
-    val Tween_ = if real => TweenReal => Tween
+    val Springs_ = if real => anim.UISprings => anim.Springs
+    val Tween_ = if real => anim.TweenReal => anim.Tween
     spawn Springs_(s)
-    spring_pull(s, 0.075)
+    anim.spring_pull(s, 0.075)
     spawn {
-        await Tween_(0.1, st, [sx=1, sy=1], cubic_in_out)
+        await Tween_(0.1, st, [sx=1, sy=1], anim.cubic_in_out)
         set st.sx = 1
         set st.sy = 1
     }
     loop on :overlay {
         if l@(0) == r {
-            info_draw(l)
+            draw(l)
         }
     }
 }
 
 ;; The lines of a text of one line, centered.
-func info_line (s) {
-    [ [text=s, font=pixul_font, alignment=:center] ]
+func line (s) {
+    [ [text=s, font=shared.pixul_font, alignment=:center] ]
 }
 
 ;; The messages of an owner, each for 2 s, as
@@ -80,7 +91,7 @@ task Messages (slot, x, y, real) {
         val e = await :Message until it.slot == slot
         if e.sound {
             ;; a sound only when the text opens (`GoButton`)
-            play(e.sound, [pitch=rfloat(0.95, 1.05), volume=0.5])
+            eng.play(e.sound, [pitch=random.float(0.95, 1.05), volume=0.5])
         }
         par :any {
             await InfoText(x, y, e.lines, real)
@@ -110,35 +121,35 @@ func capitalize (s) {
 ;; card (`CharacterIcon`, with `cost` and not `price`): its name, level,
 ;; tier, and price; its classes; what it does; and the effect of its third
 ;; level, gray before it.
-func info_character (c, level, price, cost) {
+func of_character (c, level, price, cost) {
     val lv3 = level == 3
     val head = if cost
-        => "[" ++ CHARACTERS@c.color_string ++ "]" ++ capitalize(c) ++ "[fg] - cost: [yellow]" ++ tostring(cost)
-        => "[" ++ CHARACTERS@c.color_string ++ "]" ++ capitalize(c) ++ "[fg] - [yellow]Lv." ++ tostring(level) ++
-           "[fg], tier [yellow]" ++ tostring(CHARACTERS@c.tier) ++ "[fg] - sells for [yellow]" ++ tostring(price)
+        => "[" ++ data.CHARACTERS@c.color_string ++ "]" ++ capitalize(c) ++ "[fg] - cost: [yellow]" ++ tostring(cost)
+        => "[" ++ data.CHARACTERS@c.color_string ++ "]" ++ capitalize(c) ++ "[fg] - [yellow]Lv." ++ tostring(level) ++
+           "[fg], tier [yellow]" ++ tostring(data.CHARACTERS@c.tier) ++ "[fg] - sells for [yellow]" ++ tostring(price)
     [
-        [text=head, font=pixul_font, alignment=:center, height_multiplier=1.25],
-        [text="[fg]Classes: " ++ CHARACTERS@c.class_string, font=pixul_font, alignment=:center, height_multiplier=1.25],
-        [text=CHARACTERS@c.description@level, font=pixul_font, alignment=:center, height_multiplier=2],
+        [text=head, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
+        [text="[fg]Classes: " ++ data.CHARACTERS@c.class_string, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
+        [text=data.CHARACTERS@c.description@level, font=shared.pixul_font, alignment=:center, height_multiplier=2],
         [text="[" ++ (if lv3 => "yellow" => "light_bg") ++ "]Lv.3 [" ++ (if lv3 => "fg" => "light_bg") ++ "]Effect - " ++
-              (if lv3 => CHARACTERS@c.effect_name => CHARACTERS@c.effect_name_gray),
-         font=pixul_font, alignment=:center, height_multiplier=1.25],
-        [text=(if lv3 => CHARACTERS@c.effect_description => CHARACTERS@c.effect_description_gray)@level,
-         font=pixul_font, alignment=:center],
+              (if lv3 => data.CHARACTERS@c.effect_name => data.CHARACTERS@c.effect_name_gray),
+         font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
+        [text=(if lv3 => data.CHARACTERS@c.effect_description => data.CHARACTERS@c.effect_description_gray)@level,
+         font=shared.pixul_font, alignment=:center],
     ]
 }
 
 ;; An item (`ItemCard:create_info_text`): its name and level, with its
 ;; experience, cost, and price when it may level up; and what it does.
-func info_item (p, fixed) {
+func of_item (p, fixed) {
     val head = if (p.level == 3) || fixed
-        => "[fg]" ++ PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ tostring(p.level)
-        => "[fg]" ++ PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ tostring(p.level) ++ "[fg], XP: [yellow]" ++
+        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ tostring(p.level)
+        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ tostring(p.level) ++ "[fg], XP: [yellow]" ++
            tostring(p.xp) ++ "/" ++ tostring(match p.level { 1 => 2 ; 2 => 3 ; else => 0 }) ++
            "[fg], +1 XP cost: [yellow]5[fg], sells for: [yellow]" ++ tostring(match p.level { 1 => 10 ; 2 => 20 ; else => 30 })
     [
-        [text=head, font=pixul_font, alignment=:center, height_multiplier=1.25],
-        [text=PASSIVES@(p.passive).description_level@(p.level), font=pixul_font, alignment=:center, height_multiplier=1.25],
+        [text=head, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
+        [text=data.PASSIVES@(p.passive).description_level@(p.level), font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
     ]
 }
 
@@ -146,8 +157,8 @@ func info_item (p, fixed) {
 ;; or 1 by the thresholds it reaches (the second for the explorer, whose
 ;; two are 1), or 0.
 func class_info_level (class, units) {
-    val s = CLASS_SETS@class
-    val n = class_counts(units)@class
+    val s = classes.SETS@class
+    val n = classes.counts(units)@class
     ifs {
         s@2 && (n >= s@2) => 3
         n >= s@1 => 2
@@ -159,53 +170,165 @@ func class_info_level (class, units) {
 ;; A class (`ClassIcon`): its name and how many units have it; its sets,
 ;; with the one reached in yellow. In the tutorial (`TutorialClassIcon`),
 ;; the conjurer keeps its name, and the third set does not count.
-func info_class (class, units, tut) {
+func of_class (class, units, tut) {
     val lv = if tut => math.min(class_info_level(class, units), 2) => class_info_level(class, units)
     val name = if (class == "conjurer") && !tut => "Builder" => capitalize(class)
     ;; the level 0 is as the level 3 of a class of two sets: all gray
     val desc = ifs {
-        lv > 0 => CLASSES@class.description@lv
+        lv > 0 => data.CLASSES@class.description@lv
         class == "sorcerer" => do {
-            val d = CLASSES@class.description@(3)
+            val d = data.CLASSES@class.description@(3)
             string.join(string.split(d, "[yellow]"), "[light_bg]")
         }
-        else => CLASSES@class.description@(3)
+        else => data.CLASSES@class.description@(3)
     }
     [
-        [text="[" ++ CLASSES@class.color_string ++ "]" ++ name ++ "[fg] - owned: [yellow]" ++ tostring(class_counts(units)@class),
-         font=pixul_font, alignment=:center, height_multiplier=1.25],
-        [text=desc, font=pixul_font, alignment=:center],
+        [text="[" ++ data.CLASSES@class.color_string ++ "]" ++ name ++ "[fg] - owned: [yellow]" ++ tostring(classes.counts(units)@class),
+         font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
+        [text=desc, font=shared.pixul_font, alignment=:center],
     ]
 }
 
 ;; The level of the shop (`LevelButton:create_info_text`): its level and
 ;; experience, and the odds of each tier, now and at the next level.
-func info_shop_level (level, xp) {
-    val o = SHOP_ODDS@level
+func of_shop_level (level, xp) {
+    val o = data.SHOP_ODDS@level
     if level == 5 {
         return [
-            [text="[yellow]Lv.5[fg] shop", font=pixul_font, alignment=:center, height_multiplier=1.5],
-            [text="[bg10]chances of units appearing on the shop", font=pixul_font, alignment=:center, height_multiplier=1.25],
-            [text="[yellow]current shop level", font=pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[fg]tier 1: " ++ tostring(o@0) ++ "%", font=pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[green]tier 2: " ++ tostring(o@1) ++ "%", font=pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[blue]tier 3: " ++ tostring(o@2) ++ "%", font=pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[purple]tier 4: " ++ tostring(o@3) ++ "%", font=pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[yellow]Lv.5[fg] shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.5],
+            [text="[bg10]chances of units appearing on the shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
+            [text="[yellow]current shop level", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[fg]tier 1: " ++ tostring(o@0) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[green]tier 2: " ++ tostring(o@1) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[blue]tier 3: " ++ tostring(o@2) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[purple]tier 4: " ++ tostring(o@3) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
         ]
     }
-    val n = SHOP_ODDS@(level + 1)
+    val n = data.SHOP_ODDS@(level + 1)
     pin row = func (k, c, m) {
         val pad = if o@k < 10 => "  " => ""
         [text="[" ++ c ++ "]tier " ++ tostring(k + 1) ++ ": " ++ tostring(o@k) ++ "%" ++ pad ++
               "                                 [" ++ m ++ "]tier " ++ tostring(k + 1) ++ ": " ++ tostring(n@k) ++ "%",
-         font=pixul_font, alignment=:left, height_multiplier=1.25]
+         font=shared.pixul_font, alignment=:left, height_multiplier=1.25]
     }
     [
         [text="[yellow]Lv." ++ tostring(level) ++ "[fg] shop, XP: [yellow]" ++ tostring(xp) ++ "/" ++
               tostring(match level { 1 => 3 ; 2 => 4 ; 3 => 5 ; else => 6 }) ++ "[fg], +1 XP cost: [yellow]5",
-         font=pixul_font, alignment=:center, height_multiplier=1.5],
-        [text="[bg10]chances of units appearing on the shop", font=pixul_font, alignment=:center, height_multiplier=1.25],
-        [text="[yellow]current shop level                  [fgm10]next shop level", font=pixul_font, alignment=:left, height_multiplier=1.25],
+         font=shared.pixul_font, alignment=:center, height_multiplier=1.5],
+        [text="[bg10]chances of units appearing on the shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
+        [text="[yellow]current shop level                  [fgm10]next shop level", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
         row(0, "fg", "fgm8"), row(1, "green", "fgm6"), row(2, "blue", "fgm4"), row(3, "purple", "fgm2"),
     ]
 }
+
+;;; THE ICONS OF THE CLASSES ;;;
+
+;; The images of the classes, by name.
+pin CLASS_IMAGES = do {
+    val t = []
+    loop k in classes.SETS {
+        set t@k = eng.image(k)
+    }
+    t
+}
+
+;; The pips of the icon of a class, by its thresholds: [x, y1, y2] each
+;; (`ClassIcon:draw`).
+func class_pips (s) {
+    ifs {
+        s@0 == 1 => [ [0, 26, 26] ]
+        (s@0 == 2) && !s@2 => [ [-3, 20, 25], [-3, 27, 32], [4, 20, 25], [4, 27, 32] ]
+        s@0 == 2 => [ [-5, 21, 24], [-5, 28, 31], [0, 21, 24], [0, 28, 31], [5, 21, 24], [5, 28, 31] ]
+        else => [ [-3, 19, 22], [-3, 24, 27], [-3, 29, 32], [4, 19, 22], [4, 24, 27], [4, 29, 32] ]
+    }
+}
+
+;; The icon of a class (`ClassIcon`): in its color when the units reach
+;; its first set, with a pip per unit of the class. On a card, `next` is
+;; the character of the card: the pip it would add blinks. Under the
+;; mouse, it shows the sets of the class; in the party (`party`), it also
+;; lights up the units of the class (`:Shop.highlight [class, on]`). In
+;; the tutorial (`tut`, the list of its texts), its text is that of
+;; `TutorialClassIcon`, at another place.
+task ClassIcon (x, y, class, units, next, s, party, tut) {
+    anim.spring_pull(s, 0.2, 200, 10)
+    spawn anim.UISprings(s)
+    val sets = classes.SETS@class
+    pin pips = class_pips(sets)
+    var flash = false
+    spawn {
+        loop {
+            await 500ms
+            set flash = !flash
+        }
+    }
+    pin inside = func () {
+        val mx, my = eng.mouse()
+        (mx >= x - 10) && (mx <= x + 10) && (my >= y + 11 - 20) && (my <= y + 11 + 20)
+    }
+    spawn {
+        loop {
+            if !inside() {
+                await :mouse.motion until inside()
+            }
+            eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
+            anim.spring_pull(s, 0.2, 200, 10)
+            if party {
+                emit @:global :Shop.highlight [ class=class, on=true ]
+            }
+            par :any {
+                await :mouse.motion until !inside()
+            } with {
+                if tut {
+                    await InfoText(W/2 - 25, H/2 + 25, of_class(class, units, true), false, tut)
+                } else {
+                    await InfoText(W/2, H/2 + 10, of_class(class, units))
+                }
+            }
+            if party {
+                emit @:global :Shop.highlight [ class=class, on=false ]
+            }
+        }
+    }
+    val c = data.CLASSES@class.color
+    val ramp = colors.RAMPS@(data.CLASSES@class.color_string)
+    loop on :draw {
+        val n = classes.counts(units)@class
+        var next_n = nil
+        if next {
+            set next_n = n + 1
+            if next_n > sets@(#sets - 1) {
+                set next_n = nil
+            }
+            loop _, u in units {
+                if classes.unit_character(u) == next {
+                    set next_n = nil
+                }
+            }
+        }
+        val lit = n >= sets@0
+        eng.push(x, y, 0, s.x)
+        eng.rect(x, y, 16, 24, 4, 4, if lit => c => colors.bg@3)
+        eng.draw_image(CLASS_IMAGES@class, x, y, 0, 0.3, 0.3, if lit => ramp@(-5) => colors.bg@10)
+        eng.rect(x, y + 26, 16, 16, 3, 3, colors.bg@3)
+        loop i, p in pips {
+            val col = ifs {
+                next_n == (i + 1) => if flash => c => colors.bg@10
+                n >= (i + 1) => c
+                else => colors.bg@10
+            }
+            if sets@0 == 1 {
+                eng.rect(x, y + 26, 3, 9, nil, nil, col)
+            } else {
+                eng.line(x + p@0, y + p@1, x + p@0, y + p@2, col, 3)
+            }
+        }
+        eng.pop()
+    }
+}
+
+[
+    INFO=INFO, draw=draw, InfoText=InfoText, line=line, Messages=Messages,
+    capitalize=capitalize, of_character=of_character, of_item=of_item,
+    of_shop_level=of_shop_level, ClassIcon=ClassIcon,
+]

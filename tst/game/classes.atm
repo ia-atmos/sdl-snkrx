@@ -1,10 +1,16 @@
 ;; The class levels of an arena, and the buffs of each unit from the
 ;; classes and the characters (`Player:update`): computed by hand in the
 ;; comments, from the formulas of the original.
-import "../../src/game.atm"
-spawn Background()
-spawn Camera()
-spawn SlowMotion()
+
+val classes = import "../../src/classes.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn snake.SlowMotion()
 
 ;; ranger 3 (archer x3), warrior 3 (squire, swordsman, outlaw), mage 3
 ;; (wizard, magician x2), rogue 3 (scout x2, outlaw), explorer 1 (vagrant):
@@ -13,11 +19,11 @@ pin run = [ level=7, loop=0, gold=3, units=[
     ["vagrant", 3], ["squire", 3], ["swordsman", 3], ["outlaw", 3], ["archer", 1], ["archer", 1],
     ["archer", 1], ["scout", 1], ["scout", 1], ["wizard", 1], ["magician", 1], ["magician", 1],
 ] ]
-pin A = new_arena(7)
+pin A = arena.new_arena(7)
 set A.run = run
-spawn Arena(A)
+spawn arena.Arena(A)
 await(3, :step)
-print("levels", A.cl.ranger, A.cl.warrior, A.cl.mage, A.cl.rogue, A.cl.explorer, A.cl.enchanter, "active", active_sets(A.units))
+print("levels", A.cl.ranger, A.cl.warrior, A.cl.mage, A.cl.rogue, A.cl.explorer, A.cl.enchanter, "active", classes.active_sets(A.units))
 ;; vagrant: dmg 1.5 (squire) x 1.5 (vagrant) x 1.75 (explorer) = 3.9375,
 ;;          aspd 1.3 x 1.5 x 1.75 = 3.4125
 ;; swordsman: dmg 1.5 x 2 = 3, def_a 25; outlaw: aspd 1.3 x 1.5 = 1.95, crit 15

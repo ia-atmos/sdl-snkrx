@@ -1,17 +1,23 @@
 ;; The arena with one unit turning left (key A held) among many seekers,
 ;; until it dies, and the arena returns.
-import "../../src/game.atm"
 
-spawn Background()
-spawn Camera()
-spawn Input()
-spawn SlowMotion()
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
 
-pin A = new_arena(1)
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+spawn snake.SlowMotion()
+
+pin A = arena.new_arena(1)
 pin es = []
 loop i in 12 {
     set es@+ = [100 + 25*i, 80 + 10*(i%5), 5]
 }
 set A.run = [ units=[["vagrant", 1]], gold=3 ]
-val r = await Arena(A, es)
+val r = await arena.Arena(A, es)
 print(eng.tick(), r, #A.enemies)

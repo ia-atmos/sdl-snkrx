@@ -1,16 +1,23 @@
 ;; The options in the arena: Escape opens them and stops the game, a click
 ;; raises the volume of the sounds, another turns dark transitions on, and
 ;; Escape closes them.
-import "../../src/game.atm"
-spawn Background()
-spawn Camera()
-spawn SlowMotion()
-spawn Input()
+
+val STATE = import "../../src/state.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn snake.SlowMotion()
+spawn input.Input()
 
 pin run = [ level=1, loop=0, gold=3, units=[ ["vagrant", 1] ], passives=[], pool=[] ]
-pin A = new_arena(1)
+pin A = arena.new_arena(1)
 set A.run = run
-spawn Arena(A)
+spawn arena.Arena(A)
 spawn {
     await :key.dn until it.key == "Escape"
     val t0 = A.time

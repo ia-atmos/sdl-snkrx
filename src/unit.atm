@@ -2,7 +2,9 @@
 ;; damage of `Unit:calculate_damage` (`objects.lua`).
 ;;
 ;; A unit is a record. The buffs of the original are fields of the record
-;; (`buff_dmg_m`, ...), set by whoever buffs it, which `unit_stats` reads.
+;; (`buff_dmg_m`, ...), set by whoever buffs it, which `stats` reads.
+
+val data = import "data.atm"
 
 ;; The table of the seekers by level, as the original builds it.
 pin SEEKER_Y = do {
@@ -96,14 +98,14 @@ func buffs_reset (u) {
 }
 
 ;; As `Unit:calculate_stats(first_run)`. `ng` is the new game plus.
-func unit_stats (u, first, ng) {
+func stats (u, first, ng) {
     pin b = base_stats(u, ng || 0)
     if first {
         buffs_reset(u)
     }
     pin m = [hp=1, dmg=1, aspd=1, area_dmg=1, area_size=1, def=1, mvspd=1]
     loop _, c in u.classes {
-        loop k, v in CLASSES@c.stat_multipliers {
+        loop k, v in data.CLASSES@c.stat_multipliers {
             set m@k = m@k * v
         }
     }
@@ -121,10 +123,14 @@ func unit_stats (u, first, ng) {
 }
 
 ;; As `Unit:calculate_damage(dmg)`: the damage after the defense.
-func unit_damage (u, dmg) {
+func damage (u, dmg) {
     if u.def >= 0 => dmg*(100/(100 + u.def)) => dmg*(2 - 100/(100 + u.def))
 }
 
 ;; For the benchmark: SNX_STRESS=n more seekers when an arena starts, and
 ;; the units take no damage (as SNKRX_STRESS in the bench of the original).
 val STRESS = tonumber(os.getenv("SNX_STRESS") || "")
+
+[
+    buffs_reset=buffs_reset, stats=stats, damage=damage, STRESS=STRESS,
+]

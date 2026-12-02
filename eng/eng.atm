@@ -1,7 +1,7 @@
 ;; The engine of the port, in Atmos, over `eng/eng.h` and the SDL
 ;; environment `env-sdl` (`ext/env-sdl/env.atm`, see its `doc/api.md`),
-;; which the program does not include: it is given to the compiler, with
-;; `atmos --env=ext/env-sdl/` (`run.sh`, `tst/run.sh`).
+;; which the program does not import: `main.cfg` names it (`env`), and
+;; its names (`sdl`) are seen by every module.
 ;;
 ;; The program runs inside the loop of env-sdl, which emits, once per
 ;; frame of exactly 1/60 s:
@@ -283,8 +283,9 @@ func draw_image (img, x, y, r, sx, sy, color) {
 ;;; SOUNDS ;;;
 
 ;; The volumes of the tags of sounds of the original (`sfx`, `music`),
-;; which multiply the volume of each instance, are `STATE.volume` of the
-;; game (`src/state.atm`, imported before the engine).
+;; which multiply the volume of each instance. The engine owns them; the
+;; game keeps them in its state, which it saves (`src/state.atm`).
+pin VOLUME = [ sfx=0.5, music=0.5 ]
 
 ;; A sound of the original by file name, with its tag, as `Sound(...)`.
 func sound (file, tag) {
@@ -297,7 +298,7 @@ func sound (file, tag) {
 ;; Plays a sound, as `sound:play{pitch=, volume=}`: an instance.
 func play (snd, opts) {
     val i = snd.i
-    val v = (opts && opts.volume || 1) * STATE.volume@(snd.kind)
+    val v = (opts && opts.volume || 1) * VOLUME@(snd.kind)
     val p = opts && opts.pitch || 1
     val l = opts && opts.loop
     `:number eg_snd_play(eg_int($i), eg_dbl($v), eg_dbl($p), a_truthy($l))`
@@ -342,3 +343,12 @@ func open_url (url) {
         `eg_open_url(eg_cstr($url));`
     }
 }
+
+;; the engine: the table `eng`, and the names above
+eng ++ [
+    W=W, H=H, rgba=rgba, hex=hex, comps=comps, font=font,
+    text_width=text_width, print_at=print_at, print_centered=print_centered,
+    image=image, draw_image=draw_image, VOLUME=VOLUME, sound=sound, play=play,
+    playing=playing, stop=stop, set_volume=set_volume, sound_len=sound_len,
+    trace=trace, open_url=open_url,
+]

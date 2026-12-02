@@ -1,7 +1,7 @@
 ;; A run from the start, by script, as `tst/original/run1.sh`: the menu,
 ;; "arena run", the first card of the shop, GO, level 1 with no steering,
 ;; until it is clear, and the shop of level 2.
-;; included, not imported: `main.atm` is the program, whose last
-;; statement (the screens, a `par`) awaits; in a module it would suspend
-;; only the module, and this main chunk would end, and the program with it
-include "../../main.atm"
+
+val screens = import "../../src/screens.atm"
+
+await screens.Screens()

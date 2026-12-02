@@ -1,47 +1,45 @@
 ;; Steering: three bodies that seek the same point while they separate
 ;; (radius 16), and a body that wanders. Positions every 60 ticks.
 
-pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-import "../../eng/eng.atm"
-import "../../eng/random.atm"
-import "../../eng/phys.atm"
-import "../../eng/steer.atm"
+val eng = import "../../eng/eng.atm"
+val phys = import "../../eng/phys.atm"
+val steer = import "../../eng/steer.atm"
 
-pin w = phys_world(32, [:enemy])
-phys_disable(w, :enemy, :enemy)
+pin w = phys.world(32, [:enemy])
+phys.disable(w, :enemy, :enemy)
 pin f = \(v) { string.format("%.1f", v) }
 
 pin rs = []
 pin ss = []
 loop i in 3 {
-    val r = body(w, [], :dynamic, 100 + i, 100, :enemy, [:rect, 14, 6])
+    val r = phys.body(w, [], :dynamic, 100 + i, 100, :enemy, [:rect, 14, 6])
     set rs@+ = r
-    set ss@+ = steerable(r.b, 100, 2000, 2*math.pi, 2)
+    set ss@+ = steer.steerable(r.b, 100, 2000, 2*math.pi, 2)
 }
 pin wr = []
-body(w, wr, :dynamic, 240, 200, :enemy, [:rect, 14, 6])
-pin ws = steerable(wr.b, 50, 1000, 2*math.pi, 2)
-body_set(wr.b, :velocity, 30, 0)    ;; a heading to start from
+phys.body(w, wr, :dynamic, 240, 200, :enemy, [:rect, 14, 6])
+pin ws = steer.steerable(wr.b, 50, 1000, 2*math.pi, 2)
+phys.body_set(wr.b, :velocity, 30, 0)    ;; a heading to start from
 
 loop st_ on :step {
     val us = st_.us
     loop _, r in rs {
-        set r.x, r.y = body_pos(r.b)
+        set r.x, r.y = phys.body_pos(r.b)
     }
     loop i, st in ss {
-        steer_update(st)
-        seek_point(st, 200, 100)
-        separate(st, 16, rs)
+        steer.update(st)
+        steer.seek_point(st, 200, 100)
+        steer.separate(st, 16, rs)
     }
-    steer_update(ws)
-    wander(ws, 50, 100, 20)
-    phys_step(w, us/1000000)
+    steer.update(ws)
+    steer.wander(ws, 50, 100, 20)
+    phys.step(w, us/1000000)
     if eng.tick() % 60 == 0 {
         pin out = [eng.tick()]
         loop _, r in rs {
             set out@+ = f(r.x) ++ "," ++ f(r.y)
         }
-        val x, y = body_pos(wr.b)
+        val x, y = phys.body_pos(wr.b)
         set out@+ = "wander " ++ f(x) ++ "," ++ f(y)
         print(string.join(out, "  "))
     }

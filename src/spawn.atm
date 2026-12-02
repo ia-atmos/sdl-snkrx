@@ -1,26 +1,29 @@
 ;; How enemies come into the arena, as `SpawnMarker` (`objects.lua`),
-;; `SpawnEffect` (`shared.lua`), and `Arena:spawn_n_enemies` and
-;; `Arena:spawn_distributed_enemies` (`arena.lua`).
+;; and `Arena:spawn_n_enemies` and `Arena:spawn_distributed_enemies`
+;; (`arena.lua`), after the effect of `SpawnEffect` (`src/fx.atm`).
 ;;
 ;; A spawn is a task in the pool `A.spawns` of the arena while it lasts:
 ;; the arena is "spawning enemies" while that pool is not empty, which is
 ;; the flag `spawning_enemies` of the original.
 
-;; The ramps of the colors by name, as `_G[name]` of the original.
-pin RAMPS = [
-    white=white, black=black, bg=bg, fg=fg, fg_alt=fg_alt, yellow=yellow,
-    orange=orange, blue=blue, green=green, red=red, purple=purple,
-    blue2=blue2, yellow2=yellow2,
-]
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val data = import "data.atm"
+val snd = import "sounds.atm"
+val vfx = import "fx.atm"
+val seeker = import "seeker.atm"
+val W, H = eng.W, eng.H
 
 ;; As `SpawnMarker`: a red cross that blinks faster and faster for 1.125s.
 task SpawnMarker (x, y) {
-    trace("add", string.format("SpawnMarker %.1f %.1f", x, y))
-    val r = rfloat(0, 2*math.pi)
-    pin s = spring(1)
-    spring_pull(s, rfloat(0.4, 0.6), 200, 10)
-    spawn Springs(s)
-    play(pop3, [pitch=1, volume=0.15])
+    eng.trace("add", string.format("SpawnMarker %.1f %.1f", x, y))
+    val r = random.float(0, 2*math.pi)
+    pin s = anim.spring(1)
+    anim.spring_pull(s, random.float(0.4, 0.6), 200, 10)
+    spawn anim.Springs(s)
+    eng.play(snd.pop3, [pitch=1, volume=0.15])
     par :any {
         await 1125ms
     } with {
@@ -28,54 +31,25 @@ task SpawnMarker (x, y) {
         loop {
             ;; shown
             par :any {
-                await(scale(rint(195ms, 240ms), m))
+                await(anim.scale(random.int(195ms, 240ms), m))
             } with {
                 loop on :draw {
                     eng.push(x, y, r, s.x)
                     eng.push(x, y, r + math.pi/4)
-                    eng.rect(x, y, 24, 6, 4, 4, red@0)
+                    eng.rect(x, y, 24, 6, 4, 4, colors.red@0)
                     eng.pop()
                     eng.push(x, y, r + 3*math.pi/4)
-                    eng.rect(x, y, 24, 6, 4, 4, red@0)
+                    eng.rect(x, y, 24, 6, 4, 4, colors.red@0)
                     eng.pop()
                     eng.pop()
                 }
             }
-            set m = m*rfloat(0.84, 0.87)
+            set m = m*random.float(0.84, 0.87)
             ;; hidden
-            await(scale(rint(195ms, 240ms), m))
-            set m = m*rfloat(0.84, 0.87)
+            await(anim.scale(random.int(195ms, 240ms), m))
+            set m = m*random.float(0.84, 0.87)
         }
     }
-}
-
-;; As `SpawnEffect`: a circle that pops, bursts, and shrinks. The original
-;; calls `action` at the peak of the pop; here the caller awaits this
-;; task, which ends at the peak, while the circle lives on in `fx`.
-task SpawnEffect (x, y, color, fx) {
-    spawn @fx SpawnCircle(x, y, color || red@0, fx)
-    await Tween(0.1, [t=0], [t=1], linear)      ;; the pop of the circle
-}
-
-task SpawnCircle (x, y, target, fx) {
-    pin st = [ rs=0, color=fg@0 ]
-    pin s = spring(1)
-    spawn Springs(s)
-    spawn {
-        loop on :draw {
-            eng.circle(x, y, rfloat(0.9, 1.1)*st.rs*s.x, st.color)
-        }
-    }
-    await Tween(0.1, st, [rs=6], cubic_in_out)
-    spring_pull(s, 1)
-    loop in rint(6, 8) {
-        spawn @fx HitParticle(x, y, [color=target, duration=rfloat(0.3, 0.5), w=rfloat(5, 8), v=rfloat(150, 200)])
-    }
-    spawn {
-        await 150ms
-        set st.color = target
-    }
-    await Tween(0.25, st, [rs=0], linear)
 }
 
 ;; Whether a small circle at (x,y) touches a unit or an enemy, as
@@ -117,18 +91,18 @@ task SpawnN (A, p, n, pass, foes, fx, shots) {
 
 ;; One enemy of `SpawnN`, after its spawn effect.
 task SpawnOne (A, x, y, pass, foes, fx, shots) {
-    await SpawnEffect(x, y, nil, fx)
-    play(spawn1, [pitch=rfloat(0.8, 1.2), volume=0.15])
+    await vfx.SpawnEffect(x, y, nil, fx)
+    eng.play(snd.spawn1, [pitch=random.float(0.8, 1.2), volume=0.15])
     if !pass && spawn_blocked(A, x, y) {
         set A.spawns_prevented += 1
     } else {
-        val ws = LEVELS@(A.level).elite_weights
+        val ws = data.LEVELS@(A.level).elite_weights
         var sum = 0
         loop _, w in ws {
             set sum += w
         }
-        val elite = if rbool(sum) => (LEVELS@(A.level).elite_types)@(rweighted(ws)) => nil
-        spawn @foes Seeker(A, [x=x, y=y, level=A.level, elite=elite], fx, shots)
+        val elite = if random.bool(sum) => (data.LEVELS@(A.level).elite_types)@(random.weighted(ws)) => nil
+        spawn @foes seeker.Seeker(A, [x=x, y=y, level=A.level, elite=elite], fx, shots)
     }
 }
 
@@ -139,7 +113,7 @@ func spawn_points (A) {
         [x=A.x1 + 32, y=A.y2 - 32, r=-math.pi/4],
         [x=A.x2 - 32, y=A.y1 + 32, r=3*math.pi/4],
         [x=A.x2 - 32, y=A.y2 - 32, r=-3*math.pi/4],
-        [x=W/2, y=H/2, r=rfloat(0, 2*math.pi)],
+        [x=W/2, y=H/2, r=random.float(0, 2*math.pi)],
     ]
 }
 
@@ -161,26 +135,26 @@ task MarkAndSpawnK (A, ps, k, n, pass, foes, fx, shots) {
 
 ;; A group of `MarkAndSpawnK`, 0 to 0.2s later, at a place taken from `ps`.
 task MarkLater (A, ps, n, pass, foes, fx, shots) {
-    await(rint(0, 200ms))
-    await MarkAndSpawn(A, rtable_remove(ps), n, pass, foes, fx, shots)
+    await(random.int(0, 200ms))
+    await MarkAndSpawn(A, random.table_remove(ps), n, pass, foes, fx, shots)
 }
 
 ;; As `spawn_distributed_enemies`: one of six patterns over the spawn
 ;; points, which lasts as the original's flag `spawning_enemies`.
 task SpawnDistributed (A, foes, fx, shots) {
     pin kinds = ["4", "4+4", "4+4+4", "2x4", "3x4", "4x2"]
-    val kind = kinds@(rweighted([20, 20, 10, 15, 10, 15]))
+    val kind = kinds@(random.weighted([20, 20, 10, 15, 10, 15]))
     pin ps = spawn_points(A)
     match kind {
         "4" => par :all {
             await 2250ms
         } with {
-            await MarkAndSpawn(A, rtable_remove(ps), 4, false, foes, fx, shots)
+            await MarkAndSpawn(A, random.table_remove(ps), 4, false, foes, fx, shots)
         }
         "4+4" => par :all {
             await 4250ms
         } with {
-            val p = rtable_remove(ps)
+            val p = random.table_remove(ps)
             await MarkAndSpawn(A, p, 4, false, foes, fx, shots)
             await 2s
             await SpawnN(A, p, 4, false, foes, fx, shots)
@@ -188,7 +162,7 @@ task SpawnDistributed (A, foes, fx, shots) {
         "4+4+4" => par :all {
             await 4250ms
         } with {
-            val p = rtable_remove(ps)
+            val p = random.table_remove(ps)
             await MarkAndSpawn(A, p, 4, false, foes, fx, shots)
             await 1s
             await SpawnN(A, p, 4, false, foes, fx, shots)
@@ -212,3 +186,9 @@ task SpawnDistributed (A, foes, fx, shots) {
         }
     }
 }
+
+[
+    SpawnMarker=SpawnMarker, spawn_points=spawn_points,
+    MarkAndSpawn=MarkAndSpawn, MarkAndSpawnK=MarkAndSpawnK,
+    SpawnDistributed=SpawnDistributed,
+]

@@ -1,20 +1,19 @@
 ;; Text in the fonts of the original, and an image.
 
-pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-import "../../eng/eng.atm"
+val eng = import "../../eng/eng.atm"
 
 val main = eng.canvas(true, true)
-eng.background(hex("#303030"))
-pin fat   = font("FatPixelFont", 8)
-pin pixul = font("PixulBrush", 8)
-pin icon  = image("warrior")
-print(fat.h, pixul.h, text_width(fat, "arena run"), text_width(pixul, "arena run"))
+eng.background(eng.hex("#303030"))
+pin fat   = eng.font("FatPixelFont", 8)
+pin pixul = eng.font("PixulBrush", 8)
+pin icon  = eng.image("warrior")
+print(fat.h, pixul.h, eng.text_width(fat, "arena run"), eng.text_width(pixul, "arena run"))
 print(icon.w, icon.h)
 
 loop on :draw {
     eng.target(main)
-    print_at(fat, "SNKRX", 20, 20, 0, 4, 4, 0, 0, hex("#dadada"))
-    print_centered(pixul, "arena run", 240, 100, 0, 1, 1, hex("#dadada"))
-    print_centered(fat, "rotated", 240, 150, math.pi/8, 2, 2, hex("#facf00"))
-    draw_image(icon, 400, 200, 0, 2, 2, hex("#ffffff"))
+    eng.print_at(fat, "SNKRX", 20, 20, 0, 4, 4, 0, 0, eng.hex("#dadada"))
+    eng.print_centered(pixul, "arena run", 240, 100, 0, 1, 1, eng.hex("#dadada"))
+    eng.print_centered(fat, "rotated", 240, 150, math.pi/8, 2, 2, eng.hex("#facf00"))
+    eng.draw_image(icon, 400, 200, 0, 2, 2, eng.hex("#ffffff"))
 }

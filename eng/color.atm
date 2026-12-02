@@ -2,6 +2,8 @@
 ;; has a ramp from -10 to 10, lighter or darker by 0.025 of lightness
 ;; (in HSL) per step. Colors are integers 0xRRGGBBAA (see `rgba`).
 
+val eng = import "eng.atm"
+
 func clamp (v, lo, hi) {
     math.max(lo, math.min(hi, v))
 }
@@ -49,10 +51,10 @@ func to_rgb (h, s, l) {
 
 ;; A color lightened by v, as `Color:lighten(v)` (negative darkens).
 func lighten (c, v) {
-    val r, g, b, a = comps(c)
+    val r, g, b, a = eng.comps(c)
     val h, s, l = to_hsl(r, g, b)
     val r2, g2, b2 = to_rgb(h, s, l + v)
-    rgba(r2, g2, b2, a)
+    eng.rgba(r2, g2, b2, a)
 }
 
 ;; A color with alpha a.
@@ -69,19 +71,33 @@ func ramp (c) {
     t
 }
 
-pin white   = ramp(rgba(1, 1, 1, 1))
-pin black   = ramp(rgba(0, 0, 0, 1))
-pin bg      = ramp(hex("#303030"))
-pin fg      = ramp(hex("#dadada"))
-pin fg_alt  = ramp(hex("#b0a89f"))
-pin yellow  = ramp(hex("#facf00"))
-pin orange  = ramp(hex("#f07021"))
-pin blue    = ramp(hex("#019bd6"))
-pin green   = ramp(hex("#8bbf40"))
-pin red     = ramp(hex("#e91d39"))
-pin purple  = ramp(hex("#8e559e"))
-pin blue2   = ramp(hex("#4778ba"))
-pin yellow2 = ramp(hex("#f59f10"))
+pin white   = ramp(eng.rgba(1, 1, 1, 1))
+pin black   = ramp(eng.rgba(0, 0, 0, 1))
+pin bg      = ramp(eng.hex("#303030"))
+pin fg      = ramp(eng.hex("#dadada"))
+pin fg_alt  = ramp(eng.hex("#b0a89f"))
+pin yellow  = ramp(eng.hex("#facf00"))
+pin orange  = ramp(eng.hex("#f07021"))
+pin blue    = ramp(eng.hex("#019bd6"))
+pin green   = ramp(eng.hex("#8bbf40"))
+pin red     = ramp(eng.hex("#e91d39"))
+pin purple  = ramp(eng.hex("#8e559e"))
+pin blue2   = ramp(eng.hex("#4778ba"))
+pin yellow2 = ramp(eng.hex("#f59f10"))
 
-val bg_off = rgba(46/255, 46/255, 46/255, 1)
-val invisible = rgba(1, 1, 1, 0)
+val bg_off = eng.rgba(46/255, 46/255, 46/255, 1)
+val invisible = eng.rgba(1, 1, 1, 0)
+
+;; The ramps of the colors by name, as `_G[name]` of the original.
+pin RAMPS = [
+    white=white, black=black, bg=bg, fg=fg, fg_alt=fg_alt, yellow=yellow,
+    orange=orange, blue=blue, green=green, red=red, purple=purple,
+    blue2=blue2, yellow2=yellow2,
+]
+
+[
+    alpha=alpha, ramp=ramp, white=white, black=black, bg=bg, fg=fg,
+    fg_alt=fg_alt, yellow=yellow, orange=orange, blue=blue, green=green,
+    red=red, purple=purple, blue2=blue2, yellow2=yellow2, bg_off=bg_off,
+    invisible=invisible, RAMPS=RAMPS,
+]

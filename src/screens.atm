@@ -1,0 +1,143 @@
+;; The screens of SNKRX, one after the other, under the transitions
+;; between them, as a task: `main.atm` awaits it, and so do the tests
+;; that run the game from its start.
+
+val STATE = import "state.atm"
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val anim = import "../eng/anim.atm"
+val snd = import "sounds.atm"
+val saves = import "save.atm"
+val passives = import "passives.atm"
+val shared = import "shared.atm"
+val vfx = import "fx.atm"
+val input = import "input.atm"
+val menu = import "menu.atm"
+val snake = import "snake.atm"
+val arena = import "arena.atm"
+val shop = import "shop.atm"
+val options = import "options.atm"
+
+;; A new run, as the button "arena run" of the original makes one.
+func new_run () {
+    [ level=1, loop=0, gold=3, units=[], passives=[], pool=passives.pool(), shop_level=1, shop_xp=0, time=0 ]
+}
+
+;; The arena of the level of the run.
+task Play (run) {
+    pin A = arena.new_arena(run.level)
+    set A.run = run
+    await arena.Arena(A)
+}
+
+;; The music, as `main_song_instance` of the original: a random song of
+;; the five, louder in the menu and the arena (0.5, in 2s) than in the
+;; shop (0.2, in 1s), and another one when it ends. A restart stops it.
+task Music () {
+    pin st = [ v=0.5 ]
+    spawn {
+        var e = await :Music
+        loop {
+            set e = par :any {
+                await anim.TweenReal(e.d, st, [v=e.v], anim.linear)
+                await false
+            } with {
+                await :Music
+            }
+        }
+    }
+    loop {
+        val song = random.table([snd.song1, snd.song2, snd.song3, snd.song4, snd.song5])
+        val inst = eng.play(song, [volume=st.v])
+        if inst < 0 {
+            await false        ;; no sound (SDL_ATM_MUTE): one song, as at the start
+        }
+        par :any {
+            loop on :frame {
+                eng.set_volume(inst, st.v*STATE.volume.music)
+                until !eng.playing(inst)
+            }
+        } with {
+            await :Music.stop
+            eng.stop(inst)
+        }
+    }
+}
+
+;; The game: the background, the music, the camera, the input, and the
+;; screens, each one running until it asks for the next one.
+task Screens () {
+    spawn shared.Background()
+    spawn Music()
+    spawn vfx.Camera()
+    spawn input.Input()
+    spawn snake.SlowMotion()
+    spawn options.WindowKeys()
+
+    par {
+        ;; the screens: each one runs until it asks for the next one, and the
+        ;; transition covers it
+        saves.state_load()
+        ;; the run, and the next screen: [task, argument, name]
+        pin g = [ run=new_run(), screen=[ menu.Menu, nil, "mainmenu" ] ]
+        loop {
+            val next = do {
+                eng.trace("go", g.screen@2)
+                pin s = spawn (g.screen@0)(g.screen@1)
+                val e = await <:goto || s>
+                if (e == :quit) || ((e ?? :goto) && (e.screen == :quit)) {
+                    break
+                }
+                await :covered
+                e
+            }
+            eng.slow(1)
+            match next.screen {
+                :buy_screen => emit @:global :Music [ v=0.2, d=1 ]
+                :restart => {
+                    emit @:global :Music.stop
+                    emit @:global :Music [ v=0.2, d=1 ]
+                }
+                else => emit @:global :Music [ v=0.5, d=2 ]
+            }
+            set g.screen = match next.screen {
+                :buy_screen => do {
+                    if next.counting {
+                        ;; the shop gains experience after each even level
+                        ;; (`Arena:transition`)
+                        if ((g.run.level % 2) == 0) && (g.run.shop_level < 5) {
+                            set g.run.shop_xp += 1
+                            if g.run.shop_xp >= shop.max_xp(g.run.shop_level) {
+                                set g.run.shop_xp = 0
+                                set g.run.shop_level += 1
+                            }
+                        }
+                        set g.run.level += 1
+                    } else {
+                        ;; "arena run": the run saved, if any (`system.load_run`)
+                        set g.run = saves.load("run.atm") || g.run
+                    }
+                    [ shop.Shop, g.run, "buy_screen" ]
+                }
+                :arena => [ Play, g.run, "arena" ]
+                :restart => do {
+                    saves.save("run.atm", nil)
+                    set g.run = new_run()
+                    [ shop.Shop, g.run, "buy_screen" ]
+                }
+                else => [ menu.Menu, nil, "mainmenu" ]
+            }
+        }
+    } with {
+        ;; the transitions, over the screens
+        loop e on :goto {
+            if e.screen != :quit {
+                await shared.Transition(e)
+            }
+        }
+    }
+}
+
+[
+    Screens=Screens,
+]

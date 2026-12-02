@@ -3,7 +3,7 @@
 ;; mixin `Physics`).
 ;;
 ;; A world has tags of collision. Each body has a tag. After each step,
-;; `phys_step` emits, to the task of each body (see below):
+;; `step` emits, to the task of each body (see below):
 ;;
 ;;      :collision.enter [b, other, nx, ny, x, y]
 ;;                                    two bodies touch (once for each),
@@ -28,7 +28,7 @@
 
 ;; A world, as `set_as_physics_world(meter, 0, 0, tags)`: the tags get a
 ;; category each, plus the tag :solid, as the original.
-func phys_world (meter, tags) {
+func world (meter, tags) {
     `pw_world(eg_dbl($meter));`
     val w = :World [ tags=[], objs=[] ]
     var i = 0
@@ -41,18 +41,18 @@ func phys_world (meter, tags) {
     w
 }
 
-func phys_world_free () {
+func world_free () {
     `pw_world_free();`
 }
 
 ;; As `disable_collision_between(t1, t2)`: bodies of t1 do not collide
 ;; with bodies of t2 (and so neither the other way, as in Box2D).
-func phys_disable (w, t1, t2) {
+func disable (w, t1, t2) {
     set w.tags@t1.masks = w.tags@t1.masks | w.tags@t2.cat
 }
 
 ;; As `enable_trigger_between(t1, t2)`: bodies of t1 get a sensor.
-func phys_trigger (w, t1, t2) {
+func trigger (w, t1, t2) {
     set w.tags@t1.triggers = true
 }
 
@@ -147,7 +147,7 @@ func body_friction (b, v) {
 
 ;; A step of the world, as `World:update(dt)`, and the delivery of its
 ;; events to the tasks of the bodies.
-func phys_step (w, dt) {
+func step (w, dt) {
     `pw_step(eg_dbl($dt));`
     pin names = [:collision.enter, :collision.exit, :trigger.enter, :trigger.exit]
     loop k in 4 {
@@ -182,3 +182,10 @@ func tagged (t, tab) {
     set tab.tag = t
     tab
 }
+
+[
+    world=world, world_free=world_free, disable=disable, trigger=trigger,
+    body=body, body_free=body_free, body_pos=body_pos, body_vel=body_vel,
+    body_vel0=body_vel0, body_angle=body_angle, body_mass=body_mass,
+    body_set=body_set, body_restitution=body_restitution, step=step,
+]

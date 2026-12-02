@@ -1,6 +1,20 @@
 ;; The attacks of the units, as `Player:shoot`, `Player:attack`,
 ;; `Projectile`, and `Area` of the original (`player.lua`), for the
-;; characters ported so far.
+;; characters ported so far: with the pets that the projectiles of the
+;; hunter release (`Pet`), and the barrages of projectiles (`Barrage`).
+
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val phys = import "../eng/phys.atm"
+val steer = import "../eng/steer.atm"
+val data = import "data.atm"
+val snd = import "sounds.atm"
+val classes = import "classes.atm"
+val passives = import "passives.atm"
+val vfx = import "fx.atm"
+val act = import "act.atm"
 
 ;;; SHAPES ;;;
 
@@ -97,11 +111,11 @@ func random_enemy (A, x, y, rs, exclude) {
     if #es == 0 {
         return nil
     }
-    var e = rtable(es)
+    var e = random.table(es)
     var tries = 0
     loop {
         while exclude && X.in(e, exclude) && (tries < 20)
-        set e = rtable(es)
+        set e = random.table(es)
         set tries += 1
     }
     e
@@ -169,17 +183,17 @@ task Projectile (A, p, fx) {
     set p.pierce = p.pierce || 0
     set p.chain = p.chain || 0
     set p.ricochet = p.ricochet || 0
-    set p.hit = hfx(1)
+    set p.hit = vfx.hfx(1)
     set p.infused_hit = []
     val c = p.character
     pin hit_list = []
-    body(A.w, p, :dynamic, p.x, p.y, :projectile, [:rect, 10, 4])
+    phys.body(A.w, p, :dynamic, p.x, p.y, :projectile, [:rect, 10, 4])
     set :out A.w.objs@(p.b).task = task   ;; its contacts come to this task
     defer {
-        body_free(A.w, p.b)
+        phys.body_free(A.w, p.b)
     }
     pin ps = tasks()            ;; what the projectile does beside flying
-    spawn Springs(p.hit.s)
+    spawn anim.Springs(p.hit.s)
     var shown = true
     var orbit_r = 0
     var vr = 0
@@ -189,7 +203,7 @@ task Projectile (A, p, fx) {
             set p.compression_dmg = p.dmg
             set p.dmg = 0
             set st.pull = 64*p.parent.area_size_m
-            play(elementor1, [pitch=rfloat(0.9, 1.1), volume=0.5])
+            eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=0.5])
             spawn @ps SageGrow(p, st)
             spawn @ps Trail(p, fx, false)
         }
@@ -203,13 +217,13 @@ task Projectile (A, p, fx) {
         }
         c == "psyker" => {
             set p.pierce = 10000
-            set p.orbit_distance = rfloat(56, 64)
-            set p.orbit_speed = rfloat(2, 4)*(match p.parent.orbitism { 1 => 1.25 ; 2 => 1.5 ; 3 => 1.75 ; else => 1 })*(1/p.parent.aspd_m)
-            set p.orbit_offset = rfloat(0, 2*math.pi)
+            set p.orbit_distance = random.float(56, 64)
+            set p.orbit_speed = random.float(2, 4)*(match p.parent.orbitism { 1 => 1.25 ; 2 => 1.5 ; 3 => 1.75 ; else => 1 })*(1/p.parent.aspd_m)
+            set p.orbit_offset = random.float(0, 2*math.pi)
             set p.dmg = p.dmg*(match p.parent.psychosink { 1 => 1.4 ; 2 => 1.8 ; 3 => 2.2 ; else => 1 })
         }
         c == "lich" => {
-            spring_pull(p.hit.s, 0.15)
+            anim.spring_pull(p.hit.s, 0.15)
             spawn @ps Trail(p, fx, false)
         }
         c == "arcanist" => {
@@ -229,15 +243,15 @@ task Projectile (A, p, fx) {
     }
     ;; the passives of the projectiles (`player.lua:2073-2100`)
     val pp = p.parent
-    if pp && pp.divine_machine_arrow && has_class(pp, "ranger") && rbool(lv(pp.divine_machine_arrow, 10, 20, 30)) {
+    if pp && pp.divine_machine_arrow && classes.has_class(pp, "ranger") && random.bool(passives.lv(pp.divine_machine_arrow, 10, 20, 30)) {
         set p.homing = true
         set p.pierce = pp.divine_machine_arrow
     }
-    if pp && pp.blunt_arrow && has_class(pp, "ranger") && rbool(lv(pp.blunt_arrow, 10, 20, 30)) {
+    if pp && pp.blunt_arrow && classes.has_class(pp, "ranger") && random.bool(passives.lv(pp.blunt_arrow, 10, 20, 30)) {
         set p.knockback = 10
     }
-    if pp && pp.flying_daggers && has_class(pp, "rogue") {
-        set p.chain += lv(pp.flying_daggers, 2, 3, 4)
+    if pp && pp.flying_daggers && classes.has_class(pp, "rogue") {
+        set p.chain += passives.lv(pp.flying_daggers, 2, 3, 4)
     }
     if p.homing {
         spawn @ps Homing(p)
@@ -248,9 +262,9 @@ task Projectile (A, p, fx) {
                 ifs {
                     c == "sage" => {
                         eng.push(p.x, p.y, p.r + vr, p.hit.s.x)
-                        eng.circle(p.x, p.y, st.rs + rfloat(-1, 1), p.color)
-                        eng.circle(p.x, p.y, st.pull, alpha(p.color, 0.08))
-                        val lw = remap(st.pull, 32, 256, 2, 4)
+                        eng.circle(p.x, p.y, st.rs + random.float(-1, 1), p.color)
+                        eng.circle(p.x, p.y, st.pull, colors.alpha(p.color, 0.08))
+                        val lw = anim.remap(st.pull, 32, 256, 2, 4)
                         loop i in 4 {
                             eng.arc(:open, p.x, p.y, st.pull, i*math.pi/2 + math.pi/4 - math.pi/8,
                                     i*math.pi/2 + math.pi/4 + math.pi/8, p.color, lw)
@@ -259,17 +273,17 @@ task Projectile (A, p, fx) {
                     }
                     c == "lich" => {
                         eng.push(p.x, p.y, p.r, p.hit.s.x)
-                        eng.circle(p.x, p.y, 3 + rfloat(-1, 1), p.color)
+                        eng.circle(p.x, p.y, 3 + random.float(-1, 1), p.color)
                         eng.pop()
                     }
                     c == "arcanist" => {
                         eng.push(p.x, p.y, p.r, p.hit.s.x)
-                        eng.circle(p.x, p.y, 4, if p.hit.f > 0 => fg@0 => p.color)
+                        eng.circle(p.x, p.y, 4, if p.hit.f > 0 => colors.fg@0 => p.color)
                         eng.pop()
                     }
                     c == "psyker" => {
                         eng.push(p.x, p.y, p.r, p.hit.s.x)
-                        eng.circle(p.x, p.y, 2.5, if p.hit.f > 0 => fg@0 => p.color)
+                        eng.circle(p.x, p.y, 2.5, if p.hit.f > 0 => colors.fg@0 => p.color)
                         eng.pop()
                     }
                     else => {
@@ -287,7 +301,7 @@ task Projectile (A, p, fx) {
         loop st_ on :step {
             val us = st_.us
             val dt = us / 1000000
-            set p.x, p.y = body_pos(p.b)
+            set p.x, p.y = phys.body_pos(p.b)
             ifs {
                 c == "psyker" => {
                     ;; it circles its unit, and ends with it
@@ -295,9 +309,9 @@ task Projectile (A, p, fx) {
                     val t = A.time
                     val x = p.parent.x + p.orbit_distance*math.cos(p.orbit_speed*t + p.orbit_offset)
                     val y = p.parent.y + p.orbit_distance*math.sin(p.orbit_speed*t + p.orbit_offset)
-                    body_set(p.b, :position, x, y)
+                    phys.body_set(p.b, :position, x, y)
                     set p.r = math.atan2(y - py, x - px)
-                    body_set(p.b, :angle, p.r)
+                    phys.body_set(p.b, :angle, p.r)
                     set px, py = x, y
                 }
                 else => {
@@ -307,16 +321,16 @@ task Projectile (A, p, fx) {
                     if p.homing_on {
                         val t = closest_enemy(A, p.x, p.y, 64)
                         if t {
-                            rotate_towards_point(p.b, t.x, t.y, 0.1)
-                            set p.r = body_angle(p.b)
+                            steer.rotate_towards_point(p.b, t.x, t.y, 0.1)
+                            set p.r = phys.body_angle(p.b)
                         }
                     }
-                    body_set(p.b, :angle, p.r)
-                    body_set(p.b, :velocity, p.v*math.cos(p.r + orbit_r), p.v*math.sin(p.r + orbit_r))
+                    phys.body_set(p.b, :angle, p.r)
+                    phys.body_set(p.b, :velocity, p.v*math.cos(p.r + orbit_r), p.v*math.sin(p.r + orbit_r))
                     if c == "sage" {
                         loop _, e in enemies_in_circle(A, p.x, p.y, st.pull) {
                             val d = math.sqrt((e.x - p.x)*(e.x - p.x) + (e.y - p.y)*(e.y - p.y))
-                            steer_force(e.st, remap(d, 0, 100, 250, 50), angle_to(e, p.x, p.y))
+                            steer.force(e.st, anim.remap(d, 0, 100, 250, 50), act.angle_to(e, p.x, p.y))
                         }
                         set vr += p.dvr*dt
                     }
@@ -329,7 +343,7 @@ task Projectile (A, p, fx) {
         if c != "sage" {
             await false
         }
-        set p.dvr = rfloat(-math.pi/4, math.pi/4)
+        set p.dvr = random.float(-math.pi/4, math.pi/4)
         await 4s
         loop i in 7 {
             if i > 0 {
@@ -338,13 +352,13 @@ task Projectile (A, p, fx) {
             set shown = !shown
         }
         if p.level == 3 {
-            play(rtable([saboteur_hit1, saboteur_hit2]), [pitch=rfloat(0.95, 1.05), volume=0.2])
-            play(magic_area1, [pitch=rfloat(0.95, 1.05), volume=0.075])
+            eng.play(random.table([snd.saboteur_hit1, snd.saboteur_hit2]), [pitch=random.float(0.95, 1.05), volume=0.2])
+            eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
             loop _, e in enemies_in_circle(A, p.x, p.y, st.pull) {
-                hit(e, 3*p.compression_dmg)
+                act.hit(e, 3*p.compression_dmg)
             }
         }
-        (p.x, p.y, rint(3, 4))
+        (p.x, p.y, random.int(3, 4))
     } with {
         ;; hits the enemies it crosses, until it cannot cross more
         if c == "sage" {
@@ -366,7 +380,7 @@ task Projectile (A, p, fx) {
                         if c == "lich" {
                             set p.v = p.v*1.1
                             if p.level == 3 {
-                                slow_enemy(t, 0.2, 2s)
+                                act.slow_enemy(t, 0.2, 2s)
                             }
                         } else {
                             set p.v = p.v*1.25
@@ -375,19 +389,19 @@ task Projectile (A, p, fx) {
                             set p.dmg = p.dmg*1.25
                         }
                         if p.parent && p.parent.ultimatum {
-                            set p.dmg = p.dmg*lv(p.parent.ultimatum, 1.1, 1.2, 1.3)
+                            set p.dmg = p.dmg*passives.lv(p.parent.ultimatum, 1.1, 1.2, 1.3)
                         }
                     }
                 }
-                spawn @fx HitCircle(p.x, p.y, [rs=6, color=fg@0, duration=0.1])
-                spawn @fx HitParticle(p.x, p.y, [color=p.color])
-                spawn @fx HitParticle(p.x, p.y, [color=o.color])
+                spawn @fx vfx.HitCircle(p.x, p.y, [rs=6, color=colors.fg@0, duration=0.1])
+                spawn @fx vfx.HitParticle(p.x, p.y, [color=p.color])
+                spawn @fx vfx.HitParticle(p.x, p.y, [color=o.color])
             }
             projectile_sound(c)
-            hit(o, p.dmg, [projectile=p])
+            act.hit(o, p.dmg, [projectile=p])
             spawn @fx ProjectileHit(A, p, o, fx)
             if last {
-                break (p.x, p.y, rint(2, 3))
+                break (p.x, p.y, random.int(2, 3))
             }
         }
     } with {
@@ -395,56 +409,56 @@ task Projectile (A, p, fx) {
         loop e on :collision.enter until (it.b == p.b) && (it.other.kind == :wall) {
             ifs {
                 X.in(c, ["archer", "hunter", "barrage", "barrager", "sentry"]) => {
-                    play(rtable([arrow_hit_wall1, arrow_hit_wall2]), [pitch=rfloat(0.9, 1.1), volume=0.2])
+                    eng.play(random.table([snd.arrow_hit_wall1, snd.arrow_hit_wall2]), [pitch=random.float(0.9, 1.1), volume=0.2])
                     if p.ricochet <= 0 {
                         spawn @fx WallArrow(e.x, e.y, p.r, p.color)
                         break (e.x, e.y, 0)
                     }
-                    bounce(p, e.nx, e.ny)
+                    act.bounce(p, e.nx, e.ny)
                     set p.ricochet -= 1
                 }
                 X.in(c, ["scout", "outlaw", "blade", "spellblade", "jester", "beastmaster", "witch", "thief"]) => {
-                    play(knife_hit_wall1, [pitch=rfloat(0.9, 1.1), volume=0.2])
-                    bounce(p, e.nx, e.ny)
+                    eng.play(snd.knife_hit_wall1, [pitch=random.float(0.9, 1.1), volume=0.2])
+                    act.bounce(p, e.nx, e.ny)
                     spawn @fx WallKnife(A, e.x, e.y, p.r, p.v*0.1, p.color, fx)
                     if c == "spellblade" {
-                        play(magic_area1, [pitch=rfloat(0.95, 1.05), volume=0.075])
+                        eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
                     }
                     break (e.x, e.y, 0)
                 }
                 c == "artificer_death" => {
                     if p.ricochet <= 0 {
-                        play(magic_area1, [pitch=rfloat(0.95, 1.05), volume=0.075])
-                        break (e.x, e.y, rint(2, 3))
+                        eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
+                        break (e.x, e.y, random.int(2, 3))
                     }
-                    bounce(p, e.nx, e.ny)
+                    act.bounce(p, e.nx, e.ny)
                     set p.ricochet -= 1
                 }
                 X.in(c, ["wizard", "lich", "arcanist", "arcanist_projectile", "witch"]) => {
-                    play(magic_area1, [pitch=rfloat(0.95, 1.05), volume=0.075])
-                    break (e.x, e.y, rint(2, 3))
+                    eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
+                    break (e.x, e.y, random.int(2, 3))
                 }
                 c == "cannoneer" => {
-                    play(cannon_hit_wall1, [pitch=rfloat(0.95, 1.05), volume=0.1])
-                    break (e.x, e.y, rint(2, 3))
+                    eng.play(snd.cannon_hit_wall1, [pitch=random.float(0.95, 1.05), volume=0.1])
+                    break (e.x, e.y, random.int(2, 3))
                 }
                 X.in(c, ["engineer", "dual_gunner", "miner"]) => {
-                    play(rtable([turret_hit_wall1, turret_hit_wall2]), [pitch=rfloat(0.9, 1.1), volume=0.2])
-                    break (e.x, e.y, rint(2, 3))
+                    eng.play(random.table([snd.turret_hit_wall1, snd.turret_hit_wall2]), [pitch=random.float(0.9, 1.1), volume=0.2])
+                    break (e.x, e.y, random.int(2, 3))
                 }
                 c == "psyker" => nil
                 else => {
-                    play(proj_hit_wall1, [pitch=rfloat(0.9, 1.1), volume=0.2])
-                    break (e.x, e.y, rint(2, 3))
+                    eng.play(snd.proj_hit_wall1, [pitch=random.float(0.9, 1.1), volume=0.2])
+                    break (e.x, e.y, random.int(2, 3))
                 }
             }
         }
     }
     ;; as `Projectile:die`
     loop in n {
-        spawn @fx HitParticle(dx, dy, [r=rfloat(0, 2*math.pi), color=p.color])
+        spawn @fx vfx.HitParticle(dx, dy, [r=random.float(0, 2*math.pi), color=p.color])
     }
-    spawn @fx HitCircle(dx, dy, [scale_down=true])
+    spawn @fx vfx.HitCircle(dx, dy, [scale_down=true])
     val pp = p.parent
     match c {
         "wizard" => spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=pp.area_size_m*24, color=p.color,
@@ -465,8 +479,8 @@ task Projectile (A, p, fx) {
 
 ;; The orb of the sage grows, and bounces.
 task SageGrow (p, st) {
-    await Tween(0.05, st, [rs=10/2.5], cubic_in_out)
-    spring_pull(p.hit.s, 0.15)
+    await anim.Tween(0.05, st, [rs=10/2.5], anim.cubic_in_out)
+    anim.spring_pull(p.hit.s, 0.15)
 }
 
 ;; Particles behind a projectile, every 0.08s (the arcanist's go back,
@@ -475,17 +489,17 @@ task Trail (p, fx, back) {
     loop {
         await 80ms
         if back {
-            spawn @fx HitParticle(p.x, p.y, [color=p.color, r=p.r + math.pi + rfloat(-math.pi/6, math.pi/6), v=rfloat(10, 25)])
+            spawn @fx vfx.HitParticle(p.x, p.y, [color=p.color, r=p.r + math.pi + random.float(-math.pi/6, math.pi/6), v=random.float(10, 25)])
         } else {
-            spawn @fx HitParticle(p.x, p.y, [color=p.color])
+            spawn @fx vfx.HitParticle(p.x, p.y, [color=p.color])
         }
     }
 }
 
 ;; The spin of the knife of the spellblade slows down, and stops.
 task SpellOrbit (p, st) {
-    await Tween(6.25, st, [orbit_vr=(if p.level == 3 => 4*math.pi => math.pi)], expo_out)
-    await Tween(12.25, st, [orbit_vr=0], linear)
+    await anim.Tween(6.25, st, [orbit_vr=(if p.level == 3 => 4*math.pi => math.pi)], anim.expo_out)
+    await anim.Tween(12.25, st, [orbit_vr=0], anim.linear)
 }
 
 ;; A projectile turns to the closest enemy, after 0.1s.
@@ -503,9 +517,9 @@ task ArcanistShots (A, p, fx) {
         pin es = enemies_in_circle(A, p.x, p.y, 128)
         loop i, e in es {
             while i < (if p.level == 3 => 2 => 1)
-            play(arcane2, [pitch=rfloat(0.7, 1.3), volume=0.15])
-            spawn @fxs HfxUse(p.hit, 0.5)
-            val r = angle_to(p, e.x, e.y)
+            eng.play(snd.arcane2, [pitch=random.float(0.7, 1.3), volume=0.15])
+            spawn @fxs vfx.HfxUse(p.hit, 0.5)
+            val r = act.angle_to(p, e.x, e.y)
             spawn @fx Projectile(A, [x=p.x + 8*math.cos(r), y=p.y + 8*math.sin(r), v=250, r=r,
                 color=p.parent.color, dmg=p.parent.dmg, pierce=2, character="arcanist_projectile",
                 parent=p.parent, level=p.parent.level], fx)
@@ -519,9 +533,65 @@ task Bombard (A, p, fx) {
     val pp = p.parent
     loop in 7 {
         await 300ms
-        play(rtable([cannoneer1, cannoneer2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
-        spawn @fx Area(A, [x=p.x + rfloat(-32, 32), y=p.y + rfloat(-32, 32), r=p.r + rfloat(0, 2*math.pi),
+        eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
+        spawn @fx Area(A, [x=p.x + random.float(-32, 32), y=p.y + random.float(-32, 32), r=p.r + random.float(0, 2*math.pi),
             w=pp.area_size_m*48, color=p.color, dmg=0.5*pp.area_dmg_m*p.dmg, character="cannoneer", level=p.level, parent=pp], fx)
+    }
+}
+
+;; As `Pet`: a square that runs along `r`, crosses six enemies, pushing
+;; and hitting each, and dies on a wall (at level 3 of its hunter, it
+;; bounces once).
+task Pet (A, x, y, r, v, parent, fx) {
+    eng.trace("add", string.format("Pet %.1f %.1f", x, y))
+    val o = phys.body(A.w, [ kind=:pet, w=8, h=8, x=x, y=y, r=r, v=v, pierce=6, ricochet=1, hit=vfx.hfx(1),
+              color=data.CHARACTERS@("hunter").color ], :dynamic, x, y, :projectile, [:rect, 8, 8])
+    set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
+    defer {
+        phys.body_free(A.w, o.b)
+    }
+    phys.body_restitution(o.b, 0.5)
+    eng.play(snd.pet1, [pitch=random.float(0.95, 1.05), volume=0.35])
+    spawn anim.Springs(o.hit.s)
+    pin fxs = tasks()
+    spawn {
+        loop on :draw {
+            eng.push(o.x, o.y, o.r, o.hit.s.x)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
+            eng.pop()
+        }
+    }
+    par :any {
+        loop on :step {
+            set o.x, o.y = phys.body_pos(o.b)
+            phys.body_set(o.b, :angle, o.r)
+            phys.body_set(o.b, :velocity, o.v*math.cos(o.r), o.v*math.sin(o.r))
+        }
+    } with {
+        loop c on :collision.enter until (it.b == o.b) && (it.other.kind == :wall) {
+            loop in random.int(3, 4) {
+                spawn @fx vfx.HitParticle(c.x, c.y, [r=random.float(0, 2*math.pi), color=o.color])
+            }
+            spawn @fx vfx.HitCircle(c.x, c.y, [scale_down=true])
+            eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
+            until (parent.level != 3) || (o.ricochet <= 0)
+            act.bounce(o, c.nx, c.ny)
+            set o.ricochet -= 1
+        }
+    } with {
+        loop c on :trigger.enter until (it.b == o.b) && (it.other.kind == :enemy) {
+            val e = c.other
+            vfx.shake(2, 0.5)
+            act.hit(e, parent.dmg*(parent.conjurer_buff_m || 1))
+            act.push(e, 35*(parent.knockback_m || 1), act.angle_to(o, e.x, e.y))
+            eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
+            until o.pierce <= 0
+            set o.pierce -= 1
+        }
+        loop in random.int(3, 4) {
+            spawn @fx vfx.HitParticle(o.x, o.y, [r=random.float(0, 2*math.pi), color=o.color])
+        }
+        spawn @fx vfx.HitCircle(o.x, o.y, [scale_down=true])
     }
 }
 
@@ -537,7 +607,7 @@ task ProjectileHit (A, p, o, fx) {
                            dmg=pp.area_dmg_m*p.dmg, character="wizard", parent=pp], fx)
     }
     if p.character == "assassin" {
-        dot(o, (if p.crit => 4*p.dmg => p.dmg/2)*(pp.dot_dmg_m || 1)*(A.chronomancer_dot || 1), 3)
+        act.dot(o, (if p.crit => 4*p.dmg => p.dmg/2)*(pp.dot_dmg_m || 1)*(A.chronomancer_dot || 1), 3)
     }
     if pp && pp.chain_infused {
         ;; the chain infusion of the stormweaver: sparks from enemy to enemy
@@ -549,50 +619,50 @@ task ProjectileHit (A, p, o, fx) {
         }
         var src = o
         loop in (2 + (if sw == 3 => 2 => 0)) {
-            play(rtable([spark1, spark2, spark3]), [pitch=rfloat(0.9, 1.1), volume=0.3])
+            eng.play(random.table([snd.spark1, snd.spark2, snd.spark3]), [pitch=random.float(0.9, 1.1), volume=0.3])
             set p.infused_hit@+ = src
             val dst = random_enemy(A, src.x, src.y, if sw == 3 => 128 => 64, p.infused_hit)
             if dst {
-                hit(dst, 0.2*p.dmg)
-                spawn @fx LightningLine(src, dst, blue@0, fx)
+                act.hit(dst, 0.2*p.dmg)
+                spawn @fx vfx.LightningLine(src, dst, colors.blue@0, fx)
                 set src = dst
             }
         }
     }
     if p.crit {
-        shake(5, 0.25)
-        play(rogue_crit1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-        play(rogue_crit2, [pitch=rfloat(0.95, 1.05), volume=0.15])
+        vfx.shake(5, 0.25)
+        eng.play(snd.rogue_crit1, [pitch=random.float(0.95, 1.05), volume=0.5])
+        eng.play(snd.rogue_crit2, [pitch=random.float(0.95, 1.05), volume=0.15])
         loop in 3 {
-            spawn @fx HitParticle(o.x, o.y, [color=p.color, v=rfloat(100, 400)])
+            spawn @fx vfx.HitParticle(o.x, o.y, [color=p.color, v=random.float(100, 400)])
         }
         loop in 3 {
-            spawn @fx HitParticle(o.x, o.y, [color=o.color, v=rfloat(100, 400)])
+            spawn @fx vfx.HitParticle(o.x, o.y, [color=o.color, v=random.float(100, 400)])
         }
-        spawn @fx HitCircle(o.x, o.y, [rs=12, color=fg@0, duration=0.3, scale_down=true, change_color=[0.5, p.color]])
+        spawn @fx vfx.HitCircle(o.x, o.y, [rs=12, color=colors.fg@0, duration=0.3, scale_down=true, change_color=[0.5, p.color]])
     }
     if p.knockback {
-        push(o, p.knockback*(p.knockback_m || 1), p.r)
+        act.push(o, p.knockback*(p.knockback_m || 1), p.r)
     }
-    if pp && pp.explosive_arrow && has_class(pp, "ranger") && rbool(lv(pp.explosive_arrow, 10, 20, 30)) {
-        play(rtable([cannoneer1, cannoneer2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
-        spawn @fx Area(A, [x=p.x, y=p.y, r=p.r + rfloat(0, 2*math.pi), w=pp.area_size_m*32, color=p.color,
-            dmg=lv(pp.explosive_arrow, 0.1, 0.2, 0.3)*pp.area_dmg_m*p.dmg, character=p.character,
+    if pp && pp.explosive_arrow && classes.has_class(pp, "ranger") && random.bool(passives.lv(pp.explosive_arrow, 10, 20, 30)) {
+        eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
+        spawn @fx Area(A, [x=p.x, y=p.y, r=p.r + random.float(0, 2*math.pi), w=pp.area_size_m*32, color=p.color,
+            dmg=passives.lv(pp.explosive_arrow, 0.1, 0.2, 0.3)*pp.area_dmg_m*p.dmg, character=p.character,
             level=p.level, parent=pp], fx)
     }
-    if pp && pp.lightning_strike && rbool(lv(pp.lightning_strike, 5, 10, 15)) {
+    if pp && pp.lightning_strike && random.bool(passives.lv(pp.lightning_strike, 5, 10, 15)) {
         spawn @fx LightningStrike(A, p, o, fx)
     }
-    if (p.character == "hunter") && rbool(40) {
-        val r = angle_to(pp, o.x, o.y)
+    if (p.character == "hunter") && random.bool(40) {
+        val r = act.angle_to(pp, o.x, o.y)
         if p.level == 3 {
             ;; the pets come out at the peak of a spawn effect at the hunter
-            await SpawnEffect(pp.x, pp.y, green@0, fx)
+            await vfx.SpawnEffect(pp.x, pp.y, colors.green@0, fx)
             spawn @fx Pet(A, pp.x, pp.y, r, 150, pp, fx)
             spawn @fx Pet(A, pp.x + 12*math.cos(r + math.pi/2), pp.y + 12*math.sin(r + math.pi/2), r, 150, pp, fx)
             spawn @fx Pet(A, pp.x + 12*math.cos(r - math.pi/2), pp.y + 12*math.sin(r - math.pi/2), r, 150, pp, fx)
         } else {
-            await SpawnEffect(pp.x, pp.y, orange@0, fx)
+            await vfx.SpawnEffect(pp.x, pp.y, colors.orange@0, fx)
             spawn @fx Pet(A, pp.x, pp.y, r, 150, pp, fx)
         }
     }
@@ -606,13 +676,13 @@ task LightningStrike (A, p, o, fx) {
         if j > 0 {
             await 100ms
         }
-        play(rtable([spark1, spark2, spark3]), [pitch=rfloat(0.9, 1.1), volume=0.3])
+        eng.play(random.table([snd.spark1, snd.spark2, snd.spark3]), [pitch=random.float(0.9, 1.1), volume=0.3])
         loop in 3 {
             set p.infused_hit@+ = src
             val dst = random_enemy(A, src.x, src.y, 64, p.infused_hit)
             if dst {
-                hit(dst, 0.33*lv(p.parent.lightning_strike, 0.6, 0.8, 1)*p.dmg)
-                spawn @fx LightningLine(src, dst, blue@0, fx)
+                act.hit(dst, 0.33*passives.lv(p.parent.lightning_strike, 0.6, 0.8, 1)*p.dmg)
+                spawn @fx vfx.LightningLine(src, dst, colors.blue@0, fx)
                 set src = dst
             }
         }
@@ -622,20 +692,20 @@ task LightningStrike (A, p, o, fx) {
 ;; As `WallArrow`: an arrow stuck in the wall, which blinks away after
 ;; 0.8 to 2s.
 task WallArrow (x, y, r, color) {
-    pin h = hfx(1)
-    spawn Springs(h.s)
-    spawn HfxUse(h, 0.25)
+    pin h = vfx.hfx(1)
+    spawn anim.Springs(h.s)
+    spawn vfx.HfxUse(h, 0.25)
     var shown = true
     spawn {
         loop on :draw {
             if shown {
                 eng.push(x, y, r, h.s.x)
-                eng.rect(x, y, 10, 4, 2, 2, if h.f > 0 => fg@0 => color)
+                eng.rect(x, y, 10, 4, 2, 2, if h.f > 0 => colors.fg@0 => color)
                 eng.pop()
             }
         }
     }
-    await(rint(800ms, 2s))
+    await(random.int(800ms, 2s))
     loop i in 7 {
         if i > 0 {
             await 50ms
@@ -647,21 +717,21 @@ task WallArrow (x, y, r, color) {
 ;; As `WallKnife`: a knife that bounces off the wall, spinning, slows down
 ;; in 0.8 to 1.6s, and blinks away.
 task WallKnife (A, x, y, r, v, color, fx) {
-    val k = body(A.w, [ kind=:knife, w=10, h=4, x=x, y=y, r=r, v=v, vr=r ], :dynamic, x, y, :projectile, [:rect, 10, 4])
+    val k = phys.body(A.w, [ kind=:knife, w=10, h=4, x=x, y=y, r=r, v=v, vr=r ], :dynamic, x, y, :projectile, [:rect, 10, 4])
     set :out A.w.objs@(k.b).task = task   ;; its contacts come to this task
     defer {
-        body_free(A.w, k.b)
+        phys.body_free(A.w, k.b)
     }
-    pin h = hfx(1)
-    spawn Springs(h.s)
-    spawn HfxUse(h, 0.25)
-    val dvr = rtable([rfloat(-8*math.pi, -4*math.pi), rfloat(4*math.pi, 8*math.pi)])
+    pin h = vfx.hfx(1)
+    spawn anim.Springs(h.s)
+    spawn vfx.HfxUse(h, 0.25)
+    val dvr = random.table([random.float(-8*math.pi, -4*math.pi), random.float(4*math.pi, 8*math.pi)])
     var shown = true
     spawn {
         loop on :draw {
             if shown {
                 eng.push(k.x, k.y, k.vr, h.s.x)
-                eng.rect(k.x, k.y, 10, 4, 2, 2, if h.f > 0 => fg@0 => color)
+                eng.rect(k.x, k.y, 10, 4, 2, 2, if h.f > 0 => colors.fg@0 => color)
                 eng.pop()
             }
         }
@@ -669,13 +739,13 @@ task WallKnife (A, x, y, r, v, color, fx) {
     spawn {
         loop st_ on :step {
             val us = st_.us
-            set k.x, k.y = body_pos(k.b)
-            body_set(k.b, :angle, k.r)
-            body_set(k.b, :velocity, k.v*math.cos(k.r), k.v*math.sin(k.r))
+            set k.x, k.y = phys.body_pos(k.b)
+            phys.body_set(k.b, :angle, k.r)
+            phys.body_set(k.b, :velocity, k.v*math.cos(k.r), k.v*math.sin(k.r))
             set k.vr += dvr*(us / 1000000)
         }
     }
-    await Tween(rfloat(0.8, 1.6), k, [v=0], linear)
+    await anim.Tween(random.float(0.8, 1.6), k, [v=0], anim.linear)
     loop i in 7 {
         if i > 0 {
             await 50ms
@@ -689,17 +759,17 @@ func projectile_sound (c) {
     ifs {
         X.in(c, ["archer", "scout", "outlaw", "blade", "hunter", "spellblade", "engineer", "jester", "assassin",
                   "barrager", "beastmaster", "witch", "miner", "thief", "psyker", "sentry"]) => {
-            play(hit2, [pitch=rfloat(0.95, 1.05), volume=0.35])
+            eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
             if X.in(c, ["spellblade", "psyker"]) {
-                play(magic_area1, [pitch=rfloat(0.95, 1.05), volume=0.15])
+                eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.15])
             }
         }
         X.in(c, ["wizard", "lich", "arcanist"]) =>
-            play(magic_area1, [pitch=rfloat(0.95, 1.05), volume=0.15])
+            eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.15])
         c == "arcanist_projectile" =>
-            play(magic_area1, [pitch=rfloat(0.95, 1.05), volume=0.075])
+            eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
         else =>
-            play(hit3, [pitch=rfloat(0.95, 1.05), volume=0.35])
+            eng.play(snd.hit3, [pitch=random.float(0.95, 1.05), volume=0.35])
     }
 }
 
@@ -721,63 +791,63 @@ task Area (A, a, fx) {
     loop _, e in es {
         ;; the damage by character (`Area:init`, `player.lua:2440-2475`)
         ;; resonance: more damage for each enemy hit (`resonance_m`)
-        val rm = lv(a.parent && a.parent.resonance, 0.03, 0.05, 0.07, 0)
+        val rm = passives.lv(a.parent && a.parent.resonance, 0.03, 0.05, 0.07, 0)
         ;; a factor, not `a` in the closure: a closure that captures `a`
         ;; pins it, and `a` could no longer go out in the hits
         val k = if a.parent && a.parent.resonance => rm*n => 0
         pin res = \(d) { d*k }
         ifs {
             c == "elementor" => {
-                hit(e, 2*a.dmg + res(2*a.dmg), [area=a])
+                act.hit(e, 2*a.dmg + res(2*a.dmg), [area=a])
                 if a.level == 3 {
-                    slow_enemy(e, 0.4, 6s)
+                    act.slow_enemy(e, 0.4, 6s)
                 }
             }
-            c == "swordsman" => hit(e, a.dmg + a.dmg*0.15*n + res(a.dmg + a.dmg*0.15*n), [area=a])
-            (c == "blade") && (a.level == 3) => hit(e, a.dmg + a.dmg*0.33*n + res(a.dmg + a.dmg*0.33*n), [area=a])
-            c == "highlander" => hit(e, 6*a.dmg + res(6*a.dmg), [area=a])
-            c == "launcher" => curse(e, :launcher, scale(4s, a.hex_duration_m || 1), if a.level == 3 => 6*a.dmg => 2*a.dmg, a.parent)
-            c == "freezing_field" => slow_enemy(e, 0.5, 2s)
-            else => hit(e, a.dmg + res(a.dmg), [area=a])
+            c == "swordsman" => act.hit(e, a.dmg + a.dmg*0.15*n + res(a.dmg + a.dmg*0.15*n), [area=a])
+            (c == "blade") && (a.level == 3) => act.hit(e, a.dmg + a.dmg*0.33*n + res(a.dmg + a.dmg*0.33*n), [area=a])
+            c == "highlander" => act.hit(e, 6*a.dmg + res(6*a.dmg), [area=a])
+            c == "launcher" => act.curse(e, :launcher, anim.scale(4s, a.hex_duration_m || 1), if a.level == 3 => 6*a.dmg => 2*a.dmg, a.parent)
+            c == "freezing_field" => act.slow_enemy(e, 0.5, 2s)
+            else => act.hit(e, a.dmg + res(a.dmg), [area=a])
         }
-        spawn @fx HitCircle(e.x, e.y, [rs=6, color=fg@0, duration=0.1])
-        spawn @fx HitParticle(e.x, e.y, [color=a.color])
-        spawn @fx HitParticle(e.x, e.y, [color=e.color])
+        spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg@0, duration=0.1])
+        spawn @fx vfx.HitParticle(e.x, e.y, [color=a.color])
+        spawn @fx vfx.HitParticle(e.x, e.y, [color=e.color])
         ifs {
             X.in(c, ["wizard", "magician", "elementor", "psychic"]) =>
-                play(magic_hit1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+                eng.play(snd.magic_hit1, [pitch=random.float(0.95, 1.05), volume=0.5])
             X.in(c, ["swordsman", "barbarian", "juggernaut", "highlander"]) =>
-                play(hit2, [pitch=rfloat(0.95, 1.05), volume=0.35])
+                eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
             c == "blade" => {
-                play(blade_hit1, [pitch=rfloat(0.9, 1.1), volume=0.35])
-                play(hit2, [pitch=rfloat(0.95, 1.05), volume=0.2])
+                eng.play(snd.blade_hit1, [pitch=random.float(0.9, 1.1), volume=0.35])
+                eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.2])
             }
             X.in(c, ["saboteur", "pyromancer", "bomber"]) => {
                 if c == "pyromancer" {
-                    play(pyro2, [pitch=rfloat(0.95, 1.05), volume=0.4])
+                    eng.play(snd.pyro2, [pitch=random.float(0.95, 1.05), volume=0.4])
                 }
-                play(rtable([saboteur_hit1, saboteur_hit2]), [pitch=rfloat(0.95, 1.05), volume=0.2])
+                eng.play(random.table([snd.saboteur_hit1, snd.saboteur_hit2]), [pitch=random.float(0.95, 1.05), volume=0.2])
             }
             c == "cannoneer" =>
-                play(rtable([saboteur_hit1, saboteur_hit2]), [pitch=rfloat(0.95, 1.05), volume=0.075])
+                eng.play(random.table([snd.saboteur_hit1, snd.saboteur_hit2]), [pitch=random.float(0.95, 1.05), volume=0.075])
         }
         if a.stun {
-            stun(e, a.stun)
+            act.stun(e, a.stun)
         }
         if a.juggernaut_push {
-            push(e, rfloat(75, 100)*(a.knockback_m || 1), angle_to(a.parent, e.x, e.y))
+            act.push(e, random.float(75, 100)*(a.knockback_m || 1), act.angle_to(a.parent, e.x, e.y))
             set e.juggernaut_push = 3*a.dmg
         }
     }
     ;; echo barrage: smaller areas around, 0.3s apart
     val pa = a.parent
-    if pa && pa.echo_barrage && !a.echo && rbool(lv(pa.echo_barrage, 10, 20, 30)) {
+    if pa && pa.echo_barrage && !a.echo && random.bool(passives.lv(pa.echo_barrage, 10, 20, 30)) {
         spawn @fx Echoes(A, a, fx)
     }
-    pin st = [ w=0, color=fg@0 ]
-    val faint = alpha(a.color, 0.08)
-    pin s = spring(1)
-    spawn Springs(s)
+    pin st = [ w=0, color=colors.fg@0 ]
+    val faint = colors.alpha(a.color, 0.08)
+    pin s = anim.spring(1)
+    spawn anim.Springs(s)
     var shown = true
     spawn {
         loop on :draw {
@@ -789,7 +859,7 @@ task Area (A, a, fx) {
                 val y1 = a.y - h
                 val x2 = a.x + h
                 val y2 = a.y + h
-                val lw = remap(h, 32, 256, 2, 4)
+                val lw = anim.remap(h, 32, 256, 2, 4)
                 eng.polyline([x1, y1 + t, x1, y1, x1 + t, y1], st.color, lw)
                 eng.polyline([x2 - t, y1, x2, y1, x2, y1 + t], st.color, lw)
                 eng.polyline([x2 - t, y2, x2, y2, x2, y2 - t], st.color, lw)
@@ -800,8 +870,8 @@ task Area (A, a, fx) {
         }
     }
     spawn {
-        await Tween(0.05, st, [w=w], cubic_in_out)
-        spring_pull(s, 0.15)
+        await anim.Tween(0.05, st, [w=w], anim.cubic_in_out)
+        anim.spring_pull(s, 0.15)
     }
     await 200ms
     set st.color = a.color
@@ -819,8 +889,8 @@ task Echoes (A, a, fx) {
     val pa = a.parent
     loop in pa.echo_barrage {
         await 300ms
-        play(rtable([cannoneer1, cannoneer2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
-        spawn @fx Area(A, [x=a.x + rfloat(-32, 32), y=a.y + rfloat(-32, 32), r=(a.r || 0) + rfloat(0, 2*math.pi),
+        eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
+        spawn @fx Area(A, [x=a.x + random.float(-32, 32), y=a.y + random.float(-32, 32), r=(a.r || 0) + random.float(0, 2*math.pi),
             w=pa.area_size_m*48, color=pa.color, dmg=0.5*pa.area_dmg_m*(a.dmg || pa.dmg), character=a.character,
             level=pa.level, parent=pa, echo=true], fx)
     }
@@ -831,7 +901,7 @@ task Echoes (A, a, fx) {
 func round_area (x, y, rs, r, sc, color, faint) {
     eng.push(x, y, r, sc)
     eng.circle(x, y, rs, faint)
-    val lw = remap(rs, 32, 256, 2, 4)
+    val lw = anim.remap(rs, 32, 256, 2, 4)
     loop i in 4 {
         eng.arc(:open, x, y, rs, i*math.pi/2 + math.pi/4 - math.pi/8, i*math.pi/2 + math.pi/4 + math.pi/8, color, lw)
     }
@@ -845,13 +915,13 @@ func round_area (x, y, rs, r, sc, color, faint) {
 ;; The circle of the witch wanders and shoots at level 3.
 task DotArea (A, a, fx) {
     val c = a.character
-    pin st = [ rs=0, vr=0, color=fg@0 ]
-    val faint = alpha(a.color, 0.08)
-    pin s = spring(1)
-    spawn Springs(s)
+    pin st = [ rs=0, vr=0, color=colors.fg@0 ]
+    val faint = colors.alpha(a.color, 0.08)
+    pin s = anim.spring(1)
+    spawn anim.Springs(s)
     pin ps = tasks()
-    val dvr = if a.void_rift => rtable([rfloat(-4*math.pi, -2*math.pi), rfloat(2*math.pi, 4*math.pi)])
-                             => rfloat(-math.pi/4, math.pi/4)
+    val dvr = if a.void_rift => random.table([random.float(-4*math.pi, -2*math.pi), random.float(2*math.pi, 4*math.pi)])
+                             => random.float(-math.pi/4, math.pi/4)
     var shown = true
     spawn @ps Grow(st, [rs=a.rs], s)
     spawn {
@@ -861,8 +931,8 @@ task DotArea (A, a, fx) {
     val follows = a.parent && ((c == "cryomancer") || (c == "pyromancer") ||
                                ((c == "plague_doctor") && (a.level == 3) && !a.plague_doctor_unmovable))
     if c == "witch" {
-        set a.v = rfloat(40, 80)
-        set a.r = rtable([math.pi/4, 3*math.pi/4, -math.pi/4, -3*math.pi/4])
+        set a.v = random.float(40, 80)
+        set a.r = random.table([math.pi/4, 3*math.pi/4, -math.pi/4, -3*math.pi/4])
         if a.level == 3 {
             spawn @ps WitchShots(A, a, fx)
         }
@@ -907,29 +977,29 @@ task DotArea (A, a, fx) {
             pin es = enemies_in_circle(A, a.x, a.y, a.rs)
             if #es > 0 {
                 if cryo {
-                    spring_pull(s, 0.15, 200, 10)
-                    play(frost1, [pitch=rfloat(0.8, 1.2), volume=0.4])
+                    anim.spring_pull(s, 0.15, 200, 10)
+                    eng.play(snd.frost1, [pitch=random.float(0.8, 1.2), volume=0.4])
                 } else {
-                    spring_pull(s, 0.05, 200, 10)
+                    anim.spring_pull(s, 0.05, 200, 10)
                 }
             }
             loop _, e in es {
                 if cryo {
                     if a.level == 3 {
-                        slow_enemy(e, 0.4, 4s)
+                        act.slow_enemy(e, 0.4, 4s)
                     }
-                    hit(e, (a.dot_dmg_m || 1)*2*a.dmg, [area=a, dot=true])
+                    act.hit(e, (a.dot_dmg_m || 1)*2*a.dmg, [area=a, dot=true])
                 } else {
-                    play(hit2, [pitch=rfloat(0.8, 1.2), volume=0.2])
+                    eng.play(snd.hit2, [pitch=random.float(0.8, 1.2), volume=0.2])
                     if c == "pyromancer" {
-                        play(pyro1, [pitch=rfloat(1.5, 1.8), volume=0.1])
+                        eng.play(snd.pyro1, [pitch=random.float(1.5, 1.8), volume=0.1])
                     }
-                    hit(e, (a.dot_dmg_m || 1)*a.dmg/5, [area=a, dot=true,
+                    act.hit(e, (a.dot_dmg_m || 1)*a.dmg/5, [area=a, dot=true,
                         pyrod=((c == "pyromancer") && (a.level == 3)) && a])
                 }
-                spawn @fx HitCircle(e.x, e.y, [rs=6, color=fg@0, duration=0.1])
-                spawn @fx HitParticle(e.x, e.y, [color=a.color])
-                spawn @fx HitParticle(e.x, e.y, [color=e.color])
+                spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg@0, duration=0.1])
+                spawn @fx vfx.HitParticle(e.x, e.y, [color=a.color])
+                spawn @fx vfx.HitParticle(e.x, e.y, [color=e.color])
             }
         }
     } with {
@@ -952,8 +1022,8 @@ task DotArea (A, a, fx) {
 
 ;; A tween of a size, and a pull of a spring at its end.
 task Grow (st, to, s) {
-    await Tween(0.05, st, to, cubic_in_out)
-    spring_pull(s, 0.15)
+    await anim.Tween(0.05, st, to, anim.cubic_in_out)
+    anim.spring_pull(s, 0.15)
 }
 
 ;; The circle of a witch of level 3 shoots at an enemy near it every 1s.
@@ -962,12 +1032,12 @@ task WitchShots (A, a, fx) {
         await 1s
         pin es = enemies_in_circle(A, a.x, a.y, 128)
         if #es > 0 {
-            val r = angle_to(a, (es@0).x, (es@0).y)
-            spawn @fx HitCircle(a.x, a.y, [rs=6])
+            val r = act.angle_to(a, (es@0).x, (es@0).y)
+            spawn @fx vfx.HitCircle(a.x, a.y, [rs=6])
             spawn @fx Projectile(A, [x=a.x, y=a.y, v=250, r=r, color=a.parent.color, dmg=a.parent.dmg,
                 character="witch", parent=a.parent, level=a.parent.level], fx)
-            play(rtable([scout1, scout2]), [pitch=rfloat(0.95, 1.05), volume=0.35])
-            play(wizard1, [pitch=rfloat(0.95, 1.05), volume=0.15])
+            eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
+            eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.15])
         }
     }
 }
@@ -976,10 +1046,10 @@ task WitchShots (A, a, fx) {
 ;; 2s (the psykino; 1s, the gravity field), less and less, and at level 3
 ;; hits and throws them out at the end.
 task ForceArea (A, a, fx) {
-    pin st = [ rs=0, vr=0, color=fg@0 ]
-    val faint = alpha(a.color, 0.08)
-    pin s = spring(1)
-    spawn Springs(s)
+    pin st = [ rs=0, vr=0, color=colors.fg@0 ]
+    val faint = colors.alpha(a.color, 0.08)
+    pin s = anim.spring(1)
+    spawn anim.Springs(s)
     pin ps = tasks()
     spawn @ps Grow(st, [rs=a.rs], s)
     spawn {
@@ -988,9 +1058,9 @@ task ForceArea (A, a, fx) {
     }
     val d = if a.character == "psykino" => 2 => 1
     val f = if a.character == "psykino" => 600 => 400
-    pin sp = [ dvr=rtable([rfloat(-6*math.pi, -4*math.pi), rfloat(4*math.pi, 6*math.pi)]) ]
-    play(elementor1, [pitch=rfloat(0.9, 1.1), volume=(if a.character == "psykino" => 0.5 => 0.4)])
-    spawn @ps Tween(d, sp, [dvr=0], linear)
+    pin sp = [ dvr=random.table([random.float(-6*math.pi, -4*math.pi), random.float(4*math.pi, 6*math.pi)]) ]
+    eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=(if a.character == "psykino" => 0.5 => 0.4)])
+    spawn @ps anim.Tween(d, sp, [dvr=0], anim.linear)
     var shown = true
     spawn {
         loop on :draw {
@@ -1008,17 +1078,17 @@ task ForceArea (A, a, fx) {
             ;; as `during(d, ...)`: the elapsed fraction lowers the force
             if t <= d {
                 loop _, e in enemies_in_circle(A, a.x, a.y, a.rs) {
-                    steer_force(e.st, f*(1 - t/d), angle_to(e, a.x, a.y))
+                    steer.force(e.st, f*(1 - t/d), act.angle_to(e, a.x, a.y))
                 }
             }
         }
     }
     await(d*1s - 350ms)
     if (a.character == "psykino") && (a.level == 3) {
-        play(elementor1, [pitch=rfloat(0.9, 1.1), volume=0.5])
+        eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=0.5])
         loop _, e in enemies_in_circle(A, a.x, a.y, a.rs) {
-            hit(e, 4*a.parent.dmg)
-            push(e, 50*(a.knockback_m || 1), angle_to(a, e.x, e.y))
+            act.hit(e, 4*a.parent.dmg)
+            act.push(e, 50*(a.knockback_m || 1), act.angle_to(a, e.x, e.y))
         }
     }
     loop i in 7 {
@@ -1043,27 +1113,51 @@ func shoot_args (u, r, mods) {
 ;; The sound of a shot.
 func shoot_sound (c) {
     ifs {
-        X.in(c, ["vagrant", "artificer"]) => play(shoot1, [pitch=rfloat(0.95, 1.05), volume=0.2])
+        X.in(c, ["vagrant", "artificer"]) => eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.2])
         c == "dual_gunner" => {
-            play(dual_gunner1, [pitch=rfloat(0.95, 1.05), volume=0.3])
-            play(dual_gunner2, [pitch=rfloat(0.95, 1.05), volume=0.3])
+            eng.play(snd.dual_gunner1, [pitch=random.float(0.95, 1.05), volume=0.3])
+            eng.play(snd.dual_gunner2, [pitch=random.float(0.95, 1.05), volume=0.3])
         }
         X.in(c, ["archer", "hunter", "barrager", "corruptor"]) =>
-            play(archer1, [pitch=rfloat(0.95, 1.05), volume=0.35])
+            eng.play(snd.archer1, [pitch=random.float(0.95, 1.05), volume=0.35])
         X.in(c, ["wizard", "lich", "arcanist"]) =>
-            play(wizard1, [pitch=rfloat(0.95, 1.05), volume=0.15])
+            eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.15])
         X.in(c, ["scout", "outlaw", "blade", "spellblade", "jester", "assassin", "beastmaster", "thief"]) => {
-            play(rtable([scout1, scout2]), [pitch=rfloat(0.95, 1.05), volume=0.35])
+            eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
             if c == "spellblade" {
-                play(wizard1, [pitch=rfloat(0.95, 1.05), volume=0.15])
+                eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.15])
             }
         }
-        c == "cannoneer" => play(rtable([cannoneer1, cannoneer2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
+        c == "cannoneer" => eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
     }
     if c == "lich" {
-        play(frost1, [pitch=rfloat(0.95, 1.05), volume=0.3])
+        eng.play(snd.frost1, [pitch=random.float(0.95, 1.05), volume=0.3])
     }
     if c == "arcanist" {
-        play(arcane1, [pitch=rfloat(0.95, 1.05), volume=0.3])
+        eng.play(snd.arcane1, [pitch=random.float(0.95, 1.05), volume=0.3])
     }
 }
+
+;; As `Player:barrage(r, n, pierce, ricochet, shoot_5, homing)`: `n`
+;; arrows, 0.075s apart, spread a little around `r`.
+task Barrage (A, u, r, n, o, fx, shots) {
+    eng.trace("barrage", u.character)
+    loop i in (n || 8) {
+        if i > 0 {
+            await 75ms
+        }
+        eng.play(snd.archer1, [pitch=random.float(0.95, 1.05), volume=(if o.shoot_5 => 0.2 => 0.35)])
+        spawn @fx vfx.HitCircle(u.x + 0.8*9*math.cos(r), u.y + 0.8*9*math.sin(r), [rs=6])
+        spawn @shots Projectile(A, [x=u.x + 1.6*9*math.cos(r), y=u.y + 1.6*9*math.sin(r), v=250,
+            r=r + random.float(-math.pi/16, math.pi/16), color=u.color, dmg=u.dmg, parent=u, character="barrage",
+            level=u.level, pierce=o.pierce || 0, ricochet=o.ricochet || 0, shoot_5=o.shoot_5, homing=o.homing], fx)
+    }
+}
+
+[
+    circle_hits=circle_hits, enemies_in_circle=enemies_in_circle,
+    closest_enemy=closest_enemy, random_enemy=random_enemy, Cooldown=Cooldown,
+    Every=Every, sorcerer_due=sorcerer_due, Projectile=Projectile, Area=Area,
+    round_area=round_area, DotArea=DotArea, ForceArea=ForceArea,
+    shoot_args=shoot_args, shoot_sound=shoot_sound, Barrage=Barrage,
+]

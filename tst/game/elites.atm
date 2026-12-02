@@ -1,17 +1,23 @@
 ;; The four elites and the boss of level 6 against a strong snake.
-import "../../src/game.atm"
 
-spawn Background()
-spawn Camera()
-spawn Input()
-spawn SlowMotion()
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+spawn snake.SlowMotion()
 
 pin run = [ level=6, loop=0, gold=3, units=[
     ["vagrant", 3], ["archer", 3], ["wizard", 3], ["swordsman", 3], ["cleric", 3],
 ] ]
-pin A = new_arena(6)
+pin A = arena.new_arena(6)
 set A.run = run
-spawn Arena(A, [
+spawn arena.Arena(A, [
     [120, 80, 6, "speed_booster"], [360, 80, 6, "exploder"], [120, 200, 6, "shooter"],
     [360, 200, 6, "headbutter"], [240, 70, 6, nil, "speed_booster"], [200, 100, 6], [280, 100, 6],
 ])

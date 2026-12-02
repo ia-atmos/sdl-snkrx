@@ -3,8 +3,10 @@
 ;; original (`main.lua:1089-1197`). A unit here is a record with
 ;; `character` and `level` (or a pair [character, level]).
 
+val data = import "data.atm"
+
 ;; The thresholds of each set: (first, second, third or nil).
-pin CLASS_SETS = [
+pin SETS = [
     ranger=[3, 6], warrior=[3, 6], mage=[3, 6], nuker=[3, 6], rogue=[3, 6],
     healer=[2, 4], conjurer=[2, 4], enchanter=[2, 4], psyker=[2, 4], curser=[2, 4],
     forcer=[2, 4], swarmer=[2, 4], voider=[2, 4], mercenary=[2, 4],
@@ -20,13 +22,13 @@ func unit_level (u) {
 }
 
 ;; The number of units of each class.
-func class_counts (units) {
+func counts (units) {
     val n = []
-    loop k in CLASS_SETS {
+    loop k in SETS {
         set n@k = 0
     }
     loop _, u in units {
-        loop _, c in CHARACTERS@(unit_character(u)).classes {
+        loop _, c in data.CHARACTERS@(unit_character(u)).classes {
             set n@c = (n@c || 0) + 1
         }
     }
@@ -34,10 +36,10 @@ func class_counts (units) {
 }
 
 ;; The level of each class: how many of its thresholds the units reach.
-func class_levels (units) {
-    pin n = class_counts(units)
+func levels (units) {
+    pin n = counts(units)
     val l = []
-    loop k, s in CLASS_SETS {
+    loop k, s in SETS {
         var lv = 0
         loop _, t in s {
             if n@k >= t {
@@ -53,7 +55,7 @@ func class_levels (units) {
 func classes_of (units) {
     val out = []
     loop _, u in units {
-        loop _, c in CHARACTERS@(unit_character(u)).classes {
+        loop _, c in data.CHARACTERS@(unit_character(u)).classes {
             if X.nin(c, out) {
                 set out@+ = c
             }
@@ -66,7 +68,7 @@ func classes_of (units) {
 ;; of level 3 and the explorer count them (`player.lua:1170-1188`).
 func active_sets (units) {
     var n = 0
-    loop _, l in class_levels(units) {
+    loop _, l in levels(units) {
         if l >= 1 {
             set n += 1
         }
@@ -76,6 +78,12 @@ func active_sets (units) {
 
 ;; Whether a unit is of a class.
 func has_class (u, c) {
-    val ch = CHARACTERS@(unit_character(u))     ;; nil for a summon
+    val ch = data.CHARACTERS@(unit_character(u))     ;; nil for a summon
     ch && X.in(c, ch.classes)
 }
+
+[
+    SETS=SETS, unit_character=unit_character, unit_level=unit_level,
+    counts=counts, levels=levels, classes_of=classes_of,
+    active_sets=active_sets, has_class=has_class,
+]

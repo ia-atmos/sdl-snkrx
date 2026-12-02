@@ -15,11 +15,13 @@
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 ATMOS="$ROOT/ext/atmos/atmos"
-export ATMOS_HOME="$ROOT/ext/atmos"
+# What `main.cfg` gives the game, given here to each test: a `.cfg` is
+# read beside its program only (`atmos x` reads `x.cfg`), and a test has
+# none. The environment env-sdl (its `env.cfg` has the SDL2 libraries),
+# the headers of the port and of Box2D, and the library of Box2D; -O0,
+# for the builds of the tests to be short.
 export ATMOS_CFLAGS="-O0 -I$ROOT -I$ROOT/ext/box2d/include"
 export ATMOS_LDFLAGS="$ROOT/ext/box2d/build/libbox2d.a -lm"
-# the environment env-sdl, given to the compiler; its build (the SDL2
-# libraries, through pkg-config) is in its `env.cfg`
 ENV="$ROOT/ext/env-sdl/"
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SDL_ATM_MUTE=1
 [ -n "$ASAN" ] && export ATMOS_ASAN=1

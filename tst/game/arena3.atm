@@ -1,13 +1,19 @@
 ;; The arena with strong seekers ahead of a snake of three: the leader
 ;; dies, the next unit leads, and so on.
-import "../../src/game.atm"
 
-spawn Background()
-spawn Camera()
-spawn Input()
-spawn SlowMotion()
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
 
-pin A = new_arena(1)
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+spawn snake.SlowMotion()
+
+pin A = arena.new_arena(1)
 set A.run = [ units=[["vagrant", 1], ["swordsman", 1], ["archer", 1]], gold=3 ]
-val r = await Arena(A, [[300, 151, 20], [330, 151, 20], [360, 151, 20], [390, 151, 20]])
+val r = await arena.Arena(A, [[300, 151, 20], [330, 151, 20], [360, 151, 20], [390, 151, 20]])
 print(eng.tick(), r)

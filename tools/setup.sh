@@ -3,9 +3,12 @@
 #
 #   ext/atmos       the compiler, built with `make`
 #   ext/env-sdl     the SDL environment of Atmos (window, loop, events, time,
-#                   test mode), given to the compiler with
-#                   `--env=ext/env-sdl/` (`run.sh`, `tst/run.sh`)
-#   ext/box2d       Box2D v3, built as `ext/box2d/build/libbox2d.a`
+#                   test mode), named by `main.cfg` (`env`), which
+#                   `atmos main` reads
+#   ext/box2d       Box2D v3, built as `ext/box2d/build/libbox2d.a`, which
+#                   `main.cfg` (`ld.lib`) and `tst/run.sh` link: built
+#                   here once, and not from `cc.src` of `main.cfg`, since
+#                   the tests have no `.cfg` and would need it again
 #   ext/SNKRX       the original, the reference and the source of assets
 #
 # System packages (Ubuntu 24.04), installed once:
@@ -22,10 +25,12 @@ cd "$(dirname "$0")/.."
 mkdir -p ext
 
 # the compiler, at a commit: the port follows the rules of `pin` of
-# 98ad03a (see doc/compiler.md, 9); env-sdl 9ecbb50 exports its C door
-# to modules (`import`) in its `:prelude.h`
-ATMOS_REV=9b5d685
-ENVSDL_REV=9ecbb50
+# 98ad03a (see doc/compiler.md, 9), and its files are closed modules
+# (`val x = import "x.atm"`, lang 8507724, atmos-lang#169/#172), as
+# those of env-sdl on its branch `import-mod` (6592ee8, not yet merged
+# on its main)
+ATMOS_REV=63b6c13
+ENVSDL_REV=6592ee8
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
 

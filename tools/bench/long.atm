@@ -2,17 +2,23 @@
 ;; (`tools/bench/check.sh`): the level of SNX_LEVEL (1 or 2), traced
 ;; with SNX_TRACE=1, to compare the port with the original
 ;; (`doc/compiler.md`, 8).
-import "../../src/game.atm"
 
-spawn Background()
-spawn Camera()
-spawn Input()
-spawn SlowMotion()
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+spawn snake.SlowMotion()
 
 val L = tonumber(os.getenv("SNX_LEVEL") || "1")
 pin run = [ level=L, loop=0, gold=3, units=[["sentry", 1]] ]
-pin A = new_arena(L)
+pin A = arena.new_arena(L)
 set A.run = run
-spawn Arena(A)
+spawn arena.Arena(A)
 val e = await :goto
 print(eng.tick(), e.screen, run.gold)

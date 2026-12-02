@@ -1,13 +1,20 @@
 ;; All the passives at level 3, with a party of every kind, in a level
 ;; with elites: the effects run together.
-import "../../src/game.atm"
-spawn Background()
-spawn Camera()
-spawn SlowMotion()
-spawn Input()
+
+val passives = import "../../src/passives.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn snake.SlowMotion()
+spawn input.Input()
 
 pin ps = []
-loop _, p in PASSIVE_POOL {
+loop _, p in passives.POOL {
     set ps@+ = [ passive=p, level=3, xp=0 ]
 }
 pin run = [ level=6, loop=0, gold=40, units=[
@@ -15,7 +22,7 @@ pin run = [ level=6, loop=0, gold=40, units=[
     ["engineer", 3], ["carver", 3], ["artificer", 3], ["witch", 3], ["gambler", 3], ["miner", 3],
     ["merchant", 3], ["host", 3], ["assassin", 3],
 ], passives=ps, pool=[] ]
-pin A = new_arena(6)
+pin A = arena.new_arena(6)
 set A.run = run
-spawn Arena(A)
+spawn arena.Arena(A)
 await false

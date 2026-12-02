@@ -3,12 +3,22 @@
 ;; the web (`open_url` and `SteamFollowButton`). A page opens with
 ;; `open_url` (`eng/eng.atm`).
 
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val text = import "../eng/text.atm"
+val snd = import "sounds.atm"
+val shared = import "shared.atm"
+val button = import "button.atm"
+val W, H = eng.W, eng.H
+
 ;; The click on a button that opens a page, as `open_url(b, url)`.
 func url_click (s, url) {
-    play(ui_switch2, [pitch=rfloat(0.95, 1.05), volume=0.5])
-    spring_pull(s, 0.2, 200, 10)
-    play(ui_switch1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-    open_url(url)
+    eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
+    anim.spring_pull(s, 0.2, 200, 10)
+    eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    eng.open_url(url)
 }
 
 ;; The names of the credits: [x, y, text, color, url] of a button, or
@@ -50,11 +60,11 @@ pin CREDITS = [
 ;; The colors of a button by its name: [text, background].
 func button_colors (c) {
     match c {
-        :blue => [ "bluem5", blue ]
-        :green => [ "greenm5", green ]
-        :yellow => [ "yellowm5", yellow ]
-        :red => [ "redm5", red ]
-        else => [ "bg10", bg ]
+        :blue => [ "bluem5", colors.blue ]
+        :green => [ "greenm5", colors.green ]
+        :yellow => [ "yellowm5", colors.yellow ]
+        :red => [ "redm5", colors.red ]
+        else => [ "bg10", colors.bg ]
     }
 }
 
@@ -65,7 +75,7 @@ task Credits () {
     val springs = pub.springs
     spawn {
         loop on :draw {
-            eng.rect(W/2, H/2, 2*W, 2*H, nil, nil, rgba(0.1, 0.1, 0.1, 0.9))
+            eng.rect(W/2, H/2, 2*W, 2*H, nil, nil, eng.rgba(0.1, 0.1, 0.1, 0.9))
         }
     }
     pin ps = tasks()
@@ -74,16 +84,16 @@ task Credits () {
         if c@4 {
             pin cs = button_colors(c@3)
             set urls@i = c@4
-            spawn @ps Button(task, i, c@0, c@1, c@2, [ fg_color=cs@0, bg_color=cs@1 ])
+            spawn @ps button.Button(task, i, c@0, c@1, c@2, [ fg_color=cs@0, bg_color=cs@1 ])
         } else {
-            spawn @ps Text2(c@0, c@1, text([ [text=c@2, font=pixul_font] ]))
+            spawn @ps shared.Text2(c@0, c@1, text.new([ [text=c@2, font=shared.pixul_font] ]))
         }
     }
-    spawn @ps Button(task, :close, W - 20, 20, "x")
+    spawn @ps button.Button(task, :close, W - 20, 20, "x")
     par :any {
         loop e on :Button.click {
             until e.id == :close
-            url_click(spring_of(springs@(e.id)), urls@(e.id))
+            url_click(button.spring_of(springs@(e.id)), urls@(e.id))
         }
     } with {
         await :key.dn until it.key == "Escape"
@@ -103,26 +113,26 @@ task WinButtons (last) {
         mute <!:draw> on :Win.mute {
             pin bs = tasks()
             val me = task
-            pin follow = [ fg_color="greenm5", bg_color=green, w=text_width(pixul_font, "follow me on steam!") + 12, pull=0.05, dy=0 ]
+            pin follow = [ fg_color="greenm5", bg_color=colors.green, w=eng.text_width(shared.pixul_font, "follow me on steam!") + 12, pull=0.05, dy=0 ]
             if last {
-                spawn @bs Button(me, :follow, W/2 + 40, H/2 + 58, "follow me on steam!", follow)
-                spawn @bs Button(me, :credits, W - 40, H - 44, "credits")
-                spawn @bs Button(me, :loop, W - 39, H - 20, "  loop  ")
-                spawn @bs Button(me, :nimble, W/2 - 50 + 40, H/2 + 12, "nimble quest", [ fg_color="bluem5", bg_color=blue ])
-                spawn @bs Button(me, :underlords, W/2 + 50 + 40, H/2 + 12, "dota underlords", [ fg_color="bluem5", bg_color=blue ])
+                spawn @bs button.Button(me, :follow, W/2 + 40, H/2 + 58, "follow me on steam!", follow)
+                spawn @bs button.Button(me, :credits, W - 40, H - 44, "credits")
+                spawn @bs button.Button(me, :loop, W - 39, H - 20, "  loop  ")
+                spawn @bs button.Button(me, :nimble, W/2 - 50 + 40, H/2 + 12, "nimble quest", [ fg_color="bluem5", bg_color=colors.blue ])
+                spawn @bs button.Button(me, :underlords, W/2 + 50 + 40, H/2 + 12, "dota underlords", [ fg_color="bluem5", bg_color=colors.blue ])
             } else {
-                spawn @bs Button(me, :follow, W/2 + 40, H/2 - 10, "follow me on steam!", follow)
-                spawn @bs Button(me, :soundtrack, W/2 + 40, H/2 + 33, "buy the soundtrack!", [ fg_color="greenm5", bg_color=green ])
-                spawn @bs Button(me, :loop, W - 40, H - 44, "  loop  ")
-                spawn @bs Button(me, :restart, W - 40, H - 20, "restart")
-                spawn @bs Button(me, :credits, W - 40, H - 68, "credits")
+                spawn @bs button.Button(me, :follow, W/2 + 40, H/2 - 10, "follow me on steam!", follow)
+                spawn @bs button.Button(me, :soundtrack, W/2 + 40, H/2 + 33, "buy the soundtrack!", [ fg_color="greenm5", bg_color=colors.green ])
+                spawn @bs button.Button(me, :loop, W - 40, H - 44, "  loop  ")
+                spawn @bs button.Button(me, :restart, W - 40, H - 20, "restart")
+                spawn @bs button.Button(me, :credits, W - 40, H - 68, "credits")
             }
             loop e on :Button.click {
                 match e.id {
-                    :follow => url_click(spring_of(springs@(e.id)), "https://store.steampowered.com/dev/a327ex/")
-                    :soundtrack => url_click(spring_of(springs@(e.id)), "https://kubbimusic.com/album/ember")
-                    :nimble => url_click(spring_of(springs@(e.id)), "https://store.steampowered.com/app/259780/Nimble_Quest/")
-                    :underlords => url_click(spring_of(springs@(e.id)), "https://store.steampowered.com/app/1046930/Dota_Underlords/")
+                    :follow => url_click(button.spring_of(springs@(e.id)), "https://store.steampowered.com/dev/a327ex/")
+                    :soundtrack => url_click(button.spring_of(springs@(e.id)), "https://kubbimusic.com/album/ember")
+                    :nimble => url_click(button.spring_of(springs@(e.id)), "https://store.steampowered.com/app/259780/Nimble_Quest/")
+                    :underlords => url_click(button.spring_of(springs@(e.id)), "https://store.steampowered.com/app/1046930/Dota_Underlords/")
                     :credits => emit @me :Credits.open
                     else => emit @:global :Won.pick [ id=e.id ]
                 }
@@ -137,3 +147,7 @@ task WinButtons (last) {
         }
     }
 }
+
+[
+    WinButtons=WinButtons,
+]

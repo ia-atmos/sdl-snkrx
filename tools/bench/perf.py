@@ -34,8 +34,8 @@ SCENARIOS = [
 STRESS = 200      # seekers more in the arena of the scenario "stress"
 
 def build ():
-    env = dict(os.environ, ATMOS_CFLAGS="-O2")
-    subprocess.run(["./run.sh", "-o", "build/snx", "main.atm"], check=True, env=env)
+    # the build of main.cfg (-O2)
+    subprocess.run(["ext/atmos/atmos", "-o", "build/snx", "main"], check=True)
     # the original gets the bench (as tools/bench/run.sh)
     main = open("ext/SNKRX/main.lua").read()
     if "SNKRX_BENCH" not in main:

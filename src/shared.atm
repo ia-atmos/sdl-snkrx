@@ -1,5 +1,16 @@
 ;; What the screens share, as `shared.lua` of the original: canvases,
-;; background, stars, fonts, sounds of the interface, the transition.
+;; background, stars, fonts, sounds of the interface, the transition;
+;; and the texts and the dimmed screen of the interface.
+
+val STATE = import "state.atm"
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val text = import "../eng/text.atm"
+val snd = import "sounds.atm"
+val vfx = import "fx.atm"
+val W, H = eng.W, eng.H
 
 ;;; CANVASES ;;;
 
@@ -9,11 +20,11 @@
 val STARS = eng.canvas(false, false)
 val BACK  = eng.canvas(true, false)
 val MAIN  = eng.canvas(true, true)
-eng.background(bg@0)
+eng.background(colors.bg@0)
 eng.target(MAIN)
 
-pin fat_font   = font("FatPixelFont", 8)
-pin pixul_font = font("PixulBrush", 8)
+pin fat_font   = eng.font("FatPixelFont", 8)
+pin pixul_font = eng.font("PixulBrush", 8)
 
 ;; The background: a checkerboard of 22-pixel cells and a vertical
 ;; gradient, drawn while it lives.
@@ -23,18 +34,18 @@ task Background () {
             loop i in (1, 32) {
                 loop j in (1, 18) {
                     if (j%2 == 0) == (i%2 == 1) {
-                        eng.rect2((i-1)*22, (j-1)*22, 22, 22, nil, nil, bg_off)
+                        eng.rect2((i-1)*22, (j-1)*22, 22, 22, nil, nil, colors.bg_off)
                     }
                 }
             }
-            eng.gradient(0, 0, W, H, rgba(128/255, 128/255, 128/255, 0), rgba(0, 0, 0, 0.3))
+            eng.gradient(0, 0, W, H, eng.rgba(128/255, 128/255, 128/255, 0), eng.rgba(0, 0, 0, 0.3))
         }
     }
 }
 
 ;;; STARS ;;;
 
-pin star_image = image("star")
+pin star_image = eng.image("star")
 
 ;; Where the stars start: a column left of the screen and a row below.
 pin STAR_POSITIONS = do {
@@ -56,8 +67,8 @@ pin STAR_POSITIONS = do {
 task Star (p) {
     var x, y = p.x, p.y
     var r = 0
-    val dr = rfloat(0, math.pi/4)
-    val v  = rfloat(30, 42)
+    val dr = random.float(0, math.pi/4)
+    val v  = random.float(30, 42)
     par :any {
         loop st_ on :step {
             val us = st_.us
@@ -69,7 +80,7 @@ task Star (p) {
         }
     } with {
         loop on :draw {
-            draw_image(star_image, x, y, r, 0.35, 0.35, bg@1)    ;; in STARS (`Stars`)
+            eng.draw_image(star_image, x, y, r, 0.35, 0.35, colors.bg@1)    ;; in STARS (`Stars`)
         }
     }
 }
@@ -81,7 +92,7 @@ task Stars () {
     pin ss = in eng.on(STARS), tasks()
     loop {
         await 375ms
-        spawn @ss Star(rtable(STAR_POSITIONS))
+        spawn @ss Star(random.table(STAR_POSITIONS))
     }
 }
 
@@ -111,43 +122,111 @@ func dark_text (s) {
 task Transition (e) {
     pin st = [ x=e.x, y=e.y, rs=0, ts=0 ]
     ;; dark transitions: a dark circle, and a light text
-    val color = if STATE.dark_transitions => bg@(-2) => e.color
-    pin t = text(e.lines || [ [text=dark_text(e.text || ""), font=pixul_font, alignment=:center] ])
+    val color = if STATE.dark_transitions => colors.bg@(-2) => e.color
+    pin t = text.new(e.lines || [ [text=dark_text(e.text || ""), font=pixul_font, alignment=:center] ])
     spawn {
         loop on :overlay {
             eng.circle(st.x, st.y, st.rs, color)
-            text_draw(t, W/2, H/2, 0, st.ts, st.ts)
+            text.draw(t, W/2, H/2, 0, st.ts, st.ts)
         }
     }
-    await WaitReal(0.25)
+    await anim.WaitReal(0.25)
     spawn {
-        await WaitReal(0.1)
-        await TweenReal(0.1, st, [ts=1], cubic_in_out)
+        await anim.WaitReal(0.1)
+        await anim.TweenReal(0.1, st, [ts=1], anim.cubic_in_out)
     }
-    await TweenReal(0.6, st, [rs=1.2*W], linear)
+    await anim.TweenReal(0.6, st, [rs=1.2*W], anim.linear)
     emit @:global :covered
     ;; the test is inside the spawn: a spawn that ends the block of an
     ;; `if` is aborted with it (it was, until the compiler caught it)
     spawn {
         if e.counting {
             loop k in 3 {
-                await WaitReal(if k == 0 => 0.1 => 0.2)
+                await anim.WaitReal(if k == 0 => 0.1 => 0.2)
                 set t.lines = gold_lines(e.counting, k)
                 loop _, l in t.lines {
-                    set l.chars = text_parse(l.text)
-                    set l.raw = string.join(loop_chars(l.chars))
+                    set l.chars = text.parse(l.text)
+                    set l.raw = string.join(text.loop_chars(l.chars))
                 }
-                text_layout(t)
-                play(rtable([coins1, coins2, coins3]), [pitch=rfloat(0.95, 1.05), volume=0.5])
+                text.layout(t)
+                eng.play(random.table([snd.coins1, snd.coins2, snd.coins3]), [pitch=random.float(0.95, 1.05), volume=0.5])
             }
         }
     }
-    await WaitReal(0.3)
+    await anim.WaitReal(0.3)
     set st.x = W/2
     set st.y = H/2
     spawn {
-        await WaitReal(0.6)
-        await TweenReal(0.05, st, [ts=0], cubic_in_out)
+        await anim.WaitReal(0.6)
+        await anim.TweenReal(0.05, st, [ts=0], anim.cubic_in_out)
     }
-    await TweenReal(0.6, st, [rs=0], linear)
+    await anim.TweenReal(0.6, st, [rs=0], anim.linear)
 }
+
+;; The lines of the text of the transition after a level, and the task
+;; that counts them up, as `Arena:transition`.
+func gold_lines (A, step) {
+    val g = "gold gained: " ++ tostring(if step >= 0 => A.gold_gained => 0) ++ " + " ++ tostring(if step >= 0 => A.gold_picked_up => 0)
+    val i = "interest: " ++ tostring(if step >= 1 => A.interest => 0)
+    val t = "total: " ++ tostring(if step >= 2 => (A.gold_gained + A.interest + A.gold_picked_up) => 0)
+    pin tag = \(k) { if k == step => "[nudge_down, bg]" => "[wavy_lower, bg]" }
+    [
+        [text=tag(0) ++ g, font=pixul_font, alignment=:center, height_multiplier=1.5],
+        [text=tag(1) ++ i, font=pixul_font, alignment=:center, height_multiplier=1.5],
+        [text=tag(2) ++ t, font=pixul_font, alignment=:center],
+    ]
+}
+
+;; The transition from a level that is clear to the shop.
+task ClearGo (A) {
+    val l = A.units@0
+    eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
+    emit @:global :goto [ screen=:buy_screen, x=l && l.x || (W/2), y=l && l.y || (H/2),
+                          color=colors.fg@0, lines=gold_lines(A, -1),
+                          ;; the numbers, not the arena: the transition outlives it
+                          counting=[ gold_gained=A.gold_gained, gold_picked_up=A.gold_picked_up, interest=A.interest ] ]
+    await false
+}
+
+;;; TEXTS ;;;
+
+;; A text at a place, with a spring, as `Text2`. With `cbyc`, its
+;; characters show one by one (`Cbyc`), as the tags `cbyc` of the original.
+task Text2 (x, y, t, sx, sy, cbyc) {
+    set pub = [ t=t, spring=anim.spring(1) ]
+    val s = pub.spring
+    spawn {
+        if cbyc {
+            await vfx.Cbyc(pub.t, cbyc)
+        }
+    }
+    spawn anim.UISprings(s)
+    loop on :draw {
+        text.draw(t, x, y, 0, s.x*(sx || 1), s.x*(sy || sx || 1))
+    }
+}
+
+;; The screen dimmed under the interface, as the original draws it when
+;; the run is won, lost, or paused.
+val modal_transparent = eng.rgba(0.1, 0.1, 0.1, 0.6)
+task Modal () {
+    loop on :draw {
+        eng.rect(W/2, H/2, 2*W, 2*H, nil, nil, modal_transparent)
+    }
+}
+
+;; A text, made once for each string.
+pin SHOP_TEXTS = []
+func shop_text (s) {
+    if !SHOP_TEXTS@s {
+        set SHOP_TEXTS@s = text.new([ [text=s, font=pixul_font, alignment=:center] ])
+    }
+    SHOP_TEXTS@s
+}
+
+[
+    STARS=STARS, fat_font=fat_font, pixul_font=pixul_font,
+    Background=Background, Stars=Stars, Transition=Transition,
+    gold_lines=gold_lines, ClearGo=ClearGo, Text2=Text2,
+    modal_transparent=modal_transparent, Modal=Modal, shop_text=shop_text,
+]

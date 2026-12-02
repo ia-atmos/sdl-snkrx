@@ -1,18 +1,24 @@
 ;; The ten characters of S6 against seekers, with no input: their
 ;; attacks, heals, buffs, and summons, until the waves of level 1 end.
-import "../../src/game.atm"
 
-spawn Background()
-spawn Camera()
-spawn Input()
-spawn SlowMotion()
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+spawn snake.SlowMotion()
 
 pin run = [ level=1, loop=0, gold=3, units=[
     ["vagrant", 1], ["archer", 1], ["scout", 1], ["outlaw", 1], ["wizard", 1],
     ["swordsman", 1], ["magician", 1], ["cleric", 1], ["squire", 1], ["sentry", 1],
 ] ]
-pin A = new_arena(1)
+pin A = arena.new_arena(1)
 set A.run = run
-spawn Arena(A)
+spawn arena.Arena(A)
 val e = await :goto
 print(eng.tick(), e.screen, run.gold)

@@ -16,6 +16,7 @@ where it was seen, and its status.
 | 8 | A time await splits the time of the tick for every task | by design of the runtime, as far as the port knows; the port integrates on `:clock`, so a tick can take two steps (a question for the author) |
 | 9 | The new rules of `pin` | migrated at `3a6ffe9`, tests identical; three strange cases and one workaround (shared springs) left |
 | 11 | The walk of a table is in the order of insertion | by design (manual, `:table`); no change asked: the walks of the port are deterministic, and a time made from a float can be a microsecond short |
+| 12 | Two files of the open `import` with the same name: the last one wins, silently | gone with the closed modules (lang `8507724`), which bind each file to its own name; it had hidden a bug of the port (the highlander of level 3 never attacked) |
 
 The port followed `main` of the compiler; it was at `995c3b2` when the
 three fixes arrived. It is now pinned at `44dbe47` (`tools/setup.sh`),
@@ -834,3 +835,30 @@ microsecond can go: `math.floor(x * 1s)` rounds down a product that is
 just short of a whole number. The port now writes durations as clock
 literals and integers (R4 of `relaxed.md`), so `secs` is left in two
 places only.
+
+## 12. Two files of the open `import` with the same name: the last one wins, silently
+
+Seen at the move to the closed modules (sdl-snxkx#44, lang `63b6c13`).
+In the open form of `import` (lang `9b5d685`), the names at the top of
+all the files were shared as in one program. `src/characters.atm` and
+`src/seeker.atm` each declared a `task Strikes`: the three strikes of
+the highlander of level 3 (`A, u, fx`), and the strikes that passives
+add to a hit on an enemy (`A, e, h, fx`). The compiler accepted both,
+and at run time the later one (`seeker.atm`, imported after) replaced
+the first for every caller, `characters.atm` too: the highlander called
+the strikes of the seeker, with the pool of effects as the hit and no
+passive in the run, which did nothing. The highlander of level 3 never
+attacked, and no test saw it: its traces were taken from the port.
+
+With the closed modules each file sees its own `Strikes`: the
+highlander strikes three times, and `chars3` changes from tick 434 (the
+sound of its first area, then the random draws move). Calling
+`seeker.Strikes` from the highlander, the old binding, gives back the
+old trace and screenshots of `chars3`, identical; so the migration is
+otherwise exact, and the change of `chars3` is that bug, fixed.
+
+No change asked: the closed modules remove the case. A related cost of
+the closed form: a name missing from the table of a module is `nil`
+only at run time, and the error does not say which (`seeker.Strikes`
+before it was exported: `invalid spawn : expected task prototype`).
+

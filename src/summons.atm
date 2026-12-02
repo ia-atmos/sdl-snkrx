@@ -1,62 +1,22 @@
 ;; The things that the units summon and that fight by themselves, as the
-;; classes of `player.lua`: the pets of the hunter (`Pet`), the critters
-;; (`Critter`), and the automatons of the artificer (`Automaton`).
+;; classes of `player.lua`: the critters (`Critter`), the automatons of
+;; the artificer (`Automaton`), ...; and the orbs of healing and the gold
+;; that the units pick up (`HealingOrb`, `Gold`).
 
-;; As `Pet`: a square that runs along `r`, crosses six enemies, pushing
-;; and hitting each, and dies on a wall (at level 3 of its hunter, it
-;; bounces once).
-task Pet (A, x, y, r, v, parent, fx) {
-    trace("add", string.format("Pet %.1f %.1f", x, y))
-    val o = body(A.w, [ kind=:pet, w=8, h=8, x=x, y=y, r=r, v=v, pierce=6, ricochet=1, hit=hfx(1),
-              color=CHARACTERS@("hunter").color ], :dynamic, x, y, :projectile, [:rect, 8, 8])
-    set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
-    defer {
-        body_free(A.w, o.b)
-    }
-    body_restitution(o.b, 0.5)
-    play(pet1, [pitch=rfloat(0.95, 1.05), volume=0.35])
-    spawn Springs(o.hit.s)
-    pin fxs = tasks()
-    spawn {
-        loop on :draw {
-            eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => fg@0 => o.color)
-            eng.pop()
-        }
-    }
-    par :any {
-        loop on :step {
-            set o.x, o.y = body_pos(o.b)
-            body_set(o.b, :angle, o.r)
-            body_set(o.b, :velocity, o.v*math.cos(o.r), o.v*math.sin(o.r))
-        }
-    } with {
-        loop c on :collision.enter until (it.b == o.b) && (it.other.kind == :wall) {
-            loop in rint(3, 4) {
-                spawn @fx HitParticle(c.x, c.y, [r=rfloat(0, 2*math.pi), color=o.color])
-            }
-            spawn @fx HitCircle(c.x, c.y, [scale_down=true])
-            play(hit2, [pitch=rfloat(0.95, 1.05), volume=0.35])
-            until (parent.level != 3) || (o.ricochet <= 0)
-            bounce(o, c.nx, c.ny)
-            set o.ricochet -= 1
-        }
-    } with {
-        loop c on :trigger.enter until (it.b == o.b) && (it.other.kind == :enemy) {
-            val e = c.other
-            shake(2, 0.5)
-            hit(e, parent.dmg*(parent.conjurer_buff_m || 1))
-            push(e, 35*(parent.knockback_m || 1), angle_to(o, e.x, e.y))
-            play(hit2, [pitch=rfloat(0.95, 1.05), volume=0.35])
-            until o.pierce <= 0
-            set o.pierce -= 1
-        }
-        loop in rint(3, 4) {
-            spawn @fx HitParticle(o.x, o.y, [r=rfloat(0, 2*math.pi), color=o.color])
-        }
-        spawn @fx HitCircle(o.x, o.y, [scale_down=true])
-    }
-}
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val phys = import "../eng/phys.atm"
+val steer = import "../eng/steer.atm"
+val data = import "data.atm"
+val snd = import "sounds.atm"
+val passives = import "passives.atm"
+val vfx = import "fx.atm"
+val unit = import "unit.atm"
+val act = import "act.atm"
+val attack = import "attack.atm"
+val W, H = eng.W, eng.H
 
 ;; As `Critter`: a small orange unit, thrown out at `v` along `r`, that
 ;; chases a random enemy and bites it, losing one of its few hits (more
@@ -65,18 +25,18 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     if #A.critters > 100 {
         return nil
     }
-    trace("add", string.format("Critter %.1f %.1f", x, y))
+    eng.trace("add", string.format("Critter %.1f %.1f", x, y))
     val c = vector.insert(A.critters, [ kind=:critter, w=7, h=4, x=x, y=y, r=r, level=nil, stats=:critter,
-              classes=[:enemy_critter], color=orange@0, hit=hfx(1) ])
-    unit_stats(c, true, 0)
+              classes=[:enemy_critter], color=colors.orange@0, hit=vfx.hfx(1) ])
+    unit.stats(c, true, 0)
     set c.dmg = dmg || parent.dmg
     set c.hp = 1 + (match A.cl.swarmer { 2 => 3 ; 1 => 1 ; else => 0 }) + (parent.hive || 0)
-    body(A.w, c, :dynamic, x, y, :player, [:rect, 7, 4])
+    phys.body(A.w, c, :dynamic, x, y, :player, [:rect, 7, 4])
     set :out A.w.objs@(c.b).task = task   ;; its contacts come to this task
-    body_restitution(c.b, 0.5)
-    pin st = steerable(c.b, c.v, 400, math.pi, 1)
+    phys.body_restitution(c.b, 0.5)
+    pin st = steer.steerable(c.b, c.v, 400, math.pi, 1)
     defer {
-        body_free(A.w, c.b)
+        phys.body_free(A.w, c.b)
         set A.critters = do {
             val cs = []
             loop _, o in A.critters {
@@ -87,12 +47,12 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
             cs
         }
     }
-    spawn Springs(c.hit.s)
+    spawn anim.Springs(c.hit.s)
     pin fxs = tasks()
     spawn {
         loop on :draw {
             eng.push(c.x, c.y, c.r, c.hit.s.x)
-            eng.rect(c.x, c.y, 7, 4, 2, 2, if c.hit.f > 0 => fg@0 => c.color)
+            eng.rect(c.x, c.y, 7, 4, 2, 2, if c.hit.f > 0 => colors.fg@0 => c.color)
             eng.pop()
         }
     }
@@ -103,17 +63,17 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     }
     spawn {
         loop w on :collision.enter until (it.b == c.b) && (it.other.kind == :wall) {
-            spawn @fxs HfxUse(c.hit, 0.15, 200, 10, 100ms)
-            bounce(c, w.nx, w.ny)
+            spawn @fxs vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
+            act.bounce(c, w.nx, w.ny)
         }
     }
     par :any {
         ;; its hits: one per bite (the original's `Critter:hit`)
         loop h on :Hit until it.to == c {
             if !invulnerable {
-                spawn @fxs HfxUse(c.hit, 0.25, 200, 10)
+                spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
                 set c.hp -= 1
-                if passive_level(A, "baneling_burst") {
+                if passives.level(A, "baneling_burst") {
                     set c.hp = 0            ;; it bursts at once
                 }
             }
@@ -121,9 +81,9 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
         }
     } with {
         loop t on :trigger.enter until (it.b == c.b) && (it.other.kind == :enemy) {
-            play(critter2, [pitch=rfloat(0.65, 0.85), volume=0.1])
-            hit(c, 1)
-            hit(t.other, c.dmg, [critter=c])
+            eng.play(snd.critter2, [pitch=random.float(0.65, 0.85), volume=0.1])
+            act.hit(c, 1)
+            act.hit(t.other, c.dmg, [critter=c])
         }
     } with {
         ;; thrown out (as `Critter:push`), then chasing
@@ -131,16 +91,16 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
         var target = nil
         loop {
             loop {
-                body_set(c.b, :impulse, p.f*math.cos(p.r), p.f*math.sin(p.r))
-                body_set(c.b, :angular_impulse,
-                    rtable([rfloat(-12*math.pi, -4*math.pi), rfloat(4*math.pi, 12*math.pi)]))
-                body_set(c.b, :damping, 1.5)
-                body_set(c.b, :angular_damping, 1.5)
+                phys.body_set(c.b, :impulse, p.f*math.cos(p.r), p.f*math.sin(p.r))
+                phys.body_set(c.b, :angular_impulse,
+                    random.table([random.float(-12*math.pi, -4*math.pi), random.float(4*math.pi, 12*math.pi)]))
+                phys.body_set(c.b, :damping, 1.5)
+                phys.body_set(c.b, :angular_damping, 1.5)
                 val e = par :any {
                     loop on :step {
-                        set c.x, c.y = body_pos(c.b)
-                        set c.r = body_angle(c.b)
-                        val vx, vy = body_vel(c.b)
+                        set c.x, c.y = phys.body_pos(c.b)
+                        set c.r = phys.body_angle(c.b)
+                        val vx, vy = phys.body_vel(c.b)
                         until math.sqrt(vx*vx + vy*vy) < 50
                     }
                     nil
@@ -151,24 +111,24 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
                 set p.f = e.f
                 set p.r = e.r
             }
-            body_set(c.b, :damping, 0)
-            body_set(c.b, :angular_damping, 0)
+            phys.body_set(c.b, :damping, 0)
+            phys.body_set(c.b, :angular_damping, 0)
             val e = par :any {
                 loop on :step {
-                    set c.x, c.y = body_pos(c.b)
-                    set c.r = body_angle(c.b)
+                    set c.x, c.y = phys.body_pos(c.b)
+                    set c.r = phys.body_angle(c.b)
                     if !target || X.nin(target, A.enemies) {
-                        set target = if #A.enemies > 0 => rtable(A.enemies) => nil
+                        set target = if #A.enemies > 0 => random.table(A.enemies) => nil
                     }
-                    steer_update(st)
+                    steer.update(st)
                     if target {
-                        seek_point(st, target.x, target.y)
+                        steer.seek_point(st, target.x, target.y)
                     } else {
-                        seek_point(st, W/2, H/2)
+                        steer.seek_point(st, W/2, H/2)
                     }
-                    wander(st, 50, 200, 50)
-                    rotate_towards_velocity(c.b, 1)
-                    separate(st, 8, A.critters)
+                    steer.wander(st, 50, 200, 50)
+                    steer.rotate_towards_velocity(c.b, 1)
+                    steer.separate(st, 8, A.critters)
                 }
             } with {
                 await :Push until it.to == c
@@ -178,18 +138,18 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
         }
     }
     ;; as `Critter:die`
-    loop in rint(2, 3) {
-        spawn @fx HitParticle(c.x, c.y, [r=rfloat(0, 2*math.pi), color=c.color])
+    loop in random.int(2, 3) {
+        spawn @fx vfx.HitParticle(c.x, c.y, [r=random.float(0, 2*math.pi), color=c.color])
     }
-    spawn @fx HitCircle(c.x, c.y, [scale_down=true])
-    play(rtable([enemy_die1, enemy_die2]), [pitch=rfloat(0.9, 1.1), volume=0.5])
-    play(critter2, [pitch=rfloat(0.95, 1.05), volume=0.2])
-    val bb = passive_level(A, "baneling_burst")
+    spawn @fx vfx.HitCircle(c.x, c.y, [scale_down=true])
+    eng.play(random.table([snd.enemy_die1, snd.enemy_die2]), [pitch=random.float(0.9, 1.1), volume=0.5])
+    eng.play(snd.critter2, [pitch=random.float(0.95, 1.05), volume=0.2])
+    val bb = passives.level(A, "baneling_burst")
     if bb {
-        shake(2, 0.5)
-        spawn @fx Area(A, [x=c.x, y=c.y, r=c.r, w=parent.area_size_m*24, color=c.color,
-                           dmg=lv(bb, 50, 100, 150, 0), parent=parent], fx)
-        play(rtable([cannoneer1, cannoneer2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
+        vfx.shake(2, 0.5)
+        spawn @fx attack.Area(A, [x=c.x, y=c.y, r=c.r, w=parent.area_size_m*24, color=c.color,
+                           dmg=passives.lv(bb, 50, 100, 150, 0), parent=parent], fx)
+        eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
     }
 }
 
@@ -198,62 +158,62 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
 ;; down after 18s (more with the conjurers), throwing 12 projectiles at
 ;; level 3.
 task Automaton (A, x, y, parent, fx, shots) {
-    trace("add", string.format("Automaton %.1f %.1f", x, y))
-    val a = body(A.w, [ kind=:automaton, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:automaton,
-              classes=[:sorcerer, :conjurer], color=CHARACTERS@("artificer").color, hit=hfx(1), alive=true ], :dynamic, x, y, :player, [:rect, 8, 8])
+    eng.trace("add", string.format("Automaton %.1f %.1f", x, y))
+    val a = phys.body(A.w, [ kind=:automaton, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:automaton,
+              classes=[:sorcerer, :conjurer], color=data.CHARACTERS@("artificer").color, hit=vfx.hfx(1), alive=true ], :dynamic, x, y, :player, [:rect, 8, 8])
     set :out A.w.objs@(a.b).task = task   ;; its contacts come to this task
-    unit_stats(a, true, 0)
+    unit.stats(a, true, 0)
     defer {
         set a.alive = false
     }
-    body_restitution(a.b, 0.5)
-    pin st = steerable(a.b, a.v, 2000, 4*math.pi, 4)
+    phys.body_restitution(a.b, 0.5)
+    pin st = steer.steerable(a.b, a.v, 2000, 4*math.pi, 4)
     defer {
-        body_free(A.w, a.b)
+        phys.body_free(A.w, a.b)
     }
-    spawn Springs(a.hit.s)
+    spawn anim.Springs(a.hit.s)
     spawn {
         loop on :draw {
             eng.push(a.x, a.y, a.r, a.hit.s.x)
-            eng.rect(a.x, a.y, 8, 8, 3, 3, if a.hit.f > 0 => fg@0 => a.color)
+            eng.rect(a.x, a.y, 8, 8, 3, 3, if a.hit.f > 0 => colors.fg@0 => a.color)
             eng.pop()
         }
     }
     var target = nil
     par :any {
-        await(scale(18s, parent.conjurer_buff_m || 1))
+        await(anim.scale(18s, parent.conjurer_buff_m || 1))
     } with {
         loop on :step {
-            set a.x, a.y = body_pos(a.b)
-            unit_stats(a, false, 0)
+            set a.x, a.y = phys.body_pos(a.b)
+            unit.stats(a, false, 0)
             set st.max_v = a.max_v
             if !target || X.nin(target, A.enemies) {
-                set target = if #A.enemies > 0 => rtable(A.enemies) => nil
+                set target = if #A.enemies > 0 => random.table(A.enemies) => nil
             }
-            steer_update(st)
+            steer.update(st)
             if target {
-                seek_point(st, target.x, target.y)
+                steer.seek_point(st, target.x, target.y)
             } else {
-                seek_point(st, W/2, H/2)
+                steer.seek_point(st, W/2, H/2)
             }
-            wander(st, 50, 200, 50)
-            rotate_towards_velocity(a.b, 1)
-            separate(st, 32, A.enemies)
-            set a.r = body_angle(a.b)
+            steer.wander(st, 50, 200, 50)
+            steer.rotate_towards_velocity(a.b, 1)
+            steer.separate(st, 32, A.enemies)
+            set a.r = phys.body_angle(a.b)
         }
     } with {
         ;; its cooldown is 2s, times 0.75 at level 3 (`set_every_multiplier`)
         pin u = [ aspd_m=(if parent.level == 3 => 0.75 => 1) ]
         loop {
-            await Cooldown(u, 2, \{ #enemies_in_circle(A, a.x, a.y, 96) > 0 })
-            val e = closest_enemy(A, a.x, a.y, 96)
+            await attack.Cooldown(u, 2, \{ #attack.enemies_in_circle(A, a.x, a.y, 96) > 0 })
+            val e = attack.closest_enemy(A, a.x, a.y, 96)
             if e {
-                play(turret1, [pitch=rfloat(0.95, 1.05), volume=0.1])
-                play(turret2, [pitch=rfloat(0.95, 1.05), volume=0.1])
-                play(wizard1, [pitch=rfloat(0.95, 1.05), volume=0.1])
-                val r = angle_to(a, e.x, e.y)
-                spawn @fx HitCircle(a.x + 0.8*8*math.cos(r), a.y + 0.8*8*math.sin(r), [rs=6])
-                spawn @shots Projectile(A, [x=a.x + 1.6*8*math.cos(r), y=a.y + 1.6*8*math.sin(r), v=250, r=r,
+                eng.play(snd.turret1, [pitch=random.float(0.95, 1.05), volume=0.1])
+                eng.play(snd.turret2, [pitch=random.float(0.95, 1.05), volume=0.1])
+                eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.1])
+                val r = act.angle_to(a, e.x, e.y)
+                spawn @fx vfx.HitCircle(a.x + 0.8*8*math.cos(r), a.y + 0.8*8*math.sin(r), [rs=6])
+                spawn @shots attack.Projectile(A, [x=a.x + 1.6*8*math.cos(r), y=a.y + 1.6*8*math.sin(r), v=250, r=r,
                     color=parent.color, dmg=parent.dmg, character="artificer", parent=parent, level=parent.level], fx)
             }
             if parent.rearm {
@@ -262,14 +222,14 @@ task Automaton (A, x, y, parent, fx, shots) {
             taunt(A, a, parent, fx)
         }
     }
-    loop in rint(3, 4) {
-        spawn @fx HitParticle(a.x, a.y, [r=rfloat(0, 2*math.pi), color=a.color])
+    loop in random.int(3, 4) {
+        spawn @fx vfx.HitParticle(a.x, a.y, [r=random.float(0, 2*math.pi), color=a.color])
     }
-    spawn @fx HitCircle(a.x, a.y, [scale_down=true])
+    spawn @fx vfx.HitCircle(a.x, a.y, [scale_down=true])
     if parent.level == 3 {
-        play(shoot1, [pitch=rfloat(0.95, 1.05), volume=0.2])
+        eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.2])
         loop i in 12 {
-            spawn @shots Projectile(A, [x=a.x, y=a.y, color=a.color, r=i*math.pi/6, v=200, dmg=parent.dmg,
+            spawn @shots attack.Projectile(A, [x=a.x, y=a.y, color=a.color, r=i*math.pi/6, v=200, dmg=parent.dmg,
                 character="artificer_death", parent=parent, level=parent.level, pierce=1, ricochet=1], fx)
         }
     }
@@ -278,8 +238,8 @@ task Automaton (A, x, y, parent, fx, shots) {
 ;; The damage of a character of a level with no buffs, as
 ;; `get_character_stat(character, level, 'dmg')` (a new unit, rounded).
 func character_dmg (character, level) {
-    pin u = [ character=character, level=level, stats=:player, classes=CHARACTERS@character.classes ]
-    unit_stats(u, true, 0)
+    pin u = [ character=character, level=level, stats=:player, classes=data.CHARACTERS@character.classes ]
+    unit.stats(u, true, 0)
     math.floor(u.dmg*100 + 0.5) / 100
 }
 
@@ -287,62 +247,62 @@ func character_dmg (character, level) {
 ;; it explodes (a passive).
 task Unstable (A, o, parent, k, fx) {
     if parent.construct_instability {
-        shake(2, 0.5)
+        vfx.shake(2, 0.5)
         val n = match parent.construct_instability { 1 => 1 ; 2 => 1.5 ; 3 => 2 ; else => 1 }
-        spawn @fx Area(A, [x=o.x, y=o.y, r=o.r || 0, w=parent.area_size_m*48*(k || 1), color=o.color,
+        spawn @fx attack.Area(A, [x=o.x, y=o.y, r=o.r || 0, w=parent.area_size_m*48*(k || 1), color=o.color,
                            dmg=n*parent.dmg*parent.area_dmg_m*(k || 1), parent=parent], fx)
-        play(rtable([cannoneer1, cannoneer2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
+        eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
     }
 }
 
 ;; As `Saboteur`: a unit that runs to a random enemy and explodes on the
 ;; first one it touches (a larger area, twice the damage, on a crit).
 task Saboteur (A, x, y, parent, crit, fx) {
-    trace("add", string.format("Saboteur %.1f %.1f", x, y))
-    val o = body(A.w, [ kind=:saboteur, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:player,
-              character="saboteur", classes=CHARACTERS@("saboteur").classes,
-              color=CHARACTERS@("saboteur").color, hit=hfx(1) ], :dynamic, x, y, :player, [:rect, 8, 8])
+    eng.trace("add", string.format("Saboteur %.1f %.1f", x, y))
+    val o = phys.body(A.w, [ kind=:saboteur, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:player,
+              character="saboteur", classes=data.CHARACTERS@("saboteur").classes,
+              color=data.CHARACTERS@("saboteur").color, hit=vfx.hfx(1) ], :dynamic, x, y, :player, [:rect, 8, 8])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
-    unit_stats(o, true, 0)
-    body_restitution(o.b, 0.5)
-    pin st = steerable(o.b, o.v, 2000, 4*math.pi, 4)
+    unit.stats(o, true, 0)
+    phys.body_restitution(o.b, 0.5)
+    pin st = steer.steerable(o.b, o.v, 2000, 4*math.pi, 4)
     defer {
-        body_free(A.w, o.b)
+        phys.body_free(A.w, o.b)
     }
-    play(rtable([saboteur1, saboteur2, saboteur3]), [pitch=rfloat(0.8, 1.2), volume=0.2])
+    eng.play(random.table([snd.saboteur1, snd.saboteur2, snd.saboteur3]), [pitch=random.float(0.8, 1.2), volume=0.2])
     val dmg = 2*character_dmg("saboteur", parent.level)
-    spawn Springs(o.hit.s)
+    spawn anim.Springs(o.hit.s)
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => fg@0 => o.color)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
             eng.pop()
         }
     }
-    var target = if #A.enemies > 0 => rtable(A.enemies) => nil
+    var target = if #A.enemies > 0 => random.table(A.enemies) => nil
     par :any {
         loop on :step {
-            set o.x, o.y = body_pos(o.b)
+            set o.x, o.y = phys.body_pos(o.b)
             set o.buff_area_size_m = parent.buff_area_size_m
             set o.buff_area_dmg_m = parent.buff_area_dmg_m
-            unit_stats(o, false, 0)
+            unit.stats(o, false, 0)
             if !target || X.nin(target, A.enemies) {
-                set target = if #A.enemies > 0 => rtable(A.enemies) => nil
+                set target = if #A.enemies > 0 => random.table(A.enemies) => nil
             }
-            steer_update(st)
+            steer.update(st)
             if target {
-                seek_point(st, target.x, target.y)
+                steer.seek_point(st, target.x, target.y)
             } else {
-                seek_point(st, W/2, H/2)
+                steer.seek_point(st, W/2, H/2)
             }
-            rotate_towards_velocity(o.b, 0.5)
-            set o.r = body_angle(o.b)
+            steer.rotate_towards_velocity(o.b, 0.5)
+            set o.r = phys.body_angle(o.b)
         }
     } with {
         await :collision.enter until (it.b == o.b) && (it.other.kind == :enemy)
     }
-    shake(4, 0.5)
-    spawn @fx Area(A, [x=o.x, y=o.y, r=o.r, w=(if crit => 1.5 => 1)*o.area_size_m*64, color=o.color,
+    vfx.shake(4, 0.5)
+    spawn @fx attack.Area(A, [x=o.x, y=o.y, r=o.r, w=(if crit => 1.5 => 1)*o.area_size_m*64, color=o.color,
         dmg=(if crit => 2 => 1)*o.area_dmg_m*dmg*(parent.conjurer_buff_m || 1), character="saboteur", parent=parent], fx)
     if parent.construct_instability {
         await 250ms
@@ -352,20 +312,20 @@ task Saboteur (A, x, y, parent, crit, fx) {
 
 ;; As `Bomb`: a mine that explodes after 8s or when an enemy touches it.
 task Bomb (A, x, y, parent, fx) {
-    trace("add", string.format("Bomb %.1f %.1f", x, y))
-    val o = body(A.w, [ kind=:bomb, w=8, h=8, x=x, y=y, r=0, color=orange@0, hit=hfx(1) ], :static, x, y, :player, [:rect, 8, 8])
+    eng.trace("add", string.format("Bomb %.1f %.1f", x, y))
+    val o = phys.body(A.w, [ kind=:bomb, w=8, h=8, x=x, y=y, r=0, color=colors.orange@0, hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 8, 8])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
-        body_free(A.w, o.b)
+        phys.body_free(A.w, o.b)
     }
-    play(mine1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+    eng.play(snd.mine1, [pitch=random.float(0.95, 1.05), volume=0.5])
     val k = if parent.level == 3 => 2 => 1
     val dmg = 2*character_dmg("bomber", parent.level)
-    spawn Springs(o.hit.s)
+    spawn anim.Springs(o.hit.s)
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => fg@0 => o.color)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -374,12 +334,12 @@ task Bomb (A, x, y, parent, fx) {
     } with {
         await :collision.enter until (it.b == o.b) && (it.other.kind == :enemy)
     }
-    shake(4, 0.5)
-    spawn @fx Area(A, [x=o.x, y=o.y, r=o.r, w=parent.area_size_m*64*k, color=o.color,
+    vfx.shake(4, 0.5)
+    spawn @fx attack.Area(A, [x=o.x, y=o.y, r=o.r, w=parent.area_size_m*64*k, color=o.color,
         dmg=parent.area_dmg_m*dmg*(parent.conjurer_buff_m || 1)*k, parent=parent], fx)
-    play(rtable([cannoneer1, cannoneer2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
-    play(rtable([saboteur_hit1, saboteur_hit2]), [pitch=rfloat(0.95, 1.05), volume=0.5])
-    play(explosion1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+    eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
+    eng.play(random.table([snd.saboteur_hit1, snd.saboteur_hit2]), [pitch=random.float(0.95, 1.05), volume=0.5])
+    eng.play(snd.explosion1, [pitch=random.float(0.95, 1.05), volume=0.5])
     if parent.construct_instability || parent.rearm {
         await 250ms
         await Unstable(A, o, parent, k, fx)
@@ -390,12 +350,12 @@ task Bomb (A, x, y, parent, fx) {
 ;; enemy and fires three shots every 2.75 to 3.5s, for 24s. An upgrade
 ;; (the engineer of level 3) makes it hit harder and faster.
 task Turret (A, x, y, parent, fx, shots) {
-    trace("add", string.format("Turret %.1f %.1f", x, y))
-    val o = vector.insert(A.turrets, [ kind=:turret, w=14, h=6, x=x, y=y, r=0, color=orange@0, hit=hfx(1), upgrade_dmg_m=1, upgrade_aspd_m=1, alive=true ])
-    body(A.w, o, :static, x, y, :player, [:rect, 14, 6])
+    eng.trace("add", string.format("Turret %.1f %.1f", x, y))
+    val o = vector.insert(A.turrets, [ kind=:turret, w=14, h=6, x=x, y=y, r=0, color=colors.orange@0, hit=vfx.hfx(1), upgrade_dmg_m=1, upgrade_aspd_m=1, alive=true ])
+    phys.body(A.w, o, :static, x, y, :player, [:rect, 14, 6])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
-        body_free(A.w, o.b)
+        phys.body_free(A.w, o.b)
     }
     defer {
         set A.turrets = do {
@@ -408,13 +368,13 @@ task Turret (A, x, y, parent, fx, shots) {
             ts
         }
     }
-    play(turret_deploy, [pitch=1.2, volume=0.2])
-    spawn Springs(o.hit.s)
+    eng.play(snd.turret_deploy, [pitch=1.2, volume=0.2])
+    spawn anim.Springs(o.hit.s)
     pin fxs = tasks()
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 14, 6, 3, 3, if o.hit.f > 0 => fg@0 => o.color)
+            eng.rect(o.x, o.y, 14, 6, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -423,69 +383,160 @@ task Turret (A, x, y, parent, fx, shots) {
             set o.upgrade_dmg_m += 0.5
             set o.upgrade_aspd_m += 0.5
             loop in 6 {
-                spawn @fx HitParticle(o.x, o.y, [r=rfloat(0, 2*math.pi), color=o.color])
+                spawn @fx vfx.HitParticle(o.x, o.y, [r=random.float(0, 2*math.pi), color=o.color])
             }
-            spawn @fx HitCircle(o.x, o.y, [scale_down=true])
+            spawn @fx vfx.HitCircle(o.x, o.y, [scale_down=true])
         }
     }
     par :any {
-        await(scale(24s, parent.conjurer_buff_m || 1))
+        await(anim.scale(24s, parent.conjurer_buff_m || 1))
     } with {
         loop on :step {
-            val e = closest_enemy(A, o.x, o.y, 256)
+            val e = attack.closest_enemy(A, o.x, o.y, 256)
             if e {
-                rotate_towards_point(o.b, e.x, e.y, 0.2)
-                set o.r = body_angle(o.b)
+                steer.rotate_towards_point(o.b, e.x, e.y, 0.2)
+                set o.r = phys.body_angle(o.b)
             }
         }
     } with {
         pin tk = [ t=0 ]
         loop {
             ;; its period shrinks with the upgrades (`set_every_multiplier`)
-            await Every([ aspd_m=1/o.upgrade_aspd_m ], rfloat(2.75, 3.5), tk)
+            await attack.Every([ aspd_m=1/o.upgrade_aspd_m ], random.float(2.75, 3.5), tk)
             taunt(A, o, parent, fx)
             if parent.rearm {
                 spawn @fxs TurretRearm(A, o, parent, fx, shots)
             }
             loop i in 3 {
-                await(rint(100ms, 200ms))
-                spawn @fxs HfxUse(o.hit, 0.25, 200, 10)
-                spawn @fx HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
-                spawn @shots Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
+                await(random.int(100ms, 200ms))
+                spawn @fxs vfx.HfxUse(o.hit, 0.25, 200, 10)
+                spawn @fx vfx.HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
+                spawn @shots attack.Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
                     color=o.color, dmg=parent.dmg*(parent.conjurer_buff_m || 1)*o.upgrade_dmg_m,
                     character=parent.character, parent=parent], fx)
-                play(turret1, [pitch=rfloat(0.95, 1.05), volume=0.35])
-                play(turret2, [pitch=rfloat(0.95, 1.05), volume=0.35])
+                eng.play(snd.turret1, [pitch=random.float(0.95, 1.05), volume=0.35])
+                eng.play(snd.turret2, [pitch=random.float(0.95, 1.05), volume=0.35])
             }
         }
     }
     set o.alive = false
-    loop in rint(3, 4) {
-        spawn @fx HitParticle(o.x, o.y, [r=rfloat(0, 2*math.pi), color=o.color])
+    loop in random.int(3, 4) {
+        spawn @fx vfx.HitParticle(o.x, o.y, [r=random.float(0, 2*math.pi), color=o.color])
     }
-    spawn @fx HitCircle(o.x, o.y, [scale_down=true])
+    spawn @fx vfx.HitCircle(o.x, o.y, [scale_down=true])
     spawn @fx Unstable(A, o, parent, 1, fx)
+}
+
+;; As `HealingOrb`: an orb that drifts, is drawn to the units near it,
+;; and heals the unit with the least hp (in proportion) that takes it.
+task HealingOrb (A, x, y, fx, extra) {
+    if A.orbs > 30 {
+        return nil
+    }
+    set A.orbs += 1
+    val o = phys.body(A.w, [ kind=:orb, w=4, h=4, x=x, y=y, r=0, hit=vfx.hfx(1) ], :dynamic, x, y, :ghost, [:rect, 4, 4])
+    set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
+    defer {
+        phys.body_free(A.w, o.b)
+        set A.orbs -= 1
+    }
+    phys.body_restitution(o.b, 0.5)
+    val r = random.float(0, 2*math.pi)
+    val f = random.float(2, 4)
+    phys.body_set(o.b, :impulse, f*math.cos(r), f*math.sin(r))
+    phys.body_set(o.b, :angular_impulse, random.table([random.float(-6*math.pi, -2*math.pi), random.float(2*math.pi, 6*math.pi)]))
+    phys.body_set(o.b, :damping, 2.5)
+    phys.body_set(o.b, :angular_damping, 5)
+    eng.play(snd.illusion1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    ;; the healers: a chance of one more orb
+    val hl = A.cl && A.cl.healer || 0
+    if (hl > 0) && !extra && random.bool(if hl == 1 => 15 => 30) {
+        spawn @fx HealAt(A, x, y, fx, true)
+    }
+    spawn anim.Springs(o.hit.s)
+    spawn {
+        loop on :draw {
+            val sr = random.float(-0.1, 0.1)
+            eng.push(o.x, o.y, o.r, o.hit.s.x + sr)
+            eng.circle(o.x, o.y, 1.2*4, if o.hit.f > 0 => colors.fg@0 => colors.alpha(colors.green@0, 0.25))
+            eng.circle(o.x, o.y, 0.5*4, if o.hit.f > 0 => colors.fg@0 => colors.green@0)
+            eng.pop()
+        }
+    }
+    spawn {
+        loop on :step {
+            magnet(A, o)
+        }
+    }
+    ;; it cannot be taken in its first 0.5s
+    await 500ms
+    await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
+    spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])
+    loop in 2 {
+        spawn @fx vfx.HitParticle(o.x, o.y, [color=colors.green@0])
+    }
+    eng.play(snd.orb1, [pitch=random.float(0.95, 1.05), volume=1])
+    eng.play(snd.heal1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    var low = nil
+    var lr = 10
+    loop _, u in A.units {
+        val q = u.hp/u.max_hp
+        if q < lr {
+            set lr = q
+            set low = u
+        }
+    }
+    if low {
+        act.send(low, :Heal [ to=low, amount=0.2*low.max_hp*(low.heal_effect_m || 1) ])
+    }
+    ;; haste: the units run faster for 4s
+    if passives.level(A, "haste") {
+        loop _, u in A.units {
+            spawn @fx act.Cursed(u, "hasted", eng.tick()/60, 4s)
+        }
+    }
+    ;; divine barrage: the leader shoots five arrows that bounce
+    val db = passives.level(A, "divine_barrage")
+    val l = A.units@0
+    if db && l && random.bool(passives.lv(db, 20, 40, 60)) {
+        spawn @fx attack.Barrage(A, l, l.r, 5, [ricochet=3], fx, fx)
+    }
+}
+
+;; A spawn effect in green, and an orb at its peak if nothing is there.
+task HealAt (A, x, y, fx, extra) {
+    await vfx.SpawnEffect(x, y, colors.green@0, fx)
+    var free = true
+    loop _, e in A.enemies {
+        if attack.circle_hits(x, y, 2, e) {
+            set free = false
+        }
+    }
+    if free {
+        pin o = spawn HealingOrb(A, x, y, fx, extra)    ;; owned here, for its `set :out`
+        await o
+    }
 }
 
 ;; As `Tree`: a static cross of the carver that grows a healing orb every
 ;; 6s (3s at level 3), for 12s.
 task Tree (A, x, y, parent, fx) {
-    trace("add", string.format("Tree %.1f %.1f", x, y))
-    val o = body(A.w, [ kind=:tree, w=9, h=9, x=x, y=y, r=0, color=fg@0, hit=hfx(1), alive=true ], :static, x, y, :player, [:rect, 9, 9])
+    eng.trace("add", string.format("Tree %.1f %.1f", x, y))
+    val o = phys.body(A.w, [ kind=:tree, w=9, h=9, x=x, y=y, r=0, color=colors.fg@0, hit=vfx.hfx(1), alive=true ], :static, x, y, :player, [:rect, 9, 9])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
-        body_free(A.w, o.b)
+        phys.body_free(A.w, o.b)
     }
-    play(buff1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-    val faint = alpha(parent.color, 0.08)
-    pin s = spring(1)
-    spawn Springs(s, o.hit.s)
+    eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    val faint = colors.alpha(parent.color, 0.08)
+    pin s = anim.spring(1)
+    spawn anim.Springs(s, o.hit.s)
     pin fxs = tasks()
     spawn {
         await 200ms
         set o.color = parent.color
     }
-    val dvr = rfloat(-math.pi/4, math.pi/4)
+    val dvr = random.float(-math.pi/4, math.pi/4)
     var vr = 0
     var shown = true
     spawn {
@@ -498,19 +549,19 @@ task Tree (A, x, y, parent, fx) {
         loop on :draw {
             if shown {
                 eng.push(o.x, o.y, math.pi/4, s.x)
-                eng.rect(o.x, o.y, 1.5*9, 4, 2, 2, if o.hit.f > 0 => fg@0 => o.color)
-                eng.rect(o.x, o.y, 4, 1.5*9, 2, 2, if o.hit.f > 0 => fg@0 => o.color)
+                eng.rect(o.x, o.y, 1.5*9, 4, 2, 2, if o.hit.f > 0 => colors.fg@0 => o.color)
+                eng.rect(o.x, o.y, 4, 1.5*9, 2, 2, if o.hit.f > 0 => colors.fg@0 => o.color)
                 eng.pop()
-                round_area(o.x, o.y, 48, vr, s.x, o.color, faint)
+                attack.round_area(o.x, o.y, 48, vr, s.x, o.color, faint)
             }
         }
     }
     par :any {
-        await(scale(12s, parent.conjurer_buff_m || 1))
+        await(anim.scale(12s, parent.conjurer_buff_m || 1))
     } with {
         loop {
             await(if parent.level == 3 => 3s => 6s)
-            spawn @fxs HfxUse(o.hit, 0.2)
+            spawn @fxs vfx.HfxUse(o.hit, 0.2)
             spawn @fx HealingOrb(A, o.x, o.y, fx)
             taunt(A, o, parent, fx)
             if parent.rearm {
@@ -531,21 +582,21 @@ task Tree (A, x, y, parent, fx) {
 ;; As `Volcano`: a static cone of the vulcanist that erupts every 1s
 ;; (0.5s at level 3), 4 times (8), an area each time, for 4s.
 task Volcano (A, x, y, parent, fx) {
-    trace("add", string.format("Volcano %.1f %.1f", x, y))
-    val o = body(A.w, [ kind=:volcano, w=9, h=9, x=x, y=y, r=0, color=fg@0, hit=hfx(1) ], :static, x, y, :player, [:rect, 9, 9])
+    eng.trace("add", string.format("Volcano %.1f %.1f", x, y))
+    val o = phys.body(A.w, [ kind=:volcano, w=9, h=9, x=x, y=y, r=0, color=colors.fg@0, hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 9, 9])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
-    body_restitution(o.b, 0.5)
+    phys.body_restitution(o.b, 0.5)
     defer {
-        body_free(A.w, o.b)
+        phys.body_free(A.w, o.b)
     }
-    val faint = alpha(parent.color, 0.08)
-    pin s = spring(1)
-    spawn Springs(s, o.hit.s)
+    val faint = colors.alpha(parent.color, 0.08)
+    pin s = anim.spring(1)
+    spawn anim.Springs(s, o.hit.s)
     spawn {
         await 200ms
         set o.color = parent.color
     }
-    val dvr = rfloat(-math.pi/4, math.pi/4)
+    val dvr = random.float(-math.pi/4, math.pi/4)
     var vr = 0
     var shown = true
     spawn {
@@ -558,22 +609,22 @@ task Volcano (A, x, y, parent, fx) {
         loop on :draw {
             if shown {
                 eng.push(o.x, o.y, -math.pi/2, s.x)
-                eng.triangle_equilateral(o.x, o.y, 1.5*9, if o.hit.f > 0 => fg@0 => o.color, 3)
+                eng.triangle_equilateral(o.x, o.y, 1.5*9, if o.hit.f > 0 => colors.fg@0 => o.color, 3)
                 eng.pop()
-                round_area(o.x, o.y, 24, vr, s.x, o.color, faint)
+                attack.round_area(o.x, o.y, 24, vr, s.x, o.color, faint)
             }
         }
     }
-    shake(6, 1)
-    play(earth1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-    play(fire1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+    vfx.shake(6, 1)
+    eng.play(snd.earth1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    eng.play(snd.fire1, [pitch=random.float(0.95, 1.05), volume=0.5])
     spawn {
         loop in (if parent.level == 3 => 8 => 4) {
             await(if parent.level == 3 => 500ms => 1s)
-            shake(4, 0.5)
-            play(rtable([earth1, earth2, earth3]), [pitch=rfloat(0.95, 1.05), volume=0.25])
-            play(rtable([fire1, fire2, fire3]), [pitch=rfloat(0.95, 1.05), volume=0.25])
-            spawn @fx Area(A, [x=o.x, y=o.y, w=parent.area_size_m*72, r=rfloat(0, 2*math.pi), color=o.color,
+            vfx.shake(4, 0.5)
+            eng.play(random.table([snd.earth1, snd.earth2, snd.earth3]), [pitch=random.float(0.95, 1.05), volume=0.25])
+            eng.play(random.table([snd.fire1, snd.fire2, snd.fire3]), [pitch=random.float(0.95, 1.05), volume=0.25])
+            spawn @fx attack.Area(A, [x=o.x, y=o.y, w=parent.area_size_m*72, r=random.float(0, 2*math.pi), color=o.color,
                 dmg=(parent.area_dmg_m || 1)*parent.dmg, character=parent.character, level=parent.level, parent=parent], fx)
         }
     }
@@ -589,28 +640,28 @@ task Volcano (A, x, y, parent, fx) {
 ;; As `ForceField`: a yellow circle of the warden around a unit for 6s,
 ;; that pushes the enemies that touch it.
 task ForceField (A, u, fx) {
-    trace("add", string.format("ForceField %.1f %.1f", u.x, u.y))
+    eng.trace("add", string.format("ForceField %.1f %.1f", u.x, u.y))
     val rs = match u.magnify { 1 => 14 ; 2 => 17 ; 3 => 20 ; else => 12 }
-    val o = body(A.w, [ kind=:force_field, x=u.x, y=u.y, r=0, color=fg@0, hit=hfx(1) ], :static, u.x, u.y, :force_field, [:circle, rs])
+    val o = phys.body(A.w, [ kind=:force_field, x=u.x, y=u.y, r=0, color=colors.fg@0, hit=vfx.hfx(1) ], :static, u.x, u.y, :force_field, [:circle, rs])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
-        body_free(A.w, o.b)
+        phys.body_free(A.w, o.b)
     }
-    val faint = alpha(yellow@0, 0.08)
-    pin s = spring(1)
-    spawn Springs(s, o.hit.s)
+    val faint = colors.alpha(colors.yellow@0, 0.08)
+    pin s = anim.spring(1)
+    spawn anim.Springs(s, o.hit.s)
     pin fxs = tasks()
     spawn {
         await 200ms
-        set o.color = yellow@0
+        set o.color = colors.yellow@0
     }
     var shown = true
     spawn {
         loop on :draw {
             if shown {
                 eng.push(o.x, o.y, 0, s.x*o.hit.s.x)
-                eng.circle(o.x, o.y, rs, if o.hit.f > 0 => fg@0 => o.color, 2)
-                eng.circle(o.x, o.y, rs, if o.hit.f > 0 => alpha(fg@0, 0.08) => faint)
+                eng.circle(o.x, o.y, rs, if o.hit.f > 0 => colors.fg@0 => o.color, 2)
+                eng.circle(o.x, o.y, rs, if o.hit.f > 0 => colors.alpha(colors.fg@0, 0.08) => faint)
                 eng.pop()
             }
         }
@@ -620,32 +671,52 @@ task ForceField (A, u, fx) {
             until X.nin(u, A.units)
             set o.x = u.x
             set o.y = u.y
-            body_set(o.b, :position, u.x, u.y)
+            phys.body_set(o.b, :position, u.x, u.y)
         }
     } with {
         loop c on :collision.enter until (it.b == o.b) && (it.other.kind == :enemy) {
             val e = c.other
-            push(e, rfloat(15, 20)*(u.knockback_m || 1), angle_to(u, e.x, e.y), nil, true)
-            hit(e, 0)
-            spawn @fx HitCircle(c.x, c.y, [rs=6, color=fg@0, duration=0.1])
+            act.push(e, random.float(15, 20)*(u.knockback_m || 1), act.angle_to(u, e.x, e.y), nil, true)
+            act.hit(e, 0)
+            spawn @fx vfx.HitCircle(c.x, c.y, [rs=6, color=colors.fg@0, duration=0.1])
             loop in 2 {
-                spawn @fx HitParticle(c.x, c.y, [color=o.color])
+                spawn @fx vfx.HitParticle(c.x, c.y, [color=o.color])
             }
             loop in 2 {
-                spawn @fx HitParticle(c.x, c.y, [color=e.color])
+                spawn @fx vfx.HitParticle(c.x, c.y, [color=e.color])
             }
-            spawn @fxs HfxUse(o.hit, 0.2)
-            play(dot1, [pitch=rfloat(0.95, 1.05), volume=0.3])
+            spawn @fxs vfx.HfxUse(o.hit, 0.2)
+            eng.play(snd.dot1, [pitch=random.float(0.95, 1.05), volume=0.3])
         }
     } with {
         await 6s
-        play(dot1, [pitch=rfloat(0.95, 1.05), volume=0.5])
+        eng.play(snd.dot1, [pitch=random.float(0.95, 1.05), volume=0.5])
         loop i in 7 {
             if i > 0 {
                 await 50ms
             }
             set shown = !shown
         }
+    }
+}
+
+;; Something to pick up (an orb, gold) moves to the units near it: within
+;; 16, or 56 with magnetism.
+func magnet (A, o) {
+    set o.x, o.y = phys.body_pos(o.b)
+    set o.r = phys.body_angle(o.b)
+    val rs = if passives.level(A, "magnetism") => 56 => 16
+    var n, sx, sy = 0, 0, 0
+    loop _, u in A.units {
+        if attack.circle_hits(o.x, o.y, rs, u) {
+            set n += 1
+            set sx += u.x
+            set sy += u.y
+        }
+    }
+    if n > 0 {
+        val a = math.atan2(sy/n - o.y, sx/n - o.x)
+        phys.body_set(o.b, :force, 20*math.cos(a), 20*math.sin(a))
     }
 }
 
@@ -657,26 +728,26 @@ task Gold (A, x, y, fx, shots) {
         return nil
     }
     set A.golds += 1
-    trace("add", string.format("Gold %.1f %.1f", x, y))
-    val o = body(A.w, [ kind=:gold, w=3, h=3, x=x, y=y, r=0, hit=hfx(1), color=yellow2@0 ], :dynamic, x, y, :ghost, [:rect, 3, 3])
+    eng.trace("add", string.format("Gold %.1f %.1f", x, y))
+    val o = phys.body(A.w, [ kind=:gold, w=3, h=3, x=x, y=y, r=0, hit=vfx.hfx(1), color=colors.yellow2@0 ], :dynamic, x, y, :ghost, [:rect, 3, 3])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
-        body_free(A.w, o.b)
+        phys.body_free(A.w, o.b)
         set A.golds -= 1
     }
-    body_restitution(o.b, 0.5)
-    val r = rfloat(0, 2*math.pi)
-    val f = rfloat(2, 4)
-    body_set(o.b, :impulse, f*math.cos(r), f*math.sin(r))
-    body_set(o.b, :angular_impulse, rtable([rfloat(-6*math.pi, -2*math.pi), rfloat(2*math.pi, 6*math.pi)]))
-    body_set(o.b, :damping, 2.5)
-    body_set(o.b, :angular_damping, 5)
-    play(gold1, [pitch=rfloat(0.95, 1.05), volume=0.5])
-    spawn Springs(o.hit.s)
+    phys.body_restitution(o.b, 0.5)
+    val r = random.float(0, 2*math.pi)
+    val f = random.float(2, 4)
+    phys.body_set(o.b, :impulse, f*math.cos(r), f*math.sin(r))
+    phys.body_set(o.b, :angular_impulse, random.table([random.float(-6*math.pi, -2*math.pi), random.float(2*math.pi, 6*math.pi)]))
+    phys.body_set(o.b, :damping, 2.5)
+    phys.body_set(o.b, :angular_damping, 5)
+    eng.play(snd.gold1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    spawn anim.Springs(o.hit.s)
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 3, 3, 1, 1, if o.hit.f > 0 => fg@0 => o.color)
+            eng.rect(o.x, o.y, 3, 3, 1, 1, if o.hit.f > 0 => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -688,12 +759,12 @@ task Gold (A, x, y, fx, shots) {
     await 500ms
     await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
     set A.gold_picked_up += 1
-    trace("gold", tostring(A.gold_picked_up))
-    spawn @fx HitCircle(o.x, o.y, [rs=4, color=fg@0, duration=0.1])
+    eng.trace("gold", tostring(A.gold_picked_up))
+    spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])
     loop in 2 {
-        spawn @fx HitParticle(o.x, o.y, [color=o.color])
+        spawn @fx vfx.HitParticle(o.x, o.y, [color=o.color])
     }
-    play(rtable([gold2, coins1, coins2, coins3]), [pitch=rfloat(0.9, 1.1), volume=0.3])
+    eng.play(random.table([snd.gold2, snd.coins1, snd.coins2, snd.coins3]), [pitch=random.float(0.9, 1.1), volume=0.3])
     var th = nil
     loop _, u in A.units {
         if u.character == "miner" {
@@ -701,12 +772,12 @@ task Gold (A, x, y, fx, shots) {
         }
     }
     if th {
-        play(rtable([scout1, scout2]), [pitch=rfloat(0.95, 1.05), volume=0.35])
-        spawn @fx HitCircle(o.x, o.y, [rs=6])
-        var a = rfloat(0, 2*math.pi)
+        eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
+        spawn @fx vfx.HitCircle(o.x, o.y, [rs=6])
+        var a = random.float(0, 2*math.pi)
         val n = if th.level == 3 => 8 => 4
         loop in n {
-            spawn @shots Projectile(A, [x=o.x + 8*math.cos(a), y=o.y + 8*math.sin(a), v=250, r=a, color=yellow2@0,
+            spawn @shots attack.Projectile(A, [x=o.x + 8*math.cos(a), y=o.y + 8*math.sin(a), v=250, r=a, color=colors.yellow2@0,
                 dmg=th.dmg, character=th.character, parent=th, level=th.level], fx)
             set a += 2*math.pi/n
         }
@@ -715,9 +786,9 @@ task Gold (A, x, y, fx, shots) {
 
 ;; Taunt: a construct may draw the enemies around it for 4s.
 func taunt (A, o, parent, fx) {
-    if parent.taunt && rbool(lv(parent.taunt, 10, 20, 30)) {
-        loop _, e in enemies_in_circle(A, o.x, o.y, 96) {
-            send(e, :Taunt [ to=e, by=o ])
+    if parent.taunt && random.bool(passives.lv(parent.taunt, 10, 20, 30)) {
+        loop _, e in attack.enemies_in_circle(A, o.x, o.y, 96) {
+            act.send(e, :Taunt [ to=e, by=o ])
         }
     }
 }
@@ -726,14 +797,14 @@ func taunt (A, o, parent, fx) {
 ;; turret fires a burst after 1s, a tree grows an orb after 0.25s).
 task AutomatonShot (A, a, parent, d, fx, shots) {
     await(d)
-    val e = closest_enemy(A, a.x, a.y, 96)
+    val e = attack.closest_enemy(A, a.x, a.y, 96)
     if e && a.alive {
-        play(turret1, [pitch=rfloat(0.95, 1.05), volume=0.1])
-        play(turret2, [pitch=rfloat(0.95, 1.05), volume=0.1])
-        play(wizard1, [pitch=rfloat(0.95, 1.05), volume=0.1])
-        val r = angle_to(a, e.x, e.y)
-        spawn @fx HitCircle(a.x + 0.8*8*math.cos(r), a.y + 0.8*8*math.sin(r), [rs=6])
-        spawn @shots Projectile(A, [x=a.x + 1.6*8*math.cos(r), y=a.y + 1.6*8*math.sin(r), v=250, r=r,
+        eng.play(snd.turret1, [pitch=random.float(0.95, 1.05), volume=0.1])
+        eng.play(snd.turret2, [pitch=random.float(0.95, 1.05), volume=0.1])
+        eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.1])
+        val r = act.angle_to(a, e.x, e.y)
+        spawn @fx vfx.HitCircle(a.x + 0.8*8*math.cos(r), a.y + 0.8*8*math.sin(r), [rs=6])
+        spawn @shots attack.Projectile(A, [x=a.x + 1.6*8*math.cos(r), y=a.y + 1.6*8*math.sin(r), v=250, r=r,
             color=parent.color, dmg=parent.dmg, character="artificer", parent=parent, level=parent.level], fx)
     }
 }
@@ -742,14 +813,14 @@ task TurretRearm (A, o, parent, fx, shots) {
     await 1s
     pin fxs = tasks()
     loop in 3 {
-        await(rint(100ms, 200ms))
-        spawn @fxs HfxUse(o.hit, 0.25, 200, 10)
-        spawn @fx HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
-        spawn @shots Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
+        await(random.int(100ms, 200ms))
+        spawn @fxs vfx.HfxUse(o.hit, 0.25, 200, 10)
+        spawn @fx vfx.HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
+        spawn @shots attack.Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
             color=o.color, dmg=parent.dmg*(parent.conjurer_buff_m || 1)*o.upgrade_dmg_m,
             character=parent.character, parent=parent], fx)
-        play(turret1, [pitch=rfloat(0.95, 1.05), volume=0.35])
-        play(turret2, [pitch=rfloat(0.95, 1.05), volume=0.35])
+        eng.play(snd.turret1, [pitch=random.float(0.95, 1.05), volume=0.35])
+        eng.play(snd.turret2, [pitch=random.float(0.95, 1.05), volume=0.35])
     }
     taunt(A, o, parent, fx)
 }
@@ -759,3 +830,9 @@ task TreeRearm (A, o, parent, fx) {
     spawn @fx HealingOrb(A, o.x, o.y, fx)
     taunt(A, o, parent, fx)
 }
+
+[
+    Critter=Critter, Automaton=Automaton, Saboteur=Saboteur, Bomb=Bomb,
+    Turret=Turret, HealingOrb=HealingOrb, HealAt=HealAt, Tree=Tree,
+    Volcano=Volcano, ForceField=ForceField, Gold=Gold,
+]

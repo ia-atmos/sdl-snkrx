@@ -19,6 +19,11 @@ func sign (v) {
     }
 }
 
+;; As `math.remap`.
+func remap (v, a, b, c, d) {
+    c + (v - a)*(d - c)/(b - a)
+}
+
 func linear (t) {
     t
 }
@@ -157,3 +162,11 @@ func secs (x) {
 func scale (t, m) {
     math.floor(t * m)
 }
+
+[
+    sign=sign, remap=remap, linear=linear, cubic_in_out=cubic_in_out,
+    expo_out=expo_out, spring=spring, spring_update=spring_update,
+    spring_pull=spring_pull, Springs=Springs, Tween=Tween,
+    TweenReal=TweenReal, UISprings=UISprings, WaitReal=WaitReal, secs=secs,
+    scale=scale,
+]

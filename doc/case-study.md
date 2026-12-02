@@ -160,7 +160,13 @@ env-sdl, which, as LÖVE for the original, is not counted: `eng/` is then
 class, character, passive, and level (sdl-snxkx#34b), `src/data.atm` is
 2359 lines and 16162 tokens (a field per line, against 1665 and 14650),
 and the game 10129 lines and 93304 tokens; without `data.atm`, 7770
-lines and 77142 tokens, about as before.
+lines and 77142 tokens, about as before. Since the files are closed
+modules (sdl-snxkx#44: each name of another file as `x.f`, and a table
+of exports at the end of each file), the game is 10533 lines and 101466
+tokens, against 10129 and 93054 just before; without `data.atm`, 8161
+and 85217, against 7770 and 76892; `eng/` is 2162 lines and 18965
+tokens, against 2102 and 18276: the prefixes and the tables of exports
+are 9% more tokens, and 4% more lines.
 
 The lines fall less than the tokens, for three measured reasons:
 

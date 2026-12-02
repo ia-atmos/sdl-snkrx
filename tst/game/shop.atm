@@ -1,7 +1,12 @@
 ;; The shop of a new run, by script: two cards bought, a reroll, GO.
-import "../../src/game.atm"
-spawn Background()
-spawn Input()
+
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val input = import "../../src/input.atm"
+val shop = import "../../src/shop.atm"
+
+spawn shared.Background()
+spawn input.Input()
 pin run = [ level=1, loop=0, gold=3, units=[], passives=[], shop_level=1, shop_xp=0 ]
 spawn {
     loop e on :mouse.button.dn {
@@ -16,4 +21,4 @@ spawn {
         print(u.character, u.level, u.reserve@0, u.reserve@1)
     }
 }
-await Shop(run)
+await shop.Shop(run)

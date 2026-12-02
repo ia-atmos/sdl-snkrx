@@ -1,0 +1,135 @@
+;; What the units, the enemies, and the things they summon do to one
+;; another, and what they share: the hits between them are events, as the
+;; methods of the original (`:Hit [to, dmg]`, `:Push [to, f, r]`, ...),
+;; emitted to the task of the record `to` (`send`); the tasks that hold a
+;; slow or a curse of an enemy; the bar of hp; a bounce on a wall.
+
+val eng = import "../eng/eng.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val phys = import "../eng/phys.atm"
+
+;; Emits an event about `to` to the task of `to` (`to.task`, which it
+;; sets with `set :out` and which goes back to nil when it ends): only that
+;; task awaits it, and a dead target (nil) gets nothing.
+func send (to, ev) {
+    emit @(to.task) ev
+}
+
+;; Emits a hit, a push, or a slow motion.
+func hit (to, dmg, o) {
+    send(to, :Hit ([ to=to, dmg=dmg ] ++ (o || [])))
+}
+
+;; `contact`: the push comes from the begin of a contact, so it starts
+;; from the velocity of before the contact (`body_vel0`), as in LÖVE.
+func push (to, f, r, inv, contact) {
+    send(to, :Push [ to=to, f=f, r=r, inv=inv, contact=contact ])
+}
+
+func slow (amount, duration) {
+    emit @:global :Slow [ amount=amount || 0.5, duration=duration || 0.5 ]
+}
+
+;; As `Seeker:slow(amount, duration)`: the enemy moves at `amount` of its
+;; speed for a time `duration` (a new slow restarts it).
+func slow_enemy (to, amount, duration) {
+    send(to, :Slowed [ to=to, amount=amount, duration=duration ])
+}
+
+;; As `Seeker:apply_dot(dmg, duration, color)`: `dmg` over time, a
+;; quarter every 0.25s.
+func dot (to, dmg, duration, color) {
+    send(to, :Dot [ to=to, dmg=dmg, duration=duration, color=color ])
+}
+
+;; As `Seeker:curse(kind, duration, a1, a2, a3)`.
+func curse (to, kind, duration, a1, a2, a3) {
+    send(to, :Curse [ to=to, kind=kind, duration=duration, a1=a1, a2=a2, a3=a3 ])
+}
+
+;; A stun, as the barbarian and the stunning strike: slowed to 0.1, no
+;; attacks, and twice the damage, for a time `d`.
+func stun (to, d) {
+    slow_enemy(to, 0.1, d)
+    send(to, :Stun [ to=to, d=d ])
+}
+
+;; The slows of a seeker (`Seeker:slow`): `e.slowed` while a slow lasts,
+;; and a new slow restarts it, as the tagged timer of the original.
+task SeekerSlows (e) {
+    loop {
+        var s = await :Slowed until it.to == e
+        loop {
+            set e.slowed = s.amount
+            set s = par :any {
+                await(s.duration)
+                nil
+            } with {
+                await :Slowed until it.to == e
+            }
+            until !s
+        }
+        set e.slowed = nil
+    }
+}
+
+;; A curse of a kind, as the tagged timer of the original: the field holds
+;; it for a time `d`, and a new curse of the kind replaces it (the old one
+;; then expires without clearing it).
+task Cursed (e, k, v, d) {
+    ;; the token is made in the field, which owns it: one made here could
+    ;; not go to the enemy, which outlives this task
+    set e@k = [ v=v ]
+    val token = e@k
+    await(d)
+    if e@k == token {
+        set e@k = nil
+    }
+}
+
+;; Shows the bar of hp for a time `n`, as `Unit:show_hp`: every call
+;; restarts it (the bar shows while any is on).
+task ShowHp (u, n) {
+    set u.hp_shown += 1
+    defer {
+        set u.hp_shown -= 1
+    }
+    await(n || 2s)
+}
+
+;; The bar of hp of a unit, as `HPBar:draw`.
+func draw_hp_bar (u, w, h, color) {
+    if u.hp_shown > 0 {
+        eng.push(u.x, u.y, 0, u.hit.s.x)
+        eng.line(u.x - 0.5*w, u.y - h, u.x + 0.5*w, u.y - h, colors.bg@(-3), 2)
+        val n = anim.remap(u.hp, 0, u.max_hp, 0, 1)
+        eng.line(u.x - 0.5*w, u.y - h, u.x - 0.5*w + n*w, u.y - h,
+                 if u.hit.f > 0 => colors.fg@0 => color, 2)
+        eng.pop()
+    }
+}
+
+;; Bounces on a wall with an axis-aligned normal, as `Unit:bounce`.
+func bounce (u, nx, ny) {
+    val vx, vy = phys.body_vel(u.b)
+    if nx == 0 {
+        phys.body_set(u.b, :velocity, vx, -vy)
+        set u.r = 2*math.pi - u.r
+    }
+    if ny == 0 {
+        phys.body_set(u.b, :velocity, -vx, vy)
+        set u.r = math.pi - u.r
+    }
+}
+
+;; The angle from a unit to a point.
+func angle_to (u, x, y) {
+    math.atan2(y - u.y, x - u.x)
+}
+
+[
+    send=send, hit=hit, push=push, slow=slow, slow_enemy=slow_enemy, dot=dot,
+    curse=curse, stun=stun, SeekerSlows=SeekerSlows, Cursed=Cursed,
+    ShowHp=ShowHp, draw_hp_bar=draw_hp_bar, bounce=bounce, angle_to=angle_to,
+]

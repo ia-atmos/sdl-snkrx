@@ -5,24 +5,22 @@
 ;; pixels at most (145.8 against 145.2 at tick 30), and both arrive at
 ;; the point by tick 150.
 
-pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-import "../../eng/eng.atm"
-import "../../eng/random.atm"
-import "../../eng/phys.atm"
-import "../../eng/steer.atm"
+val eng = import "../../eng/eng.atm"
+val phys = import "../../eng/phys.atm"
+val steer = import "../../eng/steer.atm"
 
-pin w = phys_world(32, [:enemy])
+pin w = phys.world(32, [:enemy])
 pin rec = []
-val b = body(w, rec, :dynamic, 100, 100, :enemy, [:rect, 14, 6]).b
-pin st = steerable(b, 100, 2000, 2*math.pi, 2)
+val b = phys.body(w, rec, :dynamic, 100, 100, :enemy, [:rect, 14, 6]).b
+pin st = steer.steerable(b, 100, 2000, 2*math.pi, 2)
 pin f = \(v) { string.format("%.1f", v) }
 
 loop st_ on :step {
     val us = st_.us
-    steer_update(st)
-    seek_point(st, 300, 150)
-    phys_step(w, us/1000000)
-    val x, y = body_pos(b)
+    steer.update(st)
+    steer.seek_point(st, 300, 150)
+    phys.step(w, us/1000000)
+    val x, y = phys.body_pos(b)
     if eng.tick() % 30 == 0 {
         print(eng.tick(), f(x), f(y))
     }

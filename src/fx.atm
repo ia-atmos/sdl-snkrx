@@ -1,5 +1,15 @@
 ;; The camera and the effects of hits, as `Camera` of the engine of the
-;; original and `HitCircle`, `HitParticle`, `HitFX` of `shared.lua`.
+;; original and `HitCircle`, `HitParticle`, `HitFX` of `shared.lua`; the
+;; lightning of `LightningLine` and the circle of `SpawnEffect`.
+
+val STATE = import "state.atm"
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val steer = import "../eng/steer.atm"
+val snd = import "sounds.atm"
+val W, H = eng.W, eng.H
 
 ;;; CAMERA ;;;
 
@@ -9,7 +19,7 @@
 pin CAM = [
     x=W/2, y=H/2, r=0,
     shakes=[],                  ;; [amp, dur (ms), freq, xs, ys, t0 (ms)]
-    sx=spring(0), sy=spring(0),
+    sx=anim.spring(0), sy=anim.spring(0),
     lx=0, ly=0,                 ;; the shake of the last tick
 ]
 
@@ -34,8 +44,8 @@ func spring_shake (intensity, r, k, d) {
     if STATE.screen_shake == false {
         return nil
     }
-    spring_pull(CAM.sx, -intensity*math.cos(r || 0), k, d)
-    spring_pull(CAM.sy, -intensity*math.sin(r || 0), k, d)
+    anim.spring_pull(CAM.sx, -intensity*math.cos(r || 0), k, d)
+    anim.spring_pull(CAM.sy, -intensity*math.sin(r || 0), k, d)
 }
 
 ;; The amplitude of a shake at t ms (as `Shake:get_amplitude`).
@@ -68,8 +78,8 @@ task Camera () {
             }
             keep
         }
-        spring_update(CAM.sx, dt)
-        spring_update(CAM.sy, dt)
+        anim.spring_update(CAM.sx, dt)
+        anim.spring_update(CAM.sy, dt)
         set ax += CAM.sx.x
         set ay += CAM.sy.x
         set CAM.x = CAM.x - CAM.lx + ax
@@ -103,14 +113,14 @@ func cam_push () {
 ;; A spring and a flash, as an entry of `HitFX`: `x` is the spring, `f`
 ;; counts the flashes on (more than 0 is on).
 func hfx (x) {
-    [ s=spring(x || 1), f=0 ]
+    [ s=anim.spring(x || 1), f=0 ]
 }
 
 ;; As `hfx:use(name, x, k, d, flash_duration)`: pulls the spring and
 ;; flashes for a time `dur`, as a task: the caller spawns it, and it ends
 ;; with the caller.
 task HfxUse (h, x, k, d, dur) {
-    spring_pull(h.s, x, k, d)
+    anim.spring_pull(h.s, x, k, d)
     set h.f += 1
     defer {
         set h.f -= 1
@@ -123,9 +133,9 @@ task HfxUse (h, x, k, d, dur) {
 ;; `change_color` ([m, color]: it changes color at m of its duration).
 task HitCircle (x, y, o) {
     var rs = o.rs || 8
-    var color = o.color || fg@0
+    var color = o.color || colors.fg@0
     val dur = o.duration || 0.05
-    val t = secs(dur)       ;; `duration` in seconds, as `Tween` takes it
+    val t = anim.secs(dur)       ;; `duration` in seconds, as `Tween` takes it
     pin st = [ rs=rs ]
     spawn {
         loop on :draw {
@@ -134,12 +144,12 @@ task HitCircle (x, y, o) {
     }
     spawn {
         if o.change_color {
-            await(scale(t, o.change_color@0))
+            await(anim.scale(t, o.change_color@0))
             set color = o.change_color@1
         }
     }
     if o.scale_down {
-        await Tween(dur, st, [rs=0], cubic_in_out)
+        await anim.Tween(dur, st, [rs=0], anim.cubic_in_out)
     } else {
         await(t)
     }
@@ -149,14 +159,14 @@ task HitCircle (x, y, o) {
 task HitParticle (x0, y0, o) {
     pin st = [
         x = x0, y = y0,
-        v = o.v || rfloat(50, 150),
-        r = o.r || rfloat(0, 2*math.pi),
+        v = o.v || random.float(50, 150),
+        r = o.r || random.float(0, 2*math.pi),
         w = 0, h = 0,
     ]
-    val dur = o.duration || rfloat(0.2, 0.6)
-    set st.w = o.w || rfloat(3.5, 7)
+    val dur = o.duration || random.float(0.2, 0.6)
+    set st.w = o.w || random.float(3.5, 7)
     set st.h = o.h || (st.w/2)
-    val color = o.color || fg@0
+    val color = o.color || colors.fg@0
     spawn {
         loop st_ on :step {
             val us = st_.us
@@ -172,7 +182,7 @@ task HitParticle (x0, y0, o) {
             eng.pop()
         }
     }
-    await Tween(dur, st, [w=2, h=2, v=0], cubic_in_out)
+    await anim.Tween(dur, st, [w=2, h=2, v=0], anim.cubic_in_out)
 }
 
 ;; The reveal of the characters of a line one by one, as the tags `cbyc`
@@ -182,21 +192,99 @@ task HitParticle (x0, y0, o) {
 task Cbyc (t, kind) {
     val line = t.lines@0
     val color, step, loud = match kind {
-        :cbyc2 => (yellow@0, 0.15, true)
-        :cbyc3 => (bg@10, 0.025, false)
-        else   => (red@0, 0.15, true)
+        :cbyc2 => (colors.yellow@0, 0.15, true)
+        :cbyc3 => (colors.bg@10, 0.025, false)
+        else   => (colors.red@0, 0.15, true)
     }
     loop _, c in line.chars {
-        set c.color = invisible
+        set c.color = colors.invisible
     }
     loop i, c in line.chars {
         if i > 0 {
-            await WaitReal(step)
+            await anim.WaitReal(step)
         }
         set c.color = color
         if loud {
             shake(3, 0.075)
-            play(pop1, [pitch=rfloat(0.95, 1.05), volume=0.35])
+            eng.play(snd.pop1, [pitch=random.float(0.95, 1.05), volume=0.35])
         }
     }
 }
+
+;; As `LightningLine`: a jagged line from one point to another, which
+;; thins out in 0.1s.
+task LightningLine (src, dst, color, fx) {
+    pin ls = [ lines=[ [src.x, src.y, dst.x, dst.y] ] ]
+    var off = 8
+    loop in 3 {
+        set ls.lines = do {
+          val next = []
+          loop _, l in ls.lines {
+            val x1, y1, x2, y2 = l@0, l@1, l@2, l@3
+            val px, py = steer.vnormalize(x2 - x1, y2 - y1)
+            val k = random.float(-off, off)
+            val mx = (x1 + x2)/2 + (-py)*k
+            val my = (y1 + y2)/2 + px*k
+            set next@+ = [x1, y1, mx, my]
+            set next@+ = [mx, my, x2, y2]
+          }
+          next
+        }
+        set off = off/2
+    }
+    pin pts = []
+    loop _, l in ls.lines {
+        set pts@+ = l@0
+        set pts@+ = l@1
+    }
+    pin st = [ w=3 ]
+    spawn @fx HitCircle(src.x, src.y, [rs=6, color=colors.fg@0, duration=0.1])
+    loop in 2 {
+        spawn @fx HitParticle(src.x, src.y, [color=color])
+    }
+    spawn @fx HitCircle(dst.x, dst.y, [rs=6, color=colors.fg@0, duration=0.1])
+    spawn @fx HitParticle(dst.x, dst.y, [color=color])
+    spawn {
+        loop on :draw {
+            eng.polyline(pts, color, st.w)
+        }
+    }
+    await anim.Tween(0.1, st, [w=1], anim.linear)
+}
+
+task SpawnCircle (x, y, target, fx) {
+    pin st = [ rs=0, color=colors.fg@0 ]
+    pin s = anim.spring(1)
+    spawn anim.Springs(s)
+    spawn {
+        loop on :draw {
+            eng.circle(x, y, random.float(0.9, 1.1)*st.rs*s.x, st.color)
+        }
+    }
+    await anim.Tween(0.1, st, [rs=6], anim.cubic_in_out)
+    anim.spring_pull(s, 1)
+    loop in random.int(6, 8) {
+        spawn @fx HitParticle(x, y, [color=target, duration=random.float(0.3, 0.5), w=random.float(5, 8), v=random.float(150, 200)])
+    }
+    spawn {
+        await 150ms
+        set st.color = target
+    }
+    await anim.Tween(0.25, st, [rs=0], anim.linear)
+}
+
+;; As `SpawnEffect`: a circle that pops, bursts, and shrinks. The original
+;; calls `action` at the peak of the pop; here the caller awaits this
+;; task, which ends at the peak, while the circle lives on in `fx`.
+task SpawnEffect (x, y, color, fx) {
+    spawn @fx SpawnCircle(x, y, color || colors.red@0, fx)
+    await anim.Tween(0.1, [t=0], [t=1], anim.linear)      ;; the pop of the circle
+}
+
+[
+    CAM=CAM, shake=shake, spring_shake=spring_shake, Camera=Camera,
+    cam_mouse=cam_mouse, cam_push=cam_push, hfx=hfx, HfxUse=HfxUse,
+    HitCircle=HitCircle, HitParticle=HitParticle, Cbyc=Cbyc,
+    LightningLine=LightningLine, SpawnCircle=SpawnCircle,
+    SpawnEffect=SpawnEffect,
+]

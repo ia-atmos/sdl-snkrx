@@ -6,6 +6,26 @@
 ;; and counters. Its layers are pools, drawn in order: the floor, the
 ;; bodies, the covers of the walls, and the effects, through the camera.
 
+val STATE = import "state.atm"
+val eng = import "../eng/eng.atm"
+val random = import "../eng/random.atm"
+val colors = import "../eng/color.atm"
+val anim = import "../eng/anim.atm"
+val text = import "../eng/text.atm"
+val phys = import "../eng/phys.atm"
+val classes = import "classes.atm"
+val passives = import "passives.atm"
+val shared = import "shared.atm"
+val vfx = import "fx.atm"
+val unit = import "unit.atm"
+val attack = import "attack.atm"
+val snake = import "snake.atm"
+val passive_fx = import "passive_fx.atm"
+val seeker = import "seeker.atm"
+val levels = import "level.atm"
+val options = import "options.atm"
+val W, H = eng.W, eng.H
+
 func new_arena (level, menu) {
     [
         level = level || 1, ng = STATE.ng, menu = menu,
@@ -19,30 +39,34 @@ func new_arena (level, menu) {
 ;; The physics world of the arena, with the tags and filters of the
 ;; original (`Arena:on_enter`).
 func arena_world () {
-    val w = phys_world(32, [:player, :enemy, :projectile, :enemy_projectile, :force_field, :ghost])
-    phys_disable(w, :player, :player)
-    phys_disable(w, :player, :projectile)
-    phys_disable(w, :player, :enemy_projectile)
-    phys_disable(w, :projectile, :projectile)
-    phys_disable(w, :projectile, :enemy_projectile)
-    phys_disable(w, :projectile, :enemy)
-    phys_disable(w, :enemy_projectile, :enemy)
-    phys_disable(w, :enemy_projectile, :enemy_projectile)
-    phys_disable(w, :player, :force_field)
-    phys_disable(w, :projectile, :force_field)
-    phys_disable(w, :ghost, :player)
-    phys_disable(w, :ghost, :projectile)
-    phys_disable(w, :ghost, :enemy)
-    phys_disable(w, :ghost, :enemy_projectile)
-    phys_disable(w, :ghost, :ghost)
-    phys_disable(w, :ghost, :force_field)
-    phys_trigger(w, :projectile, :enemy)
-    phys_trigger(w, :enemy_projectile, :player)
-    phys_trigger(w, :player, :enemy_projectile)
-    phys_trigger(w, :enemy_projectile, :enemy)
-    phys_trigger(w, :player, :ghost)
-    phys_trigger(w, :ghost, :player)
+    val w = phys.world(32, [:player, :enemy, :projectile, :enemy_projectile, :force_field, :ghost])
+    phys.disable(w, :player, :player)
+    phys.disable(w, :player, :projectile)
+    phys.disable(w, :player, :enemy_projectile)
+    phys.disable(w, :projectile, :projectile)
+    phys.disable(w, :projectile, :enemy_projectile)
+    phys.disable(w, :projectile, :enemy)
+    phys.disable(w, :enemy_projectile, :enemy)
+    phys.disable(w, :enemy_projectile, :enemy_projectile)
+    phys.disable(w, :player, :force_field)
+    phys.disable(w, :projectile, :force_field)
+    phys.disable(w, :ghost, :player)
+    phys.disable(w, :ghost, :projectile)
+    phys.disable(w, :ghost, :enemy)
+    phys.disable(w, :ghost, :enemy_projectile)
+    phys.disable(w, :ghost, :ghost)
+    phys.disable(w, :ghost, :force_field)
+    phys.trigger(w, :projectile, :enemy)
+    phys.trigger(w, :enemy_projectile, :player)
+    phys.trigger(w, :player, :enemy_projectile)
+    phys.trigger(w, :enemy_projectile, :enemy)
+    phys.trigger(w, :player, :ghost)
+    phys.trigger(w, :ghost, :player)
     w
+}
+
+func rect_vertices (x1, y1, x2, y2) {
+    [x1,y1, x2,y1, x2,y2, x1,y2]
 }
 
 ;; A wall: a static rectangle, drawn as `Wall` and `WallCover`.
@@ -51,13 +75,13 @@ task Wall (A, x1, y1, x2, y2) {
     val cy = (y1 + y2)/2
     val hw = (x2 - x1)/2
     val hh = (y2 - y1)/2
-    val rec = body(A.w, [ kind=:wall ], :static, cx, cy, :solid, [:polygon, [-hw,-hh, hw,-hh, hw,hh, -hw,hh]])
+    val rec = phys.body(A.w, [ kind=:wall ], :static, cx, cy, :solid, [:polygon, [-hw,-hh, hw,-hh, hw,hh, -hw,hh]])
     defer {
-        body_free(A.w, rec.b)
+        phys.body_free(A.w, rec.b)
     }
     pin vs = rect_vertices(x1, y1, x2, y2)
     loop on :draw {
-        eng.polygon(vs, bg@(-1))
+        eng.polygon(vs, colors.bg@(-1))
     }
 }
 
@@ -74,15 +98,15 @@ func arena_walls (A) {
 ;; The texts of the first level, on the floor: the keys, which shrink
 ;; away after 8s.
 task FloorText (x, y, lines, sx) {
-    pin t = text(lines)
+    pin t = text.new(lines)
     pin st = [ sy=sx ]
     spawn {
         loop on :draw {
-            text_draw(t, x, y, 0, sx, st.sy)
+            text.draw(t, x, y, 0, sx, st.sy)
         }
     }
     await 8s
-    await Tween(0.2, st, [sy=0], linear)
+    await anim.Tween(0.2, st, [sy=0], anim.linear)
     await false
 }
 
@@ -94,22 +118,22 @@ task Arena (A, enemies) {
     set A.w = arena_world()
     val w = A.w
     defer {
-        phys_world_free()
+        phys.world_free()
     }
-    set A.cond1 = hfx(1)
-    set A.cond2 = hfx(1)
+    set A.cond1 = vfx.hfx(1)
+    set A.cond2 = vfx.hfx(1)
     set A.spawns_prevented = 0
     set A.gold_picked_up = 0
     set A.loop = A.run && A.run.loop || 0
     if !A.menu {
         eng.cursor(STATE.mouse_control)     ;; as `Arena:on_enter`
     }
-    spawn Springs(A.cond1.s, A.cond2.s)
+    spawn anim.Springs(A.cond1.s, A.cond2.s)
 
     ;; the layers, through the camera
     spawn {
         loop on :draw {
-            cam_push()
+            vfx.cam_push()
         }
     }
     pin floor   = tasks()
@@ -117,11 +141,11 @@ task Arena (A, enemies) {
     pin foes    = tasks()
     pin shots   = tasks()
     pin effects = tasks()
-    spawn Hud(A)
+    spawn levels.Hud(A)
     spawn {
         loop on :draw {
             eng.pop()
-            eng.canvas_draw_outside(STARS, A.x1, A.y1, A.x2, A.y2, white@0)
+            eng.canvas_draw_outside(shared.STARS, A.x1, A.y1, A.x2, A.y2, colors.white@0)
         }
     }
     pin ui = tasks()
@@ -130,28 +154,28 @@ task Arena (A, enemies) {
     loop _, r in arena_walls(A) {
         spawn @main Wall(A, r@0, r@1, r@2, r@3)
     }
-    spawn Stars()
+    spawn shared.Stars()
 
     ;; the levels of the classes, as `Arena:on_enter` counts them
-    set A.cl = class_levels(A.run.units)
+    set A.cl = classes.levels(A.run.units)
     loop i, c in A.run.units {
-        val u = vector.insert(A.units, [ character=unit_character(c), level=unit_level(c), index=i, chp=hfx(1) ])
-        unit_passives(u, A.run.passives)
+        val u = vector.insert(A.units, [ character=classes.unit_character(c), level=classes.unit_level(c), index=i, chp=vfx.hfx(1) ])
+        passives.unit_passives(u, A.run.passives)
         if i == 0 {
             set u.x = A.start && A.start.x || (W/2)
             set u.y = A.start && A.start.y || (H/2 + 16)
             set u.r = A.start && A.start.r || 0
         }
-        spawn @main Unit(A, u, effects, shots)
+        spawn @main snake.Unit(A, u, effects, shots)
         if !A.menu {
-            spawn @effects CharacterHP(A, u, A.x1 + 8 + i*22, A.y2 + 14)
+            spawn @effects levels.CharacterHP(A, u, A.x1 + 8 + i*22, A.y2 + 14)
         }
     }
 
     if (A.level == 1) && !A.menu {
-        spawn @floor FloorText(W/2, H/2 + 2, [ [text="[light_bg]<- or a         -> or d", font=fat_font, alignment=:center] ], 0.6)
-        spawn @floor FloorText(W/2, H/2 + 18, [ [text="[light_bg]turn left                                      turn right", font=pixul_font, alignment=:center] ], 1)
-        spawn @floor FloorText(W/2, H/2 + 46, [ [text="[light_bg]esc - options", font=fat_font, alignment=:center] ], 0.6)
+        spawn @floor FloorText(W/2, H/2 + 2, [ [text="[light_bg]<- or a         -> or d", font=shared.fat_font, alignment=:center] ], 0.6)
+        spawn @floor FloorText(W/2, H/2 + 18, [ [text="[light_bg]turn left                                      turn right", font=shared.pixul_font, alignment=:center] ], 1)
+        spawn @floor FloorText(W/2, H/2 + 46, [ [text="[light_bg]esc - options", font=shared.fat_font, alignment=:center] ], 0.6)
     }
 
     ;; the orbs of the psykers, 1s after the start: one per psyker, and 2
@@ -161,22 +185,22 @@ task Arena (A, enemies) {
             await 1s
             pin ps = []
             loop _, u in A.units {
-                if has_class(u, "psyker") {
+                if classes.has_class(u, "psyker") {
                     set ps@+ = u
                 }
             }
             pin orb = \(u) {
-                [ x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=fg@0, v=200,
+                [ x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg@0, v=200,
                   dmg=u.dmg, character="psyker", parent=u ]
             }
             loop _, u in ps {
-                spawn @shots Projectile(A, orb(u), effects)
+                spawn @shots attack.Projectile(A, orb(u), effects)
             }
             loop in (match A.cl.psyker { 2 => 4 ; 1 => 2 ; else => 0 }) {
-                spawn @shots Projectile(A, orb(rtable(if #ps > 0 => ps => A.units)), effects)
+                spawn @shots attack.Projectile(A, orb(random.table(if #ps > 0 => ps => A.units)), effects)
             }
-            loop in lv(passive_level(A, "psyker_orbs"), 1, 2, 4, 0) {
-                spawn @shots Projectile(A, orb(rtable(if #ps > 0 => ps => A.units)), effects)
+            loop in passives.lv(passives.level(A, "psyker_orbs"), 1, 2, 4, 0) {
+                spawn @shots attack.Projectile(A, orb(random.table(if #ps > 0 => ps => A.units)), effects)
             }
         }
     }
@@ -184,7 +208,7 @@ task Arena (A, enemies) {
     ;; the passives that run by themselves
     spawn {
         if !A.menu {
-            await Passives(A, effects, shots)
+            await passive_fx.Passives(A, effects, shots)
         }
     }
 
@@ -200,13 +224,13 @@ task Arena (A, enemies) {
     spawn {
         loop st_ on :step {
             val us = st_.us
-            phys_step(w, us / 1000000)
+            phys.step(w, us / 1000000)
         }
     }
 
     ;; for the benchmark (see `STRESS`), more seekers, in a grid
-    loop i in (if A.menu => 0 => (STRESS || 0)) {
-        spawn @foes Seeker(A, [x=60 + (i%20)*18, y=40 + (i//20)*19, level=A.level], effects, shots)
+    loop i in (if A.menu => 0 => (unit.STRESS || 0)) {
+        spawn @foes seeker.Seeker(A, [x=60 + (i%20)*18, y=40 + (i//20)*19, level=A.level], effects, shots)
     }
 
     val r = par :any {
@@ -215,7 +239,7 @@ task Arena (A, enemies) {
     } with {
         ;; the options, while the level is being played
         if !A.menu {
-            await Pause(:arena, A.run)
+            await options.Pause(:arena, A.run)
         }
         await false
     } with {
@@ -223,26 +247,30 @@ task Arena (A, enemies) {
             A.menu => await false
             enemies => {
                 loop _, e in enemies {
-                    spawn @foes Seeker(A, [x=e@0, y=e@1, level=e@2, elite=e@3, boss=e@4], effects, shots)
+                    spawn @foes seeker.Seeker(A, [x=e@0, y=e@1, level=e@2, elite=e@3, boss=e@4], effects, shots)
                 }
-                await Quiet(A, foes, spawns)
+                await levels.Quiet(A, foes, spawns)
             }
             (((A.level - 25*A.loop) % 6) == 0) || ((A.level % 25) == 0) => par :any {
-                await BossWaves(A, foes, spawns, effects, shots)
+                await levels.BossWaves(A, foes, spawns, effects, shots)
             } with {
-                await Respawns(A, foes, spawns, effects, shots)
+                await levels.Respawns(A, foes, spawns, effects, shots)
             }
             else => par :any {
-                await Waves(A, foes, spawns, effects, shots)
+                await levels.Waves(A, foes, spawns, effects, shots)
             } with {
-                await Respawns(A, foes, spawns, effects, shots)
+                await levels.Respawns(A, foes, spawns, effects, shots)
             }
         }
         :clear
     }
     if r == :died {
-        await Died(A, ui)
+        await levels.Died(A, ui)
     } else {
-        await Clear(A, ui)
+        await levels.Clear(A, ui)
     }
 }
+
+[
+    new_arena=new_arena, Arena=Arena,
+]

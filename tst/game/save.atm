@@ -1,12 +1,15 @@
 ;; The save of a run: a run in the shop is saved, and "arena run" in the
 ;; menu continues it (as `system.save_run` and `load_run`).
-import "../../src/game.atm"
+
+val STATE = import "../../src/state.atm"
+val saves = import "../../src/save.atm"
+
 pin run = [ level=4, loop=0, gold=17, units=[ [character="vagrant", level=2, reserve=[1, 0]],
             [character="archer", level=1, reserve=[0, 0]] ],
             passives=[ [passive="centipede", level=2, xp=1] ], pool=["amplify", "ballista"],
             shop_level=2, shop_xp=1, locked=true, cards=["scout", false, "wizard"] ]
-run_save(run)
-pin r = load("run.atm")
+saves.run_save(run)
+pin r = saves.load("run.atm")
 print(r.level, r.loop, r.gold, r.shop_level, r.shop_xp, r.locked, r.cards@0, r.cards@1, r.cards@2)
 loop _, u in r.units {
     print(u.character, u.level, u.reserve@0, u.reserve@1)
@@ -14,9 +17,9 @@ loop _, u in r.units {
 print((r.passives@0).passive, (r.passives@0).level, (r.passives@0).xp, #r.pool, r.pool@1)
 set STATE.ng_max = 2
 set STATE.ng = 1
-save("state.atm", STATE)
+saves.save("state.atm", STATE)
 set STATE.ng = 0
-state_load()
+saves.state_load()
 print("state", STATE.ng_max, STATE.ng, STATE.dark_transitions)
-save("run.atm", nil)
-print("cleared", load("run.atm"))
+saves.save("run.atm", nil)
+print("cleared", saves.load("run.atm"))

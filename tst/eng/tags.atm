@@ -1,28 +1,26 @@
 ;; Text with tags: colors, waves, alignment, two lines.
 
-pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-import "../../eng/eng.atm"
-import "../../eng/color.atm"
-import "../../eng/anim.atm"
-import "../../eng/text.atm"
+val eng = import "../../eng/eng.atm"
+val colors = import "../../eng/color.atm"
+val text = import "../../eng/text.atm"
 
 val main = eng.canvas(true, true)
-eng.background(bg@0)
-pin fat   = font("FatPixelFont", 8)
-pin pixul = font("PixulBrush", 8)
+eng.background(colors.bg@0)
+pin fat   = eng.font("FatPixelFont", 8)
+pin pixul = eng.font("PixulBrush", 8)
 
-pin t1 = text([ [text="[wavy_mid, fg]shop [fg]- gold: [yellow]3", font=pixul, alignment=:center] ])
-pin t2 = text([
+pin t1 = text.new([ [text="[wavy_mid, fg]shop [fg]- gold: [yellow]3", font=pixul, alignment=:center] ])
+pin t2 = text.new([
     [text="[fg]a longer first line", font=pixul, alignment=:center],
     [text="[red]right", font=pixul, alignment=:right],
     [text="[]plain [blue2]blue", font=pixul],
 ])
-pin t3 = text([ [text="[wavy, bg10]SNKRX", font=fat] ])
+pin t3 = text.new([ [text="[wavy, bg10]SNKRX", font=fat] ])
 print(t1.w, t1.h, t2.w, t2.h, t3.w, t3.h)
 
 loop on :draw {
     eng.target(main)
-    text_draw(t1, 100, 30)
-    text_draw(t2, 240, 120)
-    text_draw(t3, 380, 200, 0, 2, 2)
+    text.draw(t1, 100, 30)
+    text.draw(t2, 240, 120)
+    text.draw(t3, 380, 200, 0, 2, 2)
 }

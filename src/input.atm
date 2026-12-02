@@ -4,6 +4,10 @@
 ;; count of the keys and buttons held for it, and `since`, when it started
 ;; to be held, in seconds of real time, as `move_left_pressed` (not while
 ;; the other one is held), or nil.
+
+val STATE = import "state.atm"
+val eng = import "../eng/eng.atm"
+
 pin HELD = [ left=[n=0, since=nil], right=[n=0, since=nil] ]
 
 func held_press (a) {
@@ -70,3 +74,7 @@ task Input () {
         }
     }
 }
+
+[
+    HELD=HELD, mouse_turning=mouse_turning, held_for=held_for, Input=Input,
+]

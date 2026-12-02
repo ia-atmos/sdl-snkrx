@@ -1,9 +1,14 @@
 ;; The characters of areas, damage over time, curses, constructs, and
 ;; buffs, in a level 3 arena.
-import "../../src/game.atm"
-spawn Background()
-spawn Camera()
-spawn SlowMotion()
+
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val snake = import "../../src/snake.atm"
+val arena = import "../../src/arena.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn snake.SlowMotion()
 
 pin run = [ level=3, loop=0, gold=20, units=[
     ["elementor", 3], ["psychic", 3], ["barbarian", 3], ["juggernaut", 3], ["highlander", 3],
@@ -13,7 +18,7 @@ pin run = [ level=3, loop=0, gold=20, units=[
     ["gambler", 3], ["stormweaver", 3], ["chronomancer", 3], ["fairy", 3], ["warden", 3],
     ["priest", 3], ["flagellant", 3], ["psykeeper", 3],
 ] ]
-pin A = new_arena(3)
+pin A = arena.new_arena(3)
 set A.run = run
-spawn Arena(A)
+spawn arena.Arena(A)
 await false

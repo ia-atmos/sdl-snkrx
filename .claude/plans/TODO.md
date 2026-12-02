@@ -52,6 +52,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #41 | the classes of a party counted straight from the data, with no flags (`src/classes.atm:28-32`) | excerpt, good | shown 2026-12-01 |
 | #42 | a walk over keys only, written `loop k, _ in CLASS_SETS` | excerpt, minor | shown 2026-12-01: not bad, only wordy; with one variable a loop over a table already gives the key (`loop k in T`, checked); fixed in 4 places (`src/shop.atm:19`, `src/classes.atm:25`, `eng/anim.atm:90,112`), 43 tests identical |
 | #43 | environment by --env, include to import (atmos-lang#158/#162) | work | done (2026-12-01): lang `9b5d685`, env-sdl `9ecbb50`; env-sdl given with `--env=ext/env-sdl/` (no include, SDL libraries from its `env.cfg`); 91 of the 93 includes are imports (45 files), 2 left (`tst/game/menu`, `tst/game/run` include `main.atm`); 43 tests identical, ASAN (`ASAN=1 tst/run.sh`, 6m06s) 43 ok with no leak or error report; the suite 7m30s to 1m31s (cold cache), 1m15s (warm) |
+| #44 | closed modules (atmos-lang#169/#172) | work | done (2026-12-02), not committed: lang `63b6c13` (main, after the merge `8507724`), env-sdl `6592ee8` (branch `import-mod`, not merged on its main); 457 `val x = import`, 0 includes, 37 modules, each ending with its value (36 tables of exports, `STATE` for `src/state.atm`); `atmos main` with `main.cfg`, no `run.sh`; 42 of 43 tests identical, `chars3` changed by a bug of the open form, fixed (`doc/compiler.md` 12); ASAN (`ASAN=1 tst/run.sh`, 10m17s) the same, with no leak or error report; the suite ~2m55s warm (1m15s before), as the C of a module depends on the program that imports it (a defect, reported) |
 
 ## Items
 
@@ -267,3 +268,83 @@ an empty `build/` (1m15s once cached): each test compiled the whole
 game as one C file, and now compiles only its own module. A build of
 the game with `-O2` (`./run.sh -o build/snx main.atm`) takes 42.7 s
 from an empty cache, 0.26 s with nothing changed.
+
+**#44 Closed modules** (atmos-lang#169, #172; after the pilot
+`sdl-pingus`, branch `import-mod`). Setup: lang `63b6c13` (its main,
+with the merge `8507724`), env-sdl `6592ee8` (its branch `import-mod`:
+its main, `34a99f5`, has not merged it). At these pins the old code
+fails at once, only by the modules: the engine no longer sees `STATE`
+(`eng/eng.atm:300`), nor `tst/game/data` `CHARACTERS` (42 tests; `box2d`,
+with no module, passes).
+
+What changed:
+
+- Every file is a closed module: `val x = import "x.atm"` in the
+  outermost block, the names of another file as `x.f`, and a table of
+  what it exports at its end (36 tables), which lists only what other
+  files use. 457 imports in 77 files, 0 includes. Prefixes: `eng`,
+  `random`, `colors`, `anim`, `text`, `phys`, `steer`, `data`, `snd`,
+  `classes`, `saves`, `passives`, `shared`, `vfx` (`src/fx.atm`; `fx` is
+  the pool of effects everywhere), `input`, `info`, `button`, `menu`,
+  `unit`, `act`, `attack`, `summons`, `characters`, `snake`,
+  `passive_fx`, `elite`, `seeker`, `spawner` (`spawns` is a local),
+  `levels` (`level` is a local), `arena`, `shop`, `tutorial`,
+  `credits`, `choose`, `options`, `screens`. `W` and `H` are copied
+  (`val W, H = eng.W, eng.H`, 18 files). Names that repeated their
+  module lost the repetition: `random.float` (as `random:float` of the
+  original), `phys.world`, `phys.step`, `steer.update`, `text.new`,
+  `text.draw`, `passives.level`, `passives.pool`, `classes.counts`,
+  `unit.stats`, `info.of_class`, `shop.max_xp`.
+- Cycles: the open form had two knots of files that used each other
+  (9 files of the arena, 11 of the screens). 38 declarations moved to
+  where both sides can import them, with no registry: the acts between
+  objects (`send`, `hit`, `push`, `slow`, `dot`, `curse`, `stun`, the
+  bar of hp, `bounce`, `angle_to`, and `Cursed`, `SeekerSlows`) to a new
+  `src/act.atm`; `remap` to `eng/anim.atm`, `lerp_angle_dt` to
+  `eng/steer.atm`; `passive_level` to `src/passives.atm`;
+  `LightningLine`, `SpawnEffect` to `src/fx.atm`; `Pet`, `Barrage` to
+  `src/attack.atm`; `HealingOrb`, `HealAt`, `magnet` to
+  `src/summons.atm`; `Text2`, `Modal`, `gold_lines`, `ClearGo`,
+  `shop_text` to `src/shared.atm`; `ClassIcon` and its images to
+  `src/info.atm`; `rect_vertices` to `src/arena.atm`; `RAMPS` to
+  `eng/color.atm`; the achievements to `src/data.atm`.
+- `STATE`: the value of `src/state.atm` is the state itself (`val
+  STATE = import "state.atm"`, its uses unchanged). The load fills it in
+  place (`fill` in `src/save.atm`), instead of `set STATE = load(...)`,
+  which a module cannot do to the name of another. The volumes are the
+  engine's (`eng.VOLUME`, as `sfx.volume` and `music.volume` of the
+  original), and the state holds that table, which the fill keeps: so
+  the engine reads its own, and the engine tests no longer declare a
+  `STATE`.
+- `main.atm` is `await screens.Screens()`; the screens, the music, and
+  the new run are the task `Screens` of `src/screens.atm`, which
+  `tst/game/menu` and `tst/game/run` await too (they included
+  `main.atm`). `src/game.atm`, the hub of the open form, is gone: each
+  test imports what it uses.
+- `main.cfg`: env-sdl, `-I.`, Box2D's headers and library, `-O2`, `-lm`;
+  `run.sh` is gone (`ext/atmos/atmos main`), and `tools/bench/perf.py`
+  builds with `atmos -o build/snx main`. Box2D stays a library of
+  `tools/setup.sh`: from `cc.src` the game builds (Box2D and all, 32 s,
+  the trace of `run` identical), but the tests, which have no `.cfg`,
+  would need it again; `tst/run.sh` gives them by variables what
+  `main.cfg` gives the game.
+
+Results: 42 of 43 tests identical. `chars3` changes from tick 434: in
+the open form the `Strikes` of `src/seeker.atm` replaced that of
+`src/characters.atm` for every caller (the last file wins), so the
+highlander of level 3 never attacked; now it does. Calling
+`seeker.Strikes` from the highlander gives back the old trace and
+screenshots of `chars3`, identical (`doc/compiler.md` 12). The expected
+files of `chars3` are left as they were, for the author to decide.
+ASAN (`ASAN=1 tst/run.sh`, 10m17s, 6m06s before): the same 42
+identical, `chars3` as without it, and no leak or error report. The
+suite: 3m15s from an empty `build/`, ~2m55s warm (1m15s before): the C
+of a module carries the number of its file in the program (`a_lin`),
+so a module imported by two programs in another order is compiled
+again for each (a defect of the cache, to report to atmos-lang: `m.atm`
+imported by `a.atm` after `x.atm`, and by `b.atm` alone, gives two C
+files that differ in every `a_lin`). The game: 43.2 s from
+an empty cache, 0.35 s with nothing changed. Counts (`tools/count.py`):
+the game 10129 to 10533 lines, 93054 to 101466 tokens; `eng/` 2102 to
+2162 lines, 18276 to 18965 tokens.
+

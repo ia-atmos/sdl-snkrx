@@ -2,20 +2,19 @@
 ;; driver. (Game time runs faster than the device in test mode, so only
 ;; what does not depend on the clock is checked.)
 
-pin var STATE = [ volume = [ sfx=0.5, music=0.5 ] ]    ;; the game's, which the engine reads
-import "../../eng/eng.atm"
+val eng = import "../../eng/eng.atm"
 
-pin s = sound("Click.ogg")
-print(string.format("%.3f", sound_len(s)))
-val a = play(s)
-val b = play(s, [pitch=1.5, volume=0.5])
-val c = play(s, [loop=true])
-print(playing(a), playing(b), playing(c))
-stop(a)
-stop(b)
-print(playing(a), playing(b), playing(c))
+pin s = eng.sound("Click.ogg")
+print(string.format("%.3f", eng.sound_len(s)))
+val a = eng.play(s)
+val b = eng.play(s, [pitch=1.5, volume=0.5])
+val c = eng.play(s, [loop=true])
+print(eng.playing(a), eng.playing(b), eng.playing(c))
+eng.stop(a)
+eng.stop(b)
+print(eng.playing(a), eng.playing(b), eng.playing(c))
 await 1s
-stop(c)
-print(playing(c))
-val d = play(s, [pitch=0.8])
-print(playing(d), playing(c))
+eng.stop(c)
+print(eng.playing(c))
+val d = eng.play(s, [pitch=0.8])
+print(eng.playing(d), eng.playing(c))
