@@ -20,7 +20,7 @@ spawn {
 spawn {
     loop e on :key.dn {
         await :frame
-        print("key", eng.tick(), e.key, "gold", run.gold, "units", #run.units)
+        print("key", eng.tick(), xto.string(e.key, true), "gold", run.gold, "units", #run.units)
     }
 }
 await shop.Shop(run)

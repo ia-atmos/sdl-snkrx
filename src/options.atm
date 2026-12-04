@@ -121,7 +121,7 @@ task Options (kind, host) {
     }
     loop {
         val e = await <:Button.click || :key.dn>
-        val id = if e ?? :key.dn => (match e.key { "Escape" => :resume ; "R" => (if kind == :menu => nil => :restart) ; else => nil }) => e.id
+        val id = if e ?? :key.dn => (match e.key { :Escape => :resume ; :R => (if kind == :menu => nil => :restart) ; else => nil }) => e.id
         if id {
             option_sound(id, button.spring_of(springs@(e.id)))
         }
@@ -193,7 +193,7 @@ task Pause (kind, run) {
 ;; the run passes.
 task PauseKey (run) {
     par :any {
-        await :key.dn until it.key ?? "Escape"
+        await :key.dn until it.key == :Escape
     } with {
         await :Pause.open
     } with {
@@ -267,8 +267,8 @@ func window_step (d) {
 task WindowKeys () {
     loop e on :key.dn {
         match e.key {
-            "K" => if (STATE.sx || 2) > 1 { window_step(-0.5) ; saves.save("state.atm", STATE) }
-            "L" => { window_step(0.5) ; saves.save("state.atm", STATE) }
+            :K => if (STATE.sx || 2) > 1 { window_step(-0.5) ; saves.save("state.atm", STATE) }
+            :L => { window_step(0.5) ; saves.save("state.atm", STATE) }
         }
     }
 }

@@ -11,7 +11,7 @@ spawn {
 }
 spawn {
     loop e on :key {
-        print(eng.tick(), xto.string(tag(e), true), e.key)
+        print(eng.tick(), xto.string(tag(e), true), xto.string(e.key, true))
     }
 }
 spawn {

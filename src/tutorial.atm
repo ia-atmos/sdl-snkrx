@@ -99,7 +99,7 @@ task Tutorial () {
         await :Button.click until it.id == :close
         :close
     } with {
-        await :key.dn until it.key ?? "Escape"
+        await :key.dn until it.key == :Escape
         :escape
     }
 }

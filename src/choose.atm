@@ -20,6 +20,9 @@ val W, H = eng.W, eng.H
 ;; A card of a passive to choose (`PassiveCard`): its name and its icon,
 ;; and under the mouse what it does. A click (or its number) emits
 ;; `:Passive.pick [i]` to the screen.
+;; the keys 1, 2, 3, which pick the passives in order
+val DIGITS = [:"1", :"2", :"3"]
+
 task PassiveCard (screen, i, x, y, passive) {
     pin s = anim.spring(1)
     anim.spring_pull(s, 0.2, 200, 10)
@@ -56,7 +59,7 @@ task PassiveCard (screen, i, x, y, passive) {
             }
         }
     } with {
-        loop on :key.dn until it.key ?? xto.string(i + 1) {
+        loop on :key.dn until it.key == DIGITS@i {
             emit @screen :Passive.pick [ i=i ]
         }
     }
