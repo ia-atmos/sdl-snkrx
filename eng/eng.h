@@ -1128,7 +1128,7 @@ static AVal eg_read_file (const char* path) {
     size_t got = fread(buf, 1, n, f);
     buf[got] = '\0';
     fclose(f);
-    AVal v = a_strz(buf);
+    AVal v = a_bytes(buf, got);
     free(buf);
     return v;
 }
