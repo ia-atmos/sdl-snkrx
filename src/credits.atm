@@ -96,7 +96,7 @@ task Credits () {
             url_click(button.spring_of(springs@(e.id)), urls@(e.id))
         }
     } with {
-        await :key.dn until it.key == "Escape"
+        await :key.dn until it.key ?? "Escape"
     }
 }
 

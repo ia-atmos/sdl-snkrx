@@ -18,6 +18,6 @@ pin es = []
 loop i in 12 {
     set es@+ = [100 + 25*i, 80 + 10*(i%5), 5]
 }
-set A.run = [ units=[["vagrant", 1]], gold=3 ]
+set A.run = [ units=[[:vagrant, 1]], gold=3 ]
 val r = await arena.Arena(A, es)
 print(eng.tick(), r, #A.enemies)

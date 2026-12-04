@@ -6,7 +6,7 @@
 ;; The program runs inside the loop of env-sdl, which emits, once per
 ;; frame of exactly 1/60 s:
 ;;
-;;      :key.dn [key,code]      a key was pressed  (names of SDL: 'A', 'Left')
+;;      :key.dn [key,code]      a key was pressed  (names of SDL: "A", "Left")
 ;;      :key.up [key,code]      a key was released
 ;;      :mouse.motion [x,y]     the mouse moved    (window pixels: the game
 ;;                              pixels are in `eng.mouse()`)
@@ -225,7 +225,7 @@ func rgba (r, g, b, a) {
 
 ;; A color from "#rrggbb".
 func hex (s) {
-    val n = tonumber("0x" ++ string.sub(s, 1))
+    val n = xto.number("0x" ++ vector.slice(s, 1))
     (n << 8) | 0xFF
 }
 
@@ -288,11 +288,11 @@ func draw_image (img, x, y, r, sx, sy, color) {
 pin VOLUME = [ sfx=0.5, music=0.5 ]
 
 ;; A sound of the original by file name, with its tag, as `Sound(...)`.
-func sound (file, tag) {
+func sound (file, kind) {
     val p = ASSETS ++ "sounds/" ++ file
     val i = `:number eg_snd(eg_cstr($p))`
     assert(i >= 0, "sound : " ++ file)
-    :Sound [ i=i, kind=(tag || :sfx) ]
+    :Sound [ i=i, kind=(kind || :sfx) ]
 }
 
 ;; Plays a sound, as `sound:play{pitch=, volume=}`: an instance.
@@ -326,11 +326,13 @@ func sound_len (snd) {
 
 ;; With SNX_TRACE=1, the program prints events in the format of the trace
 ;; of the original (`tools/bench/bench.lua`): tick, event, details.
-val TRACE = os.getenv("SNX_TRACE") != nil
+val TRACE = os.getenv("SNX_TRACE") !? nil
 
 func trace (ev, details) {
     if TRACE {
-        print(eng.tick() ++ "\t" ++ ev ++ "\t" ++ (details || "-"))
+        ;; a name (a character, a passive) is traced with no colon
+        val d = if details ?? :tag => xto.string(details, true) => (details || "-")
+        print(xto.string(eng.tick()) ++ "\t" ++ ev ++ "\t" ++ d)
     }
 }
 

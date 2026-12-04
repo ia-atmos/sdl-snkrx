@@ -28,7 +28,7 @@ func seeker_push (e, f, r, contact) {
     val n = ifs {
         e.boss && (e.level % 25 == 0) => 0.7
         e.boss => 0.2
-        e.elite == "tank" => 0.7
+        e.elite == :tank => 0.7
         else => 1
     }
     set e.push_force = n*f
@@ -73,19 +73,19 @@ task Seeker (A, e, fx, shots) {
     }
     set e.color = ELITE_COLORS@(e.boss || e.elite) || colors.red@0
     ;; the passives against the enemies (`enemies.lua:242-254`)
-    set e.vulnerable = passives.lv(passives.level(A, "vulnerability"), 1.1, 1.2, 1.3)
-    if passives.level(A, "temporal_chains") {
+    set e.vulnerable = passives.lv(passives.level(A, :vulnerability), 1.1, 1.2, 1.3)
+    if passives.level(A, :temporal_chains) {
         set e.temporal_chains_mvspd_m = 0.9      ;; 0.9 at every level, as the original
     }
     unit.stats(e, true, A.ng)
-    if e.elite == "tank" {
+    if e.elite == :tank {
         ;; the tank has more hp (`enemies.lua:204`)
         set e.buff_hp_m = 1.25 + 0.1*e.level + 0.4*(A.ng || 0)
         unit.stats(e, false, A.ng)
         set e.hp = e.max_hp
     }
-    val intimidation = passives.level(A, "intimidation")
-    if intimidation && !e.boss && (e.elite != "tank") {
+    val intimidation = passives.level(A, :intimidation)
+    if intimidation && !e.boss && (e.elite != :tank) {
         set e.buff_hp_m = passives.lv(intimidation, 0.9, 0.8, 0.7)
         unit.stats(e, false, A.ng)
         set e.hp = e.max_hp
@@ -110,10 +110,10 @@ task Seeker (A, e, fx, shots) {
             eng.play(snd.buff1, [pitch=random.float(0.65, 0.75), volume=0.25])
             match c.kind {
                 :launcher => spawn @curses LauncherCurse(e, c)
-                :jester => spawn @curses act.Cursed(e, "jester", [ lvl3=c.a1, ref=c.a2 ], c.duration)
-                :bane => spawn @curses act.Cursed(e, "bane", [ lvl3=c.a1, ref=c.a2 ], c.duration)
-                :infestor => spawn @curses act.Cursed(e, "infested", [ n=c.a1, dmg=c.a2, ref=c.a3 ], c.duration)
-                :silencer => spawn @curses act.Cursed(e, "silenced", true, c.duration)
+                :jester => spawn @curses act.Cursed(e, :jester, [ lvl3=c.a1, ref=c.a2 ], c.duration)
+                :bane => spawn @curses act.Cursed(e, :bane, [ lvl3=c.a1, ref=c.a2 ], c.duration)
+                :infestor => spawn @curses act.Cursed(e, :infested, [ n=c.a1, dmg=c.a2, ref=c.a3 ], c.duration)
+                :silencer => spawn @curses act.Cursed(e, :silenced, true, c.duration)
                 :usurer => {
                     if c.a1 {
                         set e.usurer_count = (e.usurer_count || 0) + 1
@@ -128,7 +128,7 @@ task Seeker (A, e, fx, shots) {
                 }
             }
             ;; the passives on a curse
-            val wd = passives.level(A, "whispers_of_doom")
+            val wd = passives.level(A, :whispers_of_doom)
             if wd {
                 set e.doom = (e.doom || 0) + 1
                 if e.doom == passives.lv(wd, 4, 3, 2) {
@@ -138,7 +138,7 @@ task Seeker (A, e, fx, shots) {
                     eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
                 }
             }
-            val hx = passives.level(A, "hextouch")
+            val hx = passives.level(A, :hextouch)
             if hx {
                 act.dot(e, passives.lv(hx, 10, 15, 20)*leader_dot(A)*(A.chronomancer_dot || 1), 3)
             }
@@ -146,12 +146,12 @@ task Seeker (A, e, fx, shots) {
     }
     spawn {
         loop t on :Taunt until it.to == e {
-            spawn @curses act.Cursed(e, "taunted", t.by, 4s)
+            spawn @curses act.Cursed(e, :taunted, t.by, 4s)
         }
     }
     spawn {
         loop t on :Stun until it.to == e {
-            spawn @curses TimedField(e, "stunned", true, false, t.d)
+            spawn @curses TimedField(e, :stunned, true, false, t.d)
         }
     }
     spawn {
@@ -221,7 +221,7 @@ task Seeker (A, e, fx, shots) {
                 var crit = 1
                 if strike {
                     spawn @fxs Strikes(A, e, h, fx)
-                    val cs = passives.level(A, "critical_strike")
+                    val cs = passives.level(A, :critical_strike)
                     if cs && random.bool(passives.lv(cs, 5, 10, 15)) {
                         set crit = 2
                         spawn @fx CritFx(e, fx)
@@ -234,20 +234,20 @@ task Seeker (A, e, fx, shots) {
                 set e.hp = math.min(e.hp - dmg, e.max_hp)
                 set A.damage_dealt += dmg
                 if strike {
-                    val ns = passives.level(A, "noxious_strike")
+                    val ns = passives.level(A, :noxious_strike)
                     if ns && random.bool(passives.lv(ns, 8, 16, 24)) {
                         act.dot(e, 0.6*dmg*leader_dot(A)*(A.chronomancer_dot || 1), 3)
                     }
-                    if passives.level(A, "burning_strike") && random.bool(15) {
+                    if passives.level(A, :burning_strike) && random.bool(15) {
                         act.dot(e, 0.6*dmg*leader_dot(A)*(A.chronomancer_dot || 1), 3, colors.red@0)
                     }
                 }
                 if h.dot {
                     ;; a damage over time lowers its defense and its speed for 1s
-                    spawn @fxs act.Cursed(e, "seeping_def_m", passives.lv(passives.level(A, "seeping"), 0.85, 0.75, 0.65, 1), 1s)
-                    spawn @fxs act.Cursed(e, "deceleration_mvspd_m", passives.lv(passives.level(A, "deceleration"), 0.85, 0.75, 0.65, 1), 1s)
+                    spawn @fxs act.Cursed(e, :seeping_def_m, passives.lv(passives.level(A, :seeping), 0.85, 0.75, 0.65, 1), 1s)
+                    spawn @fxs act.Cursed(e, :deceleration_mvspd_m, passives.lv(passives.level(A, :deceleration), 0.85, 0.75, 0.65, 1), 1s)
                 }
-                val cull = passives.level(A, "culling_strike")
+                val cull = passives.level(A, :culling_strike)
                 if e.boss && cull && (e.hp <= (e.max_hp*passives.lv(cull, 0.1, 0.2, 0.3))) {
                     set e.hp = 0
                 }
@@ -268,7 +268,7 @@ task Seeker (A, e, fx, shots) {
             set e.r = phys.body_angle(e.b)
             set e.buff_def_a = match (A.cl && A.cl.mage) { 2 => -30 ; 1 => -15 ; else => 0 }
             set e.buff_mvspd_m = e.boost * (e.slowed || 1) * (e.temporal_chains_mvspd_m || 1) *
-                (if e.elite == "tank" => 0.35 => 1) * (e.deceleration_mvspd_m && e.deceleration_mvspd_m.v || 1)
+                (if e.elite == :tank => 0.35 => 1) * (e.deceleration_mvspd_m && e.deceleration_mvspd_m.v || 1)
             set e.buff_def_m = e.seeping_def_m && e.seeping_def_m.v || 1
             unit.stats(e, false, A.ng)
             set st.max_v = e.max_v
@@ -378,7 +378,7 @@ task Seeker (A, e, fx, shots) {
     }
 
     ;; death, as the end of `Seeker:hit`
-    eng.trace("enemy.die", e.boss || e.elite || "seeker")
+    eng.trace("enemy.die", e.boss || e.elite || :seeker)
     ;; the curses act on death
     if last && last.pyrod {
         val d = last.pyrod
@@ -428,17 +428,17 @@ task Seeker (A, e, fx, shots) {
         eng.play(snd.magic_die1, [pitch=random.float(0.95, 1.05), volume=0.5])
     }
     val quiet = e.silenced || e.stunned         ;; no last act
-    if (e.elite == "speed_booster") && !quiet {
+    if (e.elite == :speed_booster) && !quiet {
         spawn @fx elite.BoostAround(A, e, nil, 3, fx)
     }
-    if (e.elite == "spawner") && !quiet {
+    if (e.elite == :spawner) && !quiet {
         eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.35])
         loop in random.int(5, 8) {
             spawn @shots elite.EnemyCritter(A, e.x, e.y, random.float(0, 2*math.pi), 10 + 0.1*e.level, 2*e.dmg,
                 last && last.projectile, fx)
         }
     }
-    if (e.elite == "exploder") && !quiet {
+    if (e.elite == :exploder) && !quiet {
         eng.play(snd.mine1, [pitch=random.float(0.95, 1.05), volume=0.5])
         spawn @shots elite.ExploderMine(A, e.x, e.y, e, fx, shots)
     }
@@ -500,7 +500,7 @@ task CritFx (e, fx) {
 ;; The strikes on a hit, before its damage: kinetic (a push), stunning
 ;; (a stun), silencing (a silence).
 task Strikes (A, e, h, fx) {
-    val ks = passives.level(A, "kinetic_strike")
+    val ks = passives.level(A, :kinetic_strike)
     if ks && random.bool(passives.lv(ks, 10, 20, 30)) {
         var cx, cy = 0, 0
         loop _, u in A.units {
@@ -510,29 +510,29 @@ task Strikes (A, e, h, fx) {
         val n = math.max(#A.units, 1)
         act.push(e, random.float(30, 60), if h.projectile => h.projectile.r => math.atan2(e.y - cy/n, e.x - cx/n))
     }
-    val ss = passives.level(A, "stunning_strike")
+    val ss = passives.level(A, :stunning_strike)
     if ss && random.bool(passives.lv(ss, 8, 16, 24)) {
         act.stun(e, 2s)
     }
-    val sl = passives.level(A, "silencing_strike")
+    val sl = passives.level(A, :silencing_strike)
     if sl && random.bool(passives.lv(sl, 8, 16, 24)) {
-        await act.Cursed(e, "silenced", true, 4s)
+        await act.Cursed(e, :silenced, true, 4s)
     }
 }
 
 ;; A pushed enemy against a wall (`Seeker:on_collision_enter`).
 task PushedOnWall (A, e, fx, shots) {
-    if passives.level(A, "heavy_impact") {
+    if passives.level(A, :heavy_impact) {
         act.hit(e, e.push_force, [from_enemy=true])
     }
-    if passives.level(A, "tremor") {
+    if passives.level(A, :tremor) {
         vfx.shake(2, 0.5)
         eng.play(snd.earth1, [pitch=random.float(0.95, 1.05), volume=0.5])
         val l = A.units@0
         spawn @fx attack.Area(A, [x=e.x, y=e.y, r=e.r, w=0.75*e.push_force*(l && l.area_size_m || 1), color=colors.yellow@0,
                            dmg=e.push_force/2, parent=l || e], fx)
     }
-    if passives.level(A, "fracture") {
+    if passives.level(A, :fracture) {
         eng.play(snd.earth2, [pitch=random.float(0.95, 1.05), volume=0.5])
         loop i in 6 {
             spawn @shots attack.Projectile(A, [x=e.x, y=e.y, color=colors.red@0, r=i*math.pi/3, v=200, dmg=30,
@@ -545,29 +545,29 @@ task PushedOnWall (A, e, fx, shots) {
 ;; barrage, infesting critters, gold (lucky strike), a healing orb.
 task DeathPassives (A, e, fx, shots) {
     val l = A.units@0
-    if passives.level(A, "ceremonial_dagger") && l {
+    if passives.level(A, :ceremonial_dagger) && l {
         eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
         spawn @fx vfx.HitCircle(e.x, e.y, [rs=6])
         val r = random.float(0, 2*math.pi)
         spawn @shots attack.Projectile(A, [x=e.x + 8*math.cos(r), y=e.y + 8*math.sin(r), v=250, r=r, color=colors.red@0,
-            dmg=e.max_hp, homing=true, character="jester", parent=l], fx)
+            dmg=e.max_hp, homing=true, character=:jester, parent=l], fx)
     }
-    val hb = passives.level(A, "homing_barrage")
+    val hb = passives.level(A, :homing_barrage)
     if hb && l && random.bool(passives.lv(hb, 8, 16, 24)) {
         val t = attack.closest_enemy(A, l.x, l.y, 128)
         spawn @shots attack.Barrage(A, l, if t => act.angle_to(l, t.x, t.y) => l.r, 4, [homing=true], fx, shots)
     }
-    val is = passives.level(A, "infesting_strike")
+    val is = passives.level(A, :infesting_strike)
     if is && l && random.bool(passives.lv(is, 10, 20, 30)) {
         eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
         loop in 2 {
             spawn @shots summons.Critter(A, e.x, e.y, random.float(0, 2*math.pi), 5, l.dmg, l, fx)
         }
     }
-    if passives.level(A, "lucky_strike") && random.bool(8) {
+    if passives.level(A, :lucky_strike) && random.bool(8) {
         spawn @shots summons.Gold(A, e.x, e.y, fx, shots)
     }
-    if passives.level(A, "healing_strike") && random.bool(8) {
+    if passives.level(A, :healing_strike) && random.bool(8) {
         spawn @shots summons.HealingOrb(A, e.x, e.y, fx)
     }
 }

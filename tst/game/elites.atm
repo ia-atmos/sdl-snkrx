@@ -13,13 +13,13 @@ spawn input.Input()
 spawn snake.SlowMotion()
 
 pin run = [ level=6, loop=0, gold=3, units=[
-    ["vagrant", 3], ["archer", 3], ["wizard", 3], ["swordsman", 3], ["cleric", 3],
+    [:vagrant, 3], [:archer, 3], [:wizard, 3], [:swordsman, 3], [:cleric, 3],
 ] ]
 pin A = arena.new_arena(6)
 set A.run = run
 spawn arena.Arena(A, [
-    [120, 80, 6, "speed_booster"], [360, 80, 6, "exploder"], [120, 200, 6, "shooter"],
-    [360, 200, 6, "headbutter"], [240, 70, 6, nil, "speed_booster"], [200, 100, 6], [280, 100, 6],
+    [120, 80, 6, :speed_booster], [360, 80, 6, :exploder], [120, 200, 6, :shooter],
+    [360, 200, 6, :headbutter], [240, 70, 6, nil, :speed_booster], [200, 100, 6], [280, 100, 6],
 ])
 val e = await :goto
-print(eng.tick(), e.screen)
+print(eng.tick(), xto.string(e.screen, true))

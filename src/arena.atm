@@ -185,13 +185,13 @@ task Arena (A, enemies) {
             await 1s
             pin ps = []
             loop _, u in A.units {
-                if classes.has_class(u, "psyker") {
+                if classes.has_class(u, :psyker) {
                     set ps@+ = u
                 }
             }
             pin orb = \(u) {
                 [ x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg@0, v=200,
-                  dmg=u.dmg, character="psyker", parent=u ]
+                  dmg=u.dmg, character=:psyker, parent=u ]
             }
             loop _, u in ps {
                 spawn @shots attack.Projectile(A, orb(u), effects)
@@ -199,7 +199,7 @@ task Arena (A, enemies) {
             loop in (match A.cl.psyker { 2 => 4 ; 1 => 2 ; else => 0 }) {
                 spawn @shots attack.Projectile(A, orb(random.table(if #ps > 0 => ps => A.units)), effects)
             }
-            loop in passives.lv(passives.level(A, "psyker_orbs"), 1, 2, 4, 0) {
+            loop in passives.lv(passives.level(A, :psyker_orbs), 1, 2, 4, 0) {
                 spawn @shots attack.Projectile(A, orb(random.table(if #ps > 0 => ps => A.units)), effects)
             }
         }

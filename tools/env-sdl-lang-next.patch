@@ -1,0 +1,370 @@
+From 6b87853b0e1c50a74b03923bc74600a31371e3a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 17:16:32 +0000
+Subject: [PATCH] lang-next: tags for keys and events in the C door, quotes,
+ keep, xto.*
+
+---
+ doc/api.md           | 10 +++++-----
+ env.atm              | 37 +++++++++++++++++++------------------
+ exs/rocks/battle.atm | 16 ++++++++--------
+ exs/rocks/game.atm   | 12 ++++++------
+ tst/key.atm          |  2 +-
+ tst/keys.atm         |  2 +-
+ tst/minus-t.atm      |  8 ++++----
+ tst/raw.atm          |  6 +++---
+ tst/softdoor.atm     |  4 ++--
+ 9 files changed, 49 insertions(+), 48 deletions(-)
+
+diff --git a/doc/api.md b/doc/api.md
+index 5b33607..e2a3013 100644
+--- a/doc/api.md
++++ b/doc/api.md
+@@ -104,7 +104,7 @@ The events:
+ | `:frame` | `n`, `us` | once per frame |
+ | `:draw` | | once per frame, with a window |
+ 
+-- `key` is the name of the key (`'A'`, `'Return'`, `'Left Shift'`), and
++- `key` is the name of the key (`"A"`, `"Return"`, `"Left Shift"`), and
+   `code` the name of its scancode: the key at that place of a US
+   keyboard. They differ on other layouts.
+ - `button`: `:left`, `:middle`, `:right`, or the number of another
+@@ -133,7 +133,7 @@ sdl.window [title=, width=, height=, logical=[w,h], fps=, fixed=,
+ 
+ Opens the window. With no window, there is no `:draw`.
+ 
+-- `title`, `width`, `height`: default `'Atmos'`, 640, 480.
++- `title`, `width`, `height`: default `"Atmos"`, 640, 480.
+ - `logical`: the size that the program draws in, scaled to the window.
+ - `fps`: the cap of frames per second, less the time spent in the frame
+   (default 60; 0, no cap: frames as fast as they go). The time of a
+@@ -168,7 +168,7 @@ test mode, the window keeps its size.
+ 
+ | Function | |
+ |---|---|
+-| `sdl.image(path [,raw])` | an image from a file, or `nil` |
++| `sdl.image(path [,keep])` | an image from a file, or `nil` |
+ | `sdl.size(img)` | its width and its height (0, 0 if not an image) |
+ | `sdl.draw(img, x, y)` | the whole image at a position |
+ | `sdl.part(img, sx,sy,sw,sh, x,y [,alpha])` | a part of an image at a position, with an alpha from 0 to 255 (default 255) |
+@@ -180,7 +180,7 @@ test mode, the window keeps its size.
+ 
+ An image keeps the pixels of its file in a surface. With the renderer,
+ a texture is made from it at its first draw. In the software path, it
+-is converted to ARGB8888 at its first draw, unless `raw` keeps the
++is converted to ARGB8888 at its first draw, unless `keep` keeps the
+ format of the file: a blit with alpha gives other pixels in each
+ format.
+ 
+@@ -235,7 +235,7 @@ whose file exists is a value that plays nothing.
+ ```
+ sdl.clock(0)                ;; pauses what awaits the clock
+ loop e on :frame {          ;; and goes on with the frames
+-    if sdl.key('Left') {
++    if sdl.key("Left") {
+         set x = x - 1
+     }
+ }
+diff --git a/env.atm b/env.atm
+index 0da8f29..8e93591 100644
+--- a/env.atm
++++ b/env.atm
+@@ -15,7 +15,7 @@
+ ;;      :quit                       the window was closed (the program
+ ;;                                  terminates)
+ ;;      :key.dn [key=,code=]        a key was pressed: the name of the key
+-;;                                  ('A', 'Return', ...), and the name of
++;;                                  ("A", "Return", ...), and the name of
+ ;;                                  its scancode, the key at that place
+ ;;                                  of a US keyboard
+ ;;      :key.up [key=,code=]        a key was released
+@@ -193,7 +193,7 @@ static double sdl_fld (AVal t, const char* k, double def) {
+     if (t.type != A_TAB) {
+         return def;
+     }
+-    AVal key = a_strz(k);
++    AVal key = a_tagz(k);
+     AVal v = a_tab_get(A_TAB_OF(t), key);
+     a_dec(key);
+     return a_isnum(v) ? a_dbl(v) : def;
+@@ -204,7 +204,7 @@ static const char* sdl_str (AVal t, const char* k, const char* def) {
+     if (t.type != A_TAB) {
+         return def;
+     }
+-    AVal key = a_strz(k);
++    AVal key = a_tagz(k);
+     AVal v = a_tab_get(A_TAB_OF(t), key);
+     a_dec(key);
+     return (v.type == A_STR) ? A_STR_OF(v)->s : def;
+@@ -264,10 +264,10 @@ static void sdl_window (AVal t) {
+     int h = (int) sdl_fld(t, "height", 480);
+     int fps = (int) sdl_fld(t, "fps", 60);
+     SDL_FPS = (fps > 0) ? fps : 0;
+-    AVal k = a_strz("fixed");
++    AVal k = a_tagz("fixed");
+     SDL_FIXED = a_truthy(sdl_get(t, k));
+     a_dec(k);
+-    k = a_strz("logical");
++    k = a_tagz("logical");
+     AVal lg = sdl_get(t, k);
+     a_dec(k);
+     SDL_LW = sdl_int(sdl_get(lg, a_int(0)), 0);
+@@ -291,21 +291,21 @@ static void sdl_window (AVal t) {
+         exit(1);
+     }
+     // the passes of drawing: the tags of a vector, or "draw"
+-    k = a_strz("passes");
++    k = a_tagz("passes");
+     AVal ps = sdl_get(t, k);
+     a_dec(k);
+     for (int i=0; i<7; i++) {
+         AVal p = sdl_get(ps, a_int(i));
+-        if (p.type != A_STR) {
++        if (!a_istext(p)) {
+             break;
+         }
+         SDL_PASSES[i] = strdup(A_STR_OF(p)->s);
+     }
+-    k = a_strz("clear");
++    k = a_tagz("clear");
+     AVal cl = sdl_get(t, k);
+     a_dec(k);
+     SDL_CLEAR = (cl.type == A_NIL) || a_truthy(cl);
+-    k = a_strz("software");
++    k = a_tagz("software");
+     int soft = a_truthy(sdl_get(t, k));
+     a_dec(k);
+     if (soft) {
+@@ -815,7 +815,7 @@ typedef struct {
+ // Emits the tag alone (`f` is NULL), or a table with the tag and the
+ // fields.
+ static AStatus sdl_emit_f (const char* tag, const SDL_Fields* f) {
+-    AVal t = a_strz(tag);
++    AVal t = a_tagz(tag);
+     if (f == NULL) {
+         AStatus st = atm_emit(t);
+         a_dec(t);
+@@ -825,8 +825,9 @@ static AStatus sdl_emit_f (const char* tag, const SDL_Fields* f) {
+     a_tag(evt, t);
+     for (int i=0; i<2; i++) {
+         if (f->sk[i] != NULL) {
+-            AVal k = a_strz(f->sk[i]);
+-            AVal v = a_strz(f->sv[i]);
++            // the name of a key is a string; a button is a tag
++            AVal k = a_tagz(f->sk[i]);
++            AVal v = strcmp(f->sk[i], SDL_FLD_BUTTON) ? a_strz(f->sv[i]) : a_tagz(f->sv[i]);
+             a_setindex(evt, k, v);
+             a_dec(k);
+             a_dec(v);
+@@ -834,7 +835,7 @@ static AStatus sdl_emit_f (const char* tag, const SDL_Fields* f) {
+     }
+     for (int i=0; i<3; i++) {
+         if (f->nk[i] != NULL) {
+-            AVal k = a_strz(f->nk[i]);
++            AVal k = a_tagz(f->nk[i]);
+             a_setindex(evt, k, a_int(f->nv[i]));
+             a_dec(k);
+         }
+@@ -1211,12 +1212,12 @@ pin sdl = [
+         `sdl_window($t);`
+     },
+ 
+-    ;; sdl.image(path [,raw]): an image, or nil; in the software path,
++    ;; sdl.image(path [,keep]): an image, or nil; in the software path,
+     ;; its pixels are converted to ARGB8888 at its first draw, unless
+-    ;; `raw` keeps the format of the file (a blit with alpha gives other
++    ;; `keep` keeps the format of the file (a blit with alpha gives other
+     ;; pixels in each format)
+-    image = func (path, raw) {
+-        `:value sdl_image($path, a_truthy($raw))`
++    image = func (path, keep) {
++        `:value sdl_image($path, a_truthy($keep))`
+     },
+ 
+     ;; sdl.size(img): the width and the height of an image
+@@ -1346,7 +1347,7 @@ pin sdl = [
+     },
+ 
+     ;; sdl.key(name): whether a key is pressed, by the name of the key
+-    ;; ('A', 'Left Shift') or of its scancode
++    ;; ("A", "Left Shift") or of its scancode
+     key = func (name) {
+         `:boolean sdl_key($name)`
+     },
+diff --git a/exs/rocks/battle.atm b/exs/rocks/battle.atm
+index 6c244e2..d8aa67d 100644
+--- a/exs/rocks/battle.atm
++++ b/exs/rocks/battle.atm
+@@ -10,9 +10,9 @@ val V = [
+         tag = :L,
+         pos = base.PP(10, 50),      ;; x,y initial position
+         ctl = [                     ;; key controls
+-            move  = [ l='A', r='D', u='W', d='S'],
++            move  = [ l="A", r="D", u="W", d="S"],
+             frame = [ l=0, r=1, u=2, d=3 ],
+-            shot  = 'Left Shift',
++            shot  = "Left Shift",
+         ],
+         lim = [ x1=0, x2=base.W/2 ], ;; x limits (half of screen)
+         shot = [ tag=:l, x=1 ],     ;; shot tag, x direction
+@@ -22,9 +22,9 @@ val V = [
+         tag = :R,
+         pos = base.PP(90, 50),
+         ctl = [
+-            move = [ l='Left', r='Right', u='Up', d='Down' ],
++            move = [ l="Left", r="Right", u="Up", d="Down" ],
+             frame = [ l=1, r=0, u=2, d=3 ],
+-            shot = 'Right Shift',
++            shot = "Right Shift",
+         ],
+         lim = [ x1=base.W/2, x2=base.W ],
+         shot = [ tag=:r, x= -1 ],
+@@ -82,12 +82,12 @@ task Battle () {
+                 ;; `watching`, also terminating the current battle.
+                 ;;;
+ 
+-                val ts = [] ++ ships ++ shots_l ++ shots_r ++ meteors
++                val objs = [] ++ ships ++ shots_l ++ shots_r ++ meteors
+ 
+-                ;; check valid collisions within `ts` and emit 'collided'
++                ;; check valid collisions within `objs` and emit 'collided'
+                 ;; (ignore ship 'R'/'r' shot, ship 'L'/'l' shot, 'M'/'M' meteors)
+-                loop _,t1 in ts {
+-                    loop _,t2 in ts {
++                loop _,t1 in objs {
++                    loop _,t2 in objs {
+                         val no = (
+                             (t1 == t2) ||
+                             ((t1.pub.tag==:R) && (t2.pub.tag==:r)) ||
+diff --git a/exs/rocks/game.atm b/exs/rocks/game.atm
+index f9b4e10..8b6a29b 100644
+--- a/exs/rocks/game.atm
++++ b/exs/rocks/game.atm
+@@ -14,7 +14,7 @@ task Game (seed) {
+         width  = W,
+         height = H,
+     ]
+-    math.randomseed(tonumber(seed) || os.time())
++    math.randomseed(xto.number(seed) || os.time())
+ 
+     spawn {    ;; BACKGROUND
+         ;;;
+@@ -41,8 +41,8 @@ task Game (seed) {
+         val l = base.PP(10, 90)
+         val r = base.PP(90, 90)
+         loop on :draw {
+-            base.write(tostring(points.L), l)
+-            base.write(tostring(points.R), r)
++            base.write(xto.string(points.L), l)
++            base.write(xto.string(points.R), r)
+         }
+     }
+ 
+@@ -55,7 +55,7 @@ task Game (seed) {
+     ;;;
+     loop {
+         ;; ENTER-TO-START
+-        watching :key.dn [key='Return'] {
++        watching :key.dn [key="Return"] {
+             ;;;
+             ;; Spawns the blinking message, and awaits a :Return press.
+             ;;;
+@@ -84,7 +84,7 @@ task Game (seed) {
+         ;;  * awaits 'P' to unmute the battle
+         spawn {
+             loop {
+-                await :key.dn [key='P']
++                await :key.dn [key="P"]
+                 mute b(true)
+                 spawn {
+                     pin tex = sdl.image("imgs/pause.png") --> assert
+@@ -94,7 +94,7 @@ task Game (seed) {
+                         sdl.draw(tex, pt.x - (w/2), pt.y - (h/2))
+                     }
+                 }
+-                await :key.dn [key='P']
++                await :key.dn [key="P"]
+                 mute b(false)
+             }
+         }
+diff --git a/tst/key.atm b/tst/key.atm
+index 1ba7016..068d6fe 100644
+--- a/tst/key.atm
++++ b/tst/key.atm
+@@ -4,5 +4,5 @@
+ sdl.window [title="key", width=20, height=20]
+ 
+ loop e on :frame {
+-    print(e.n, sdl.key('A'), sdl.key('Left Shift'), sdl.key('LShift'), sdl.key('Nothing'), sdl.key(nil))
++    print(e.n, sdl.key("A"), sdl.key("Left Shift"), sdl.key("LShift"), sdl.key("Nothing"), sdl.key(nil))
+ }
+diff --git a/tst/keys.atm b/tst/keys.atm
+index d6c797b..54ef0e8 100644
+--- a/tst/keys.atm
++++ b/tst/keys.atm
+@@ -19,6 +19,6 @@ spawn {
+         print(frame, :up, e.key, e.code)
+     }
+ }
+-await :key.dn [key='Left']
++await :key.dn [key="Left"]
+ print(frame, :left)
+ await false
+diff --git a/tst/minus-t.atm b/tst/minus-t.atm
+index 775802e..bbe5efe 100644
+--- a/tst/minus-t.atm
++++ b/tst/minus-t.atm
+@@ -11,12 +11,12 @@ test {
+     pin snd = sdl.sound("../exs/rocks/snds/shot.wav")
+     print(:sound, type(snd), sdl.play(snd), sdl.music("../exs/rocks/snds/start.wav"))
+ 
+-    sdl.test.key('A', true)
++    sdl.test.key("A", true)
+     sdl.test.mouse(3, 2)
+-    print(:key, sdl.key('A'), sdl.key('B'))
++    print(:key, sdl.key("A"), sdl.key("B"))
+     print(:mouse, sdl.mouse())
+-    sdl.test.key('A', false)
+-    print(:key, sdl.key('A'))
++    sdl.test.key("A", false)
++    print(:key, sdl.key("A"))
+ 
+     spawn {
+         loop on :draw {
+diff --git a/tst/raw.atm b/tst/raw.atm
+index 3d2bcc5..0b66882 100644
+--- a/tst/raw.atm
++++ b/tst/raw.atm
+@@ -5,11 +5,11 @@
+ sdl.window [title="raw", width=4, height=2, software=true]
+ 
+ pin cvt = sdl.image("res/alpha.png")
+-pin raw = sdl.image("res/alpha.png", true)
+-print(sdl.size(cvt), sdl.size(raw))
++pin kept = sdl.image("res/alpha.png", true)
++print(sdl.size(cvt), sdl.size(kept))
+ 
+ loop on :draw {
+     sdl.fill(0x2040A0FF, 0, 0, 4, 2)
+     sdl.draw(cvt, 0, 0)
+-    sdl.draw(raw, 0, 1)
++    sdl.draw(kept, 0, 1)
+ }
+diff --git a/tst/softdoor.atm b/tst/softdoor.atm
+index 2a96281..948bb62 100644
+--- a/tst/softdoor.atm
++++ b/tst/softdoor.atm
+@@ -8,8 +8,8 @@
+ sdl.window [title="softdoor", width=16, height=8, logical=[8,4], software=true]
+ 
+ pin img = sdl.image("res/quad.png")
+-pin raw = sdl.image("res/quad.png", true)
++pin kept = sdl.image("res/quad.png", true)
+ print(:argb, `:boolean sdl_sfc($img)->format->format == SDL_PIXELFORMAT_ARGB8888`)
+-print(:raw, `:boolean sdl_sfc($raw)->format->format == SDL_PIXELFORMAT_ARGB8888`)
++print(:raw, `:boolean sdl_sfc($kept)->format->format == SDL_PIXELFORMAT_ARGB8888`)
+ 
+ print(:logical, `:number ({ int w, h; SDL_RenderGetLogicalSize(sdl_ren(), &w, &h); w; })`, `:number ({ int w, h; SDL_RenderGetLogicalSize(sdl_ren(), &w, &h); h; })`)
+-- 
+2.43.0
+

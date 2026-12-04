@@ -26,7 +26,7 @@ func spring_of (t) {
 }
 
 task Button (owner, id, x, y, label, opts) {
-    val fg_color = opts && opts.fg_color || :bg10
+    val fg_color = opts && opts.fg_color || "bg10"
     val bg_color = opts && opts.bg_color || colors.bg
     val w = opts && opts.w || (eng.text_width(shared.pixul_font, label) + 8)
     val h = shared.pixul_font.h + 4

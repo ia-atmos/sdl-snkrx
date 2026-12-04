@@ -28,7 +28,7 @@ mkdir -p ext
 # those of env-sdl on its branch `import-mod` (6592ee8, not yet merged
 # on its main); a name is declared once in a block and its inner
 # blocks (56abc1b, atmos-lang#178/#179)
-ATMOS_REV=e5f79c7
+ATMOS_REV=5eb03ba    # branch lang-next of ia-atmos/lang
 ENVSDL_REV=e120e2d
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
@@ -42,6 +42,9 @@ if [ ! -d ext/env-sdl ]; then
     git clone -q https://github.com/ia-atmos/env-sdl ext/env-sdl
 fi
 (cd ext/env-sdl && git fetch -q origin && git checkout -q "$ENVSDL_REV")
+# lang-next: env-sdl's fixes for the new language, not yet in its repository
+(cd ext/env-sdl && git apply --check ../../tools/env-sdl-lang-next.patch 2>/dev/null \
+    && git apply ../../tools/env-sdl-lang-next.patch || true)
 
 if [ ! -d ext/box2d ]; then
     git clone -q --depth 1 -b "$BOX2D_REV" https://github.com/erincatto/box2d ext/box2d

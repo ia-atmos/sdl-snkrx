@@ -5,6 +5,8 @@
 --   a Color is an integer 0xRRGGBBAA (rounded as `rgba` of the port);
 --   a table of scalars with keys 1..n is a vector, from index 0;
 --   any other table keeps its keys (numbers as `@n=`, strings as fields);
+--   a name of the original (of a character, a class, a color, an elite,
+--   a boss, an item) is a tag (`:name`), and any other string a string;
 --   a function of a level (descriptions) is called for levels 1 to 3;
 --   numeric keys above 150 are left out (the loops past level 150).
 
@@ -28,6 +30,19 @@ local function keys (...)
   return pairs(ks)
 end
 
+-- A name, dumped as a tag, and a list of names.
+local TAG = {}
+local function tag (s)
+  if s == nil then return nil end
+  return setmetatable({ s }, TAG)
+end
+local function tags (t)
+  if t == nil then return nil end
+  local out = {}
+  for i, v in ipairs(t) do out[i] = tag(v) end
+  return out
+end
+
 local function groups ()
   local chars = {}
   for k in keys(character_names, character_colors, character_color_strings, character_classes,
@@ -35,8 +50,8 @@ local function groups ()
                  character_effect_names_gray, character_effect_descriptions,
                  character_effect_descriptions_gray, character_tiers) do
     chars[k] = {
-      name = character_names[k], color = character_colors[k], color_string = character_color_strings[k],
-      classes = character_classes[k], class_string = character_class_strings[k],
+      name = character_names[k], color = character_colors[k], color_string = tag(character_color_strings[k]),
+      classes = tags(character_classes[k]), class_string = character_class_strings[k],
       description = character_descriptions[k],
       effect_name = character_effect_names[k], effect_name_gray = character_effect_names_gray[k],
       effect_description = character_effect_descriptions[k],
@@ -49,7 +64,7 @@ local function groups ()
   local classes = {}
   for k in keys(class_colors, class_color_strings, class_stat_multipliers, class_descriptions) do
     classes[k] = {
-      color = class_colors[k], color_string = class_color_strings[k],
+      color = class_colors[k], color_string = tag(class_color_strings[k]),
       stat_multipliers = class_stat_multipliers[k], description = class_descriptions[k],
     }
   end
@@ -64,18 +79,20 @@ local function groups ()
   for l = 1, 150 do
     levels[l] = {
       tier_weights = level_to_tier_weights[l], gold = level_to_gold_gained[l],
-      elite_weights = level_to_elite_spawn_weights[l], elite_types = level_to_elite_spawn_types[l],
-      boss = level_to_boss[l],
+      elite_weights = level_to_elite_spawn_weights[l], elite_types = tags(level_to_elite_spawn_types[l]),
+      boss = tag(level_to_boss[l]),
     }
   end
+  local tiers = {}
+  for k, cs in pairs(tier_to_characters) do tiers[k] = tags(cs) end
   return {
     { 'CLASSES', classes, true },
     { 'CHARACTERS', chars, true },
-    { 'TIER_CHARACTERS', tier_to_characters },
+    { 'TIER_CHARACTERS', tiers },
     { 'PASSIVES', passives, true },
     { 'LEVELS', levels },
     { 'SHOP_ODDS', level_to_shop_odds },
-    { 'UNLEVELLABLE_ITEMS', unlevellable_items },
+    { 'UNLEVELLABLE_ITEMS', tags(unlevellable_items) },
   }
 end
 
@@ -96,7 +113,7 @@ end
 
 local function scalar (v)
   local t = type(v)
-  return t == 'number' or t == 'string' or t == 'boolean'
+  return t == 'number' or t == 'string' or t == 'boolean' or getmetatable(v) == TAG
 end
 
 local dump
@@ -129,6 +146,7 @@ dump = function (v, ind, by_lvl)
     end
     return '[' .. table.concat(out, ', ') .. ']'
   elseif t == 'table' then
+    if getmetatable(v) == TAG then return ':' .. v[1] end
     if v.r and v.g and v.b and getmetatable(v) == Color then return color(v) end
     local n = #v
     local count = 0

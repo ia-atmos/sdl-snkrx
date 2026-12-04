@@ -101,7 +101,7 @@ task ShopButton (owner, id, x, y, look, lines) {
                     par :any {
                         await info.InfoText(W/2, H/2 - 45, lines())
                     } with {
-                        await :mouse.button.dn until lines()@(0).text != k
+                        await :mouse.button.dn until lines()@(0).text !? k
                     }
                 }
             } else {
@@ -165,7 +165,7 @@ task ShopCard (shop, i, x, y, character, units) {
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s, is)
     val cost = data.CHARACTERS@character.tier
-    val name = shared.shop_text("[" ++ data.CHARACTERS@character.color_string ++ "]" ++ string.lower(data.CHARACTERS@character.name))
+    val name = shared.shop_text("[" ++ xto.string(data.CHARACTERS@character.color_string, true) ++ "]" ++ string.lower(data.CHARACTERS@character.name))
     val ramp = colors.RAMPS@(data.CHARACTERS@character.color_string)
     val color = data.CHARACTERS@character.color
     pin cs = []
@@ -183,7 +183,7 @@ task ShopCard (shop, i, x, y, character, units) {
             eng.pop()
             eng.push(x, y - 26, 0, is.x)
             eng.rect(x, y - 33, 14, 14, 3, 3, color)
-            eng.print_centered(shared.pixul_font, tostring(cost), x + 0.5, y - 31, 0, 1, 1, ramp@(-5))
+            eng.print_centered(shared.pixul_font, xto.string(cost), x + 0.5, y - 31, 0, 1, 1, ramp@(-5))
             text.draw(name, x, y - 16)
             eng.pop()
         }
@@ -319,19 +319,19 @@ task CharacterPart (shop, row, x, u, copy, sc) {
                 val gy = math.max(40, math.min(my, 40 + (row.n - 1)*19))
                 eng.push(x, gy, 0, if copy => (sc || 1)*s.x => 1)
                 eng.rect(x, gy, 14, 14, 3, 3, colors.bg@5)
-                eng.print_centered(shared.pixul_font, tostring(level), x + 0.5, gy + 2, 0, 1, 1, colors.bg@10)
+                eng.print_centered(shared.pixul_font, xto.string(level), x + 0.5, gy + 2, 0, 1, 1, colors.bg@10)
                 eng.pop()
             } else {
                 eng.push(x, y(), 0, (sc || 1)*s.x)
                 eng.rect(x, y(), 14, 14, 3, 3, if lit => colors.bg@10 => data.CHARACTERS@c.color)
-                eng.print_centered(shared.pixul_font, tostring(level), x + 0.5, y() + 2, 0, 1, 1, if lit => colors.bg@5 => ramp@(-5))
+                eng.print_centered(shared.pixul_font, xto.string(level), x + 0.5, y() + 2, 0, 1, 1, if lit => colors.bg@5 => ramp@(-5))
                 eng.pop()
             }
         }
     }
     spawn {
         loop e on :Shop.highlight {
-            if X.in(e.class, data.CHARACTERS@c.classes) {
+            if xis.in(e.class, data.CHARACTERS@c.classes) {
                 set lit = e.on
                 anim.spring_pull(s, if e.on => 0.2 => 0.05, 200, 10)
             }
@@ -460,7 +460,7 @@ task ItemCard (shop, i, x, y, p, sc) {
     spawn anim.UISprings(s)
     val w = if shop => 40 => 30
     val h = if shop => 50 => 45
-    val fixed = X.in(p.passive, data.UNLEVELLABLE_ITEMS)
+    val fixed = xis.in(p.passive, data.UNLEVELLABLE_ITEMS)
     var selected = false
     spawn {
         loop on :draw {
@@ -535,9 +535,10 @@ task Build (run, iy) {
     spawn @ps shared.Text2(40, 20, text.new([ [text="[wavy_mid, fg]your build", font=shared.pixul_font, alignment=:center] ]))
     loop i, u in run.units {
         val c = classes.unit_character(u)
+        val name = xto.string(c, true)
         spawn @ps CharacterPart(nil, [ i=i, n=#run.units ], 20, u)
-        spawn @ps shared.Text2(20 + 14 + eng.text_width(shared.pixul_font, c)/2, 40 + i*19,
-                        text.new([ [text="[" ++ data.CHARACTERS@c.color_string ++ "]" ++ c, font=shared.pixul_font, alignment=:left] ]))
+        spawn @ps shared.Text2(20 + 14 + eng.text_width(shared.pixul_font, name)/2, 40 + i*19,
+                        text.new([ [text="[" ++ xto.string(data.CHARACTERS@c.color_string, true) ++ "]" ++ name, font=shared.pixul_font, alignment=:left] ]))
     }
     loop i, p in run.passives || [] {
         spawn @ps ItemCard(nil, i, 120 + i*30, iy, p, 0.75)
@@ -688,10 +689,10 @@ task ShopMain (run, shop) {
     pin fx = tasks()
 
     ;; the texts
-    pin gold_text = [ t=shared.shop_text("[wavy_mid, fg]shop [fg]- gold: [yellow]" ++ tostring(run.gold)) ]
+    pin gold_text = [ t=shared.shop_text("[wavy_mid, fg]shop [fg]- gold: [yellow]" ++ xto.string(run.gold)) ]
     pin party_text = [ t=nil ]
     pin set_party_text = func () {
-        set party_text.t = shared.shop_text("[wavy_mid, fg]party " ++ tostring(#run.units) ++ "/" ++ tostring(max_units(run)))
+        set party_text.t = shared.shop_text("[wavy_mid, fg]party " ++ xto.string(#run.units) ++ "/" ++ xto.string(max_units(run)))
     }
     set_party_text()
     val elite = ifs {
@@ -699,7 +700,7 @@ task ShopMain (run, shop) {
         ((run.level - 25*run.loop) % 3) == 0 => " (hard)"
         else => ""
     }
-    val level_text = shared.shop_text("[fg]Lv." ++ tostring(run.level) ++ elite)
+    val level_text = shared.shop_text("[fg]Lv." ++ xto.string(run.level) ++ elite)
     spawn {
         loop on :draw {
             text.draw(shared.shop_text("[wavy_mid, fg]items"), 32, 145)
@@ -713,7 +714,7 @@ task ShopMain (run, shop) {
     pin nudges = tasks()
     spawn {
         loop on :Shop.gold {
-            set gold_text.t = text.new([ [text="[wavy_mid, fg]shop [fg]- [fg, nudge_down]gold: [yellow, nudge_down]" ++ tostring(run.gold),
+            set gold_text.t = text.new([ [text="[wavy_mid, fg]shop [fg]- [fg, nudge_down]gold: [yellow, nudge_down]" ++ xto.string(run.gold),
                                       font=shared.pixul_font, alignment=:center] ])
             spawn @nudges text.NudgeDown(gold_text.t)
         }
@@ -773,7 +774,7 @@ task ShopMain (run, shop) {
         [ w=(if run.locked => 44 => 32), h=16, out=(if run.locked => "[fgm5]" => "[bg10]") ++ t,
           over="[fgm5]" ++ t, color=(if run.locked => colors.fg@0 => colors.bg@1) ] })
     spawn @bs ShopButton(task, :level, W/2, 18, \{
-        [ w=16, h=16, out="[bg10]" ++ tostring(run.shop_level), over="[fgm5]" ++ tostring(run.shop_level),
+        [ w=16, h=16, out="[bg10]" ++ xto.string(run.shop_level), over="[fgm5]" ++ xto.string(run.shop_level),
           color=colors.bg@1, xp=[max_xp(run.shop_level), run.shop_xp] ] },
         \{ info.of_shop_level(run.shop_level, run.shop_xp) })
     spawn @bs ShopButton(task, :go, W - 90, H - 20, \{
@@ -823,7 +824,7 @@ task ShopMain (run, shop) {
         }
         val buy = ifs {
             e ?? :Shop.buy => e.i
-            (e ?? :key.dn) && X.in(e.key, ["1", "2", "3"]) => tonumber(e.key) - 1
+            (e ?? :key.dn) && xis.in(e.key, ["1", "2", "3"]) => xto.number(e.key) - 1
             else => nil
         }
         val but = (e ?? :Button.click) && e.but || 1
@@ -836,7 +837,7 @@ task ShopMain (run, shop) {
                     :max_level => emit @:task :Message [ slot=:buy,
                         lines=info.line("[fg]this unit has already reached max level") ]
                     :max_units => emit @:task :Message [ slot=:buy,
-                        lines=info.line("[fg]maximum number of units [yellow](" ++ tostring(max_units(run)) ++ ") [fg]reached") ]
+                        lines=info.line("[fg]maximum number of units [yellow](" ++ xto.string(max_units(run)) ++ ") [fg]reached") ]
                 }
                 if ok == true {
                     eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
@@ -965,7 +966,7 @@ task ShopMain (run, shop) {
                     eng.play(snd.ui_transition1, [pitch=random.float(0.95, 1.05), volume=0.5])
                     emit @:global :goto [ screen=:arena, x=W - 90, y=H - 20,
                         color=data.CHARACTERS@((random.table(run.units)).character).color,
-                        text="[wavy, bg]level " ++ tostring(run.level) ++ "/" ++ tostring(25*(run.loop + 1)) ]
+                        text="[wavy, bg]level " ++ xto.string(run.level) ++ "/" ++ xto.string(25*(run.loop + 1)) ]
                     await false
                 }
             }

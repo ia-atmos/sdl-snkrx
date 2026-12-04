@@ -64,8 +64,8 @@ func trigger (w, t1, t2) {
 ;; field `b` is set to the body. The world keeps the record, which may
 ;; come fresh (it is then owned by the world, with the block of `w`), and
 ;; returns it.
-func body (w, rec, kind, x, y, tag, shape) {
-    val t = w.tags@tag
+func body (w, rec, kind, x, y, group, shape) {
+    val t = w.tags@group
     val k = match kind { :static => 0 ; :kinematic => 1 ; else => 2 }
     val b = `:number pw_body(eg_int($k), eg_dbl($x), eg_dbl($y))`
     val cat  = t.cat
@@ -100,7 +100,7 @@ func body (w, rec, kind, x, y, tag, shape) {
         }
     }
     set rec.b = b
-    set rec.tag = tag
+    tag(rec, group)
     set w.objs@b = rec
     w.objs@b
 }
@@ -179,8 +179,7 @@ func step (w, dt) {
 
 ;; A table with a tag.
 func tagged (t, tab) {
-    set tab.tag = t
-    tab
+    tag(tab, t)
 }
 
 [

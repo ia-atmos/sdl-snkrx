@@ -129,7 +129,7 @@ func damage (u, dmg) {
 
 ;; For the benchmark: SNX_STRESS=n more seekers when an arena starts, and
 ;; the units take no damage (as SNKRX_STRESS in the bench of the original).
-val STRESS = tonumber(os.getenv("SNX_STRESS") || "")
+val STRESS = xto.number(os.getenv("SNX_STRESS") || "")
 
 [
     buffs_reset=buffs_reset, stats=stats, damage=damage, STRESS=STRESS,

@@ -35,13 +35,13 @@ loop st_ on :step {
     steer.wander(ws, 50, 100, 20)
     phys.step(w, us/1000000)
     if eng.tick() % 60 == 0 {
-        pin out = [eng.tick()]
+        pin out = [xto.string(eng.tick())]
         loop _, r in rs {
             set out@+ = f(r.x) ++ "," ++ f(r.y)
         }
         val x, y = phys.body_pos(wr.b)
         set out@+ = "wander " ++ f(x) ++ "," ++ f(y)
-        print(string.join(out, "  "))
+        print(vector.join(out, "  "))
     }
     until eng.tick() == 240
 }

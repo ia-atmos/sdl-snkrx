@@ -46,7 +46,7 @@ func levels (units) {
                 set lv += 1
             }
         }
-        set l@k = if k == "explorer" => math.min(lv, 1) => lv
+        set l@k = if k == :explorer => math.min(lv, 1) => lv
     }
     l
 }
@@ -56,7 +56,7 @@ func classes_of (units) {
     val out = []
     loop _, u in units {
         loop _, c in data.CHARACTERS@(unit_character(u)).classes {
-            if X.nin(c, out) {
+            if !xis.in(c, out) {
                 set out@+ = c
             }
         }
@@ -79,7 +79,7 @@ func active_sets (units) {
 ;; Whether a unit is of a class.
 func has_class (u, c) {
     val ch = data.CHARACTERS@(unit_character(u))     ;; nil for a summon
-    ch && X.in(c, ch.classes)
+    ch && xis.in(c, ch.classes)
 }
 
 [

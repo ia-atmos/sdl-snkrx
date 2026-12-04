@@ -10,9 +10,9 @@ phys.trigger(w, :projectile, :enemy)
 
 pin f = \(v) { string.format("%.1f", v) }
 
-task Ball (name, x, y, vx, tag, rest) {
+task Ball (name, x, y, vx, group, rest) {
     set pub = [ name=name ]
-    val body = phys.body(w, pub, :dynamic, x, y, tag, [:circle, 4]).b
+    val body = phys.body(w, pub, :dynamic, x, y, group, [:circle, 4]).b
     set :out w.objs@body.task = task     ;; its contacts come to this task
     if rest {
         phys.body_restitution(body, rest)
@@ -24,19 +24,19 @@ task Ball (name, x, y, vx, tag, rest) {
     set pub.report = func () {
         val px, py = phys.body_pos(body)
         val vx2, vy2 = phys.body_vel(body)
-        print(name, f(px), f(py), f(vx2), f(vy2))
+        print(xto.string(name, true), f(px), f(py), f(vx2), f(vy2))
     }
     par {
         loop ev on :collision.enter until it.b == body {
-            print(eng.tick(), name, "collision with", ev.other.name)
+            print(eng.tick(), xto.string(name, true), "collision with", xto.string(ev.other.name, true))
         }
     } with {
         loop ev on :trigger.enter until it.b == body {
-            print(eng.tick(), name, "trigger with", ev.other.name)
+            print(eng.tick(), xto.string(name, true), "trigger with", xto.string(ev.other.name, true))
         }
     } with {
         loop ev on :trigger.exit until it.b == body {
-            print(eng.tick(), name, "trigger exit", ev.other.name)
+            print(eng.tick(), xto.string(name, true), "trigger exit", xto.string(ev.other.name, true))
         }
     }
 }

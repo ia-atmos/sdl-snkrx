@@ -104,9 +104,9 @@ func dark_text (s) {
     if !STATE.dark_transitions {
         return s
     }
-    val i = string.find(s, ", bg]")
+    val i = vector.find(s, ", bg]")
     if i {
-        string.sub(s, 0, i - 1) ++ ", fg]" ++ string.sub(s, i + 5, #s - 1)
+        vector.slice(s, 0, i - 1) ++ ", fg]" ++ vector.slice(s, i + 5, #s - 1)
     } else {
         s
     }
@@ -146,7 +146,7 @@ task Transition (e) {
                 set t.lines = gold_lines(e.counting, k)
                 loop _, l in t.lines {
                     set l.chars = text.parse(l.text)
-                    set l.raw = string.join(text.loop_chars(l.chars))
+                    set l.raw = vector.join(text.loop_chars(l.chars), "")
                 }
                 text.layout(t)
                 eng.play(random.table([snd.coins1, snd.coins2, snd.coins3]), [pitch=random.float(0.95, 1.05), volume=0.5])
@@ -166,14 +166,14 @@ task Transition (e) {
 ;; The lines of the text of the transition after a level, and the task
 ;; that counts them up, as `Arena:transition`.
 func gold_lines (A, step) {
-    val g = "gold gained: " ++ tostring(if step >= 0 => A.gold_gained => 0) ++ " + " ++ tostring(if step >= 0 => A.gold_picked_up => 0)
-    val i = "interest: " ++ tostring(if step >= 1 => A.interest => 0)
-    val t = "total: " ++ tostring(if step >= 2 => (A.gold_gained + A.interest + A.gold_picked_up) => 0)
-    pin tag = \(k) { if k == step => "[nudge_down, bg]" => "[wavy_lower, bg]" }
+    val g = "gold gained: " ++ xto.string(if step >= 0 => A.gold_gained => 0) ++ " + " ++ xto.string(if step >= 0 => A.gold_picked_up => 0)
+    val i = "interest: " ++ xto.string(if step >= 1 => A.interest => 0)
+    val t = "total: " ++ xto.string(if step >= 2 => (A.gold_gained + A.interest + A.gold_picked_up) => 0)
+    pin mark = \(k) { if k == step => "[nudge_down, bg]" => "[wavy_lower, bg]" }
     [
-        [text=tag(0) ++ g, font=pixul_font, alignment=:center, height_multiplier=1.5],
-        [text=tag(1) ++ i, font=pixul_font, alignment=:center, height_multiplier=1.5],
-        [text=tag(2) ++ t, font=pixul_font, alignment=:center],
+        [text=mark(0) ++ g, font=pixul_font, alignment=:center, height_multiplier=1.5],
+        [text=mark(1) ++ i, font=pixul_font, alignment=:center, height_multiplier=1.5],
+        [text=mark(2) ++ t, font=pixul_font, alignment=:center],
     ]
 }
 
@@ -215,13 +215,15 @@ task Modal () {
     }
 }
 
-;; A text, made once for each string.
+;; A text, made once for each string (by its contents: a string is a
+;; key by identity, a tag by its name).
 pin SHOP_TEXTS = []
 func shop_text (s) {
-    if !SHOP_TEXTS@s {
-        set SHOP_TEXTS@s = text.new([ [text=s, font=pixul_font, alignment=:center] ])
+    val k = xto.tag(s, true)
+    if !SHOP_TEXTS@k {
+        set SHOP_TEXTS@k = text.new([ [text=s, font=pixul_font, alignment=:center] ])
     }
-    SHOP_TEXTS@s
+    SHOP_TEXTS@k
 }
 
 [

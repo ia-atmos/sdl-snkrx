@@ -15,10 +15,10 @@ spawn vfx.Camera()
 spawn input.Input()
 spawn snake.SlowMotion()
 
-val L = tonumber(os.getenv("SNX_LEVEL") || "1")
-pin run = [ level=L, loop=0, gold=3, units=[["sentry", 1]] ]
+val L = xto.number(os.getenv("SNX_LEVEL") || "1")
+pin run = [ level=L, loop=0, gold=3, units=[[:sentry, 1]] ]
 pin A = arena.new_arena(L)
 set A.run = run
 spawn arena.Arena(A)
 val e = await :goto
-print(eng.tick(), e.screen, run.gold)
+print(eng.tick(), xto.string(e.screen, true), run.gold)

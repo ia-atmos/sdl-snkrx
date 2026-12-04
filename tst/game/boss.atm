@@ -13,10 +13,10 @@ spawn input.Input()
 spawn snake.SlowMotion()
 
 pin run = [ level=6, loop=0, gold=3, units=[
-    ["vagrant", 3], ["archer", 3], ["wizard", 3], ["swordsman", 3], ["scout", 3], ["cleric", 3],
+    [:vagrant, 3], [:archer, 3], [:wizard, 3], [:swordsman, 3], [:scout, 3], [:cleric, 3],
 ] ]
 pin A = arena.new_arena(6)
 set A.run = run
 spawn arena.Arena(A)
 val e = await :goto
-print(eng.tick(), e.screen, run.gold)
+print(eng.tick(), xto.string(e.screen, true), run.gold)

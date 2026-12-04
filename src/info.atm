@@ -112,9 +112,10 @@ task Messages (slot, x, y, real) {
 
 ;;; THE TEXTS ;;;
 
-;; As `string:capitalize`: the first letter in upper case.
-func capitalize (s) {
-    string.upper(string.sub(s, 0, 0)) ++ string.sub(s, 1)
+;; As `string:capitalize`: the name of a tag, its first letter in upper case.
+func capitalize (name) {
+    val s = xto.string(name, true)
+    string.upper(vector.slice(s, 0, 0)) ++ vector.slice(s, 1)
 }
 
 ;; A unit of the party (`CharacterPart:on_mouse_enter`), or of a shop
@@ -124,9 +125,9 @@ func capitalize (s) {
 func of_character (c, level, price, cost) {
     val lv3 = level == 3
     val head = if cost
-        => "[" ++ data.CHARACTERS@c.color_string ++ "]" ++ capitalize(c) ++ "[fg] - cost: [yellow]" ++ tostring(cost)
-        => "[" ++ data.CHARACTERS@c.color_string ++ "]" ++ capitalize(c) ++ "[fg] - [yellow]Lv." ++ tostring(level) ++
-           "[fg], tier [yellow]" ++ tostring(data.CHARACTERS@c.tier) ++ "[fg] - sells for [yellow]" ++ tostring(price)
+        => "[" ++ xto.string(data.CHARACTERS@c.color_string, true) ++ "]" ++ capitalize(c) ++ "[fg] - cost: [yellow]" ++ xto.string(cost)
+        => "[" ++ xto.string(data.CHARACTERS@c.color_string, true) ++ "]" ++ capitalize(c) ++ "[fg] - [yellow]Lv." ++ xto.string(level) ++
+           "[fg], tier [yellow]" ++ xto.string(data.CHARACTERS@c.tier) ++ "[fg] - sells for [yellow]" ++ xto.string(price)
     [
         [text=head, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text="[fg]Classes: " ++ data.CHARACTERS@c.class_string, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
@@ -143,10 +144,10 @@ func of_character (c, level, price, cost) {
 ;; experience, cost, and price when it may level up; and what it does.
 func of_item (p, fixed) {
     val head = if (p.level == 3) || fixed
-        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ tostring(p.level)
-        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ tostring(p.level) ++ "[fg], XP: [yellow]" ++
-           tostring(p.xp) ++ "/" ++ tostring(match p.level { 1 => 2 ; 2 => 3 ; else => 0 }) ++
-           "[fg], +1 XP cost: [yellow]5[fg], sells for: [yellow]" ++ tostring(match p.level { 1 => 10 ; 2 => 20 ; else => 30 })
+        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ xto.string(p.level)
+        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ xto.string(p.level) ++ "[fg], XP: [yellow]" ++
+           xto.string(p.xp) ++ "/" ++ xto.string(match p.level { 1 => 2 ; 2 => 3 ; else => 0 }) ++
+           "[fg], +1 XP cost: [yellow]5[fg], sells for: [yellow]" ++ xto.string(match p.level { 1 => 10 ; 2 => 20 ; else => 30 })
     [
         [text=head, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text=data.PASSIVES@(p.passive).description_level@(p.level), font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
@@ -172,18 +173,18 @@ func class_info_level (class, units) {
 ;; the conjurer keeps its name, and the third set does not count.
 func of_class (class, units, tut) {
     val lv = if tut => math.min(class_info_level(class, units), 2) => class_info_level(class, units)
-    val name = if (class == "conjurer") && !tut => "Builder" => capitalize(class)
+    val name = if (class == :conjurer) && !tut => "Builder" => capitalize(class)
     ;; the level 0 is as the level 3 of a class of two sets: all gray
     val desc = ifs {
         lv > 0 => data.CLASSES@class.description@lv
-        class == "sorcerer" => do {
+        class == :sorcerer => do {
             val d = data.CLASSES@class.description@(3)
-            string.join(string.split(d, "[yellow]"), "[light_bg]")
+            vector.join(vector.split(d, "[yellow]"), "[light_bg]")
         }
         else => data.CLASSES@class.description@(3)
     }
     [
-        [text="[" ++ data.CLASSES@class.color_string ++ "]" ++ name ++ "[fg] - owned: [yellow]" ++ tostring(classes.counts(units)@class),
+        [text="[" ++ xto.string(data.CLASSES@class.color_string, true) ++ "]" ++ name ++ "[fg] - owned: [yellow]" ++ xto.string(classes.counts(units)@class),
          font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text=desc, font=shared.pixul_font, alignment=:center],
     ]
@@ -198,22 +199,22 @@ func of_shop_level (level, xp) {
             [text="[yellow]Lv.5[fg] shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.5],
             [text="[bg10]chances of units appearing on the shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
             [text="[yellow]current shop level", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[fg]tier 1: " ++ tostring(o@0) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[green]tier 2: " ++ tostring(o@1) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[blue]tier 3: " ++ tostring(o@2) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[purple]tier 4: " ++ tostring(o@3) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[fg]tier 1: " ++ xto.string(o@0) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[green]tier 2: " ++ xto.string(o@1) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[blue]tier 3: " ++ xto.string(o@2) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[purple]tier 4: " ++ xto.string(o@3) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
         ]
     }
     val n = data.SHOP_ODDS@(level + 1)
     pin row = func (k, c, m) {
         val pad = if o@k < 10 => "  " => ""
-        [text="[" ++ c ++ "]tier " ++ tostring(k + 1) ++ ": " ++ tostring(o@k) ++ "%" ++ pad ++
-              "                                 [" ++ m ++ "]tier " ++ tostring(k + 1) ++ ": " ++ tostring(n@k) ++ "%",
+        [text="[" ++ c ++ "]tier " ++ xto.string(k + 1) ++ ": " ++ xto.string(o@k) ++ "%" ++ pad ++
+              "                                 [" ++ m ++ "]tier " ++ xto.string(k + 1) ++ ": " ++ xto.string(n@k) ++ "%",
          font=shared.pixul_font, alignment=:left, height_multiplier=1.25]
     }
     [
-        [text="[yellow]Lv." ++ tostring(level) ++ "[fg] shop, XP: [yellow]" ++ tostring(xp) ++ "/" ++
-              tostring(match level { 1 => 3 ; 2 => 4 ; 3 => 5 ; else => 6 }) ++ "[fg], +1 XP cost: [yellow]5",
+        [text="[yellow]Lv." ++ xto.string(level) ++ "[fg] shop, XP: [yellow]" ++ xto.string(xp) ++ "/" ++
+              xto.string(match level { 1 => 3 ; 2 => 4 ; 3 => 5 ; else => 6 }) ++ "[fg], +1 XP cost: [yellow]5",
          font=shared.pixul_font, alignment=:center, height_multiplier=1.5],
         [text="[bg10]chances of units appearing on the shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text="[yellow]current shop level                  [fgm10]next shop level", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
@@ -227,7 +228,7 @@ func of_shop_level (level, xp) {
 pin CLASS_IMAGES = do {
     val t = []
     loop k in classes.SETS {
-        set t@k = eng.image(k)
+        set t@k = eng.image(xto.string(k, true))
     }
     t
 }

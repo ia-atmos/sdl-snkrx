@@ -3,7 +3,7 @@
 
 val eng = import "eng.atm"
 
-math.randomseed(tonumber(os.getenv("SNX_SEED") || "") ||
+math.randomseed(xto.number(os.getenv("SNX_SEED") || "") ||
                 (if eng.testing() => 1 => os.time()))
 
 ;; A real in [a,b], as `random:float(a, b)`.

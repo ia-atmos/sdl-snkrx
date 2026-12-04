@@ -23,7 +23,7 @@ val characters = import "characters.atm"
 func mages (A) {
     val out = []
     loop _, u in A.units {
-        if classes.has_class(u, "mage") {
+        if classes.has_class(u, :mage) {
             set out@+ = u
         }
     }
@@ -36,7 +36,7 @@ func mages (A) {
 task Passives (A, fx, shots) {
     pin ps = tasks()
     await 100ms
-    val awakening = passives.level(A, "awakening")
+    val awakening = passives.level(A, :awakening)
     if awakening {
         pin ms = mages(A)
         if #ms > 0 {
@@ -54,13 +54,13 @@ task Passives (A, fx, shots) {
     val enchanters = do {
         var n = 0
         loop _, u in A.units {
-            if classes.has_class(u, "enchanter") {
+            if classes.has_class(u, :enchanter) {
                 set n += 1
             }
         }
         n
     }
-    val reinforce = passives.level(A, "reinforce")
+    val reinforce = passives.level(A, :reinforce)
     if reinforce && (enchanters > 0) {
         loop _, u in A.units {
             val v = passives.lv(reinforce, 1.1, 1.2, 1.3, 1)
@@ -69,7 +69,7 @@ task Passives (A, fx, shots) {
             set u.reinforce_aspd_m = v
         }
     }
-    val enchanted = passives.level(A, "enchanted")
+    val enchanted = passives.level(A, :enchanted)
     if enchanted && (enchanters >= 2) {
         ;; every unit does it, so as many units may get it
         loop in #A.units {
@@ -79,23 +79,23 @@ task Passives (A, fx, shots) {
             }
         }
     }
-    val dp = passives.level(A, "divine_punishment")
+    val dp = passives.level(A, :divine_punishment)
     if dp {
         spawn @ps DivinePunishment(A, fx)
     }
-    if passives.level(A, "shoot_5") {
+    if passives.level(A, :shoot_5) {
         spawn @ps Shoot5(A, fx, shots)
     }
-    if passives.level(A, "death_6") {
+    if passives.level(A, :death_6) {
         spawn @ps Death6(A)
     }
-    if passives.level(A, "psycholeak") {
+    if passives.level(A, :psycholeak) {
         spawn @ps Psycholeak(A, fx)
     }
-    if passives.level(A, "divine_blessing") {
+    if passives.level(A, :divine_blessing) {
         spawn @ps DivineBlessing(A, fx)
     }
-    val ouro = passives.level(A, "ouroboros_technique_r")
+    val ouro = passives.level(A, :ouroboros_technique_r)
     if ouro {
         spawn @ps OuroborosR(A, ouro, fx, shots)
     }
@@ -154,7 +154,7 @@ task Psycholeak (A, fx) {
         val u = A.units@0
         if u {
             spawn @fx attack.Projectile(A, [x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg@0,
-                v=200, dmg=u.dmg, character="psyker", parent=u], fx)
+                v=200, dmg=u.dmg, character=:psyker, parent=u], fx)
         }
     }
 }
@@ -200,15 +200,15 @@ task OuroborosR (A, l, fx, shots) {
 ;; warrior (defense every 5s), the unleash of a nuker (area every 1s).
 task UnitPassives (A, u) {
     pin ps = tasks()
-    if u.unwavering_stance && classes.has_class(u, "warrior") {
+    if u.unwavering_stance && classes.has_class(u, :warrior) {
         set u.unwavering_stance_def_m = 1
-        spawn @ps Grows(u, "unwavering_stance_def_m", 5s, passives.lv(u.unwavering_stance, 0.04, 0.08, 0.12))
+        spawn @ps Grows(u, :unwavering_stance_def_m, 5s, passives.lv(u.unwavering_stance, 0.04, 0.08, 0.12))
     }
-    if u.unleash && classes.has_class(u, "nuker") {
+    if u.unleash && classes.has_class(u, :nuker) {
         set u.unleash_area_dmg_m = 1
         set u.unleash_area_size_m = 1
-        spawn @ps Grows(u, "unleash_area_dmg_m", 1s, 0.01)
-        spawn @ps Grows(u, "unleash_area_size_m", 1s, 0.01)
+        spawn @ps Grows(u, :unleash_area_dmg_m, 1s, 0.01)
+        spawn @ps Grows(u, :unleash_area_size_m, 1s, 0.01)
     }
     if u.payback {
         set u.payback_dmg_m = 1

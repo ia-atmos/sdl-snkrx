@@ -73,7 +73,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
             if !invulnerable {
                 spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
                 set c.hp -= 1
-                if passives.level(A, "baneling_burst") {
+                if passives.level(A, :baneling_burst) {
                     set c.hp = 0            ;; it bursts at once
                 }
             }
@@ -117,7 +117,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
                 loop on :step {
                     set c.x, c.y = phys.body_pos(c.b)
                     set c.r = phys.body_angle(c.b)
-                    if !target || X.nin(target, A.enemies) {
+                    if !target || !xis.in(target, A.enemies) {
                         set target = if #A.enemies > 0 => random.table(A.enemies) => nil
                     }
                     steer.update(st)
@@ -144,7 +144,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     spawn @fx vfx.HitCircle(c.x, c.y, [scale_down=true])
     eng.play(random.table([snd.enemy_die1, snd.enemy_die2]), [pitch=random.float(0.9, 1.1), volume=0.5])
     eng.play(snd.critter2, [pitch=random.float(0.95, 1.05), volume=0.2])
-    val bb = passives.level(A, "baneling_burst")
+    val bb = passives.level(A, :baneling_burst)
     if bb {
         vfx.shake(2, 0.5)
         spawn @fx attack.Area(A, [x=c.x, y=c.y, r=c.r, w=parent.area_size_m*24, color=c.color,
@@ -160,7 +160,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
 task Automaton (A, x, y, parent, fx, shots) {
     eng.trace("add", string.format("Automaton %.1f %.1f", x, y))
     val a = phys.body(A.w, [ kind=:automaton, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:automaton,
-              classes=[:sorcerer, :conjurer], color=data.CHARACTERS@("artificer").color, hit=vfx.hfx(1), alive=true ], :dynamic, x, y, :player, [:rect, 8, 8])
+              classes=[:sorcerer, :conjurer], color=data.CHARACTERS.artificer.color, hit=vfx.hfx(1), alive=true ], :dynamic, x, y, :player, [:rect, 8, 8])
     set :out A.w.objs@(a.b).task = task   ;; its contacts come to this task
     unit.stats(a, true, 0)
     defer {
@@ -187,7 +187,7 @@ task Automaton (A, x, y, parent, fx, shots) {
             set a.x, a.y = phys.body_pos(a.b)
             unit.stats(a, false, 0)
             set st.max_v = a.max_v
-            if !target || X.nin(target, A.enemies) {
+            if !target || !xis.in(target, A.enemies) {
                 set target = if #A.enemies > 0 => random.table(A.enemies) => nil
             }
             steer.update(st)
@@ -214,7 +214,7 @@ task Automaton (A, x, y, parent, fx, shots) {
                 val r = act.angle_to(a, e.x, e.y)
                 spawn @fx vfx.HitCircle(a.x + 0.8*8*math.cos(r), a.y + 0.8*8*math.sin(r), [rs=6])
                 spawn @shots attack.Projectile(A, [x=a.x + 1.6*8*math.cos(r), y=a.y + 1.6*8*math.sin(r), v=250, r=r,
-                    color=parent.color, dmg=parent.dmg, character="artificer", parent=parent, level=parent.level], fx)
+                    color=parent.color, dmg=parent.dmg, character=:artificer, parent=parent, level=parent.level], fx)
             }
             if parent.rearm {
                 spawn @fx AutomatonShot(A, a, parent, 250ms, fx, shots)
@@ -230,7 +230,7 @@ task Automaton (A, x, y, parent, fx, shots) {
         eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.2])
         loop i in 12 {
             spawn @shots attack.Projectile(A, [x=a.x, y=a.y, color=a.color, r=i*math.pi/6, v=200, dmg=parent.dmg,
-                character="artificer_death", parent=parent, level=parent.level, pierce=1, ricochet=1], fx)
+                character=:artificer_death, parent=parent, level=parent.level, pierce=1, ricochet=1], fx)
         }
     }
 }
@@ -260,8 +260,8 @@ task Unstable (A, o, parent, k, fx) {
 task Saboteur (A, x, y, parent, crit, fx) {
     eng.trace("add", string.format("Saboteur %.1f %.1f", x, y))
     val o = phys.body(A.w, [ kind=:saboteur, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:player,
-              character="saboteur", classes=data.CHARACTERS@("saboteur").classes,
-              color=data.CHARACTERS@("saboteur").color, hit=vfx.hfx(1) ], :dynamic, x, y, :player, [:rect, 8, 8])
+              character=:saboteur, classes=data.CHARACTERS.saboteur.classes,
+              color=data.CHARACTERS.saboteur.color, hit=vfx.hfx(1) ], :dynamic, x, y, :player, [:rect, 8, 8])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     unit.stats(o, true, 0)
     phys.body_restitution(o.b, 0.5)
@@ -270,7 +270,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
         phys.body_free(A.w, o.b)
     }
     eng.play(random.table([snd.saboteur1, snd.saboteur2, snd.saboteur3]), [pitch=random.float(0.8, 1.2), volume=0.2])
-    val dmg = 2*character_dmg("saboteur", parent.level)
+    val dmg = 2*character_dmg(:saboteur, parent.level)
     spawn anim.Springs(o.hit.s)
     spawn {
         loop on :draw {
@@ -286,7 +286,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
             set o.buff_area_size_m = parent.buff_area_size_m
             set o.buff_area_dmg_m = parent.buff_area_dmg_m
             unit.stats(o, false, 0)
-            if !target || X.nin(target, A.enemies) {
+            if !target || !xis.in(target, A.enemies) {
                 set target = if #A.enemies > 0 => random.table(A.enemies) => nil
             }
             steer.update(st)
@@ -303,7 +303,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
     }
     vfx.shake(4, 0.5)
     spawn @fx attack.Area(A, [x=o.x, y=o.y, r=o.r, w=(if crit => 1.5 => 1)*o.area_size_m*64, color=o.color,
-        dmg=(if crit => 2 => 1)*o.area_dmg_m*dmg*(parent.conjurer_buff_m || 1), character="saboteur", parent=parent], fx)
+        dmg=(if crit => 2 => 1)*o.area_dmg_m*dmg*(parent.conjurer_buff_m || 1), character=:saboteur, parent=parent], fx)
     if parent.construct_instability {
         await 250ms
         await Unstable(A, o, parent, 1, fx)
@@ -320,7 +320,7 @@ task Bomb (A, x, y, parent, fx) {
     }
     eng.play(snd.mine1, [pitch=random.float(0.95, 1.05), volume=0.5])
     val k = if parent.level == 3 => 2 => 1
-    val dmg = 2*character_dmg("bomber", parent.level)
+    val dmg = 2*character_dmg(:bomber, parent.level)
     spawn anim.Springs(o.hit.s)
     spawn {
         loop on :draw {
@@ -490,13 +490,13 @@ task HealingOrb (A, x, y, fx, extra) {
         act.send(low, :Heal [ to=low, amount=0.2*low.max_hp*(low.heal_effect_m || 1) ])
     }
     ;; haste: the units run faster for 4s
-    if passives.level(A, "haste") {
+    if passives.level(A, :haste) {
         loop _, u in A.units {
-            spawn @fx act.Cursed(u, "hasted", eng.tick()/60, 4s)
+            spawn @fx act.Cursed(u, :hasted, eng.tick()/60, 4s)
         }
     }
     ;; divine barrage: the leader shoots five arrows that bounce
-    val db = passives.level(A, "divine_barrage")
+    val db = passives.level(A, :divine_barrage)
     val l = A.units@0
     if db && l && random.bool(passives.lv(db, 20, 40, 60)) {
         spawn @fx attack.Barrage(A, l, l.r, 5, [ricochet=3], fx, fx)
@@ -668,7 +668,7 @@ task ForceField (A, u, fx) {
     }
     par :any {
         loop on :step {
-            until X.nin(u, A.units)
+            until !xis.in(u, A.units)
             set o.x = u.x
             set o.y = u.y
             phys.body_set(o.b, :position, u.x, u.y)
@@ -705,7 +705,7 @@ task ForceField (A, u, fx) {
 func magnet (A, o) {
     set o.x, o.y = phys.body_pos(o.b)
     set o.r = phys.body_angle(o.b)
-    val rs = if passives.level(A, "magnetism") => 56 => 16
+    val rs = if passives.level(A, :magnetism) => 56 => 16
     var n, sx, sy = 0, 0, 0
     loop _, u in A.units {
         if attack.circle_hits(o.x, o.y, rs, u) {
@@ -759,7 +759,7 @@ task Gold (A, x, y, fx, shots) {
     await 500ms
     await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
     set A.gold_picked_up += 1
-    eng.trace("gold", tostring(A.gold_picked_up))
+    eng.trace("gold", xto.string(A.gold_picked_up))
     spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])
     loop in 2 {
         spawn @fx vfx.HitParticle(o.x, o.y, [color=o.color])
@@ -767,7 +767,7 @@ task Gold (A, x, y, fx, shots) {
     eng.play(random.table([snd.gold2, snd.coins1, snd.coins2, snd.coins3]), [pitch=random.float(0.9, 1.1), volume=0.3])
     var th = nil
     loop _, u in A.units {
-        if u.character == "miner" {
+        if u.character == :miner {
             set th = u
         }
     }
@@ -805,7 +805,7 @@ task AutomatonShot (A, a, parent, d, fx, shots) {
         val r = act.angle_to(a, e.x, e.y)
         spawn @fx vfx.HitCircle(a.x + 0.8*8*math.cos(r), a.y + 0.8*8*math.sin(r), [rs=6])
         spawn @shots attack.Projectile(A, [x=a.x + 1.6*8*math.cos(r), y=a.y + 1.6*8*math.sin(r), v=250, r=r,
-            color=parent.color, dmg=parent.dmg, character="artificer", parent=parent, level=parent.level], fx)
+            color=parent.color, dmg=parent.dmg, character=:artificer, parent=parent, level=parent.level], fx)
     }
 }
 

@@ -15,10 +15,10 @@ spawn vfx.Camera()
 spawn snake.SlowMotion()
 spawn input.Input()
 
-pin run = [ level=3, loop=0, gold=10, units=[ [character="vagrant", level=3, reserve=[0, 0]] ],
+pin run = [ level=3, loop=0, gold=10, units=[ [character=:vagrant, level=3, reserve=[0, 0]] ],
             passives=[], pool=passives.pool(), shop_level=1, shop_xp=0 ]
 pin A = arena.new_arena(3)
 set A.run = run
 spawn arena.Arena(A, [ [100, 100, 1] ])
 val e = await :goto
-print(eng.tick(), e.screen, "passives", #run.passives, (run.passives@0).passive, "pool", #run.pool)
+print(eng.tick(), xto.string(e.screen, true), "passives", #run.passives, xto.string((run.passives@0).passive, true), "pool", #run.pool)

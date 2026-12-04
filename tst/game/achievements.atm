@@ -21,8 +21,8 @@ spawn input.Input()
 set STATE.ng = 1
 set STATE.ng_max = 1
 pin run = [ level=25, loop=0, gold=10, passives=[], pool=passives.pool(), shop_level=1, shop_xp=0,
-            units=[ [character="swordsman", level=2, reserve=[0, 0]], [character="barbarian", level=2, reserve=[0, 0]],
-                    [character="juggernaut", level=2, reserve=[0, 0]] ] ]
+            units=[ [character=:swordsman, level=2, reserve=[0, 0]], [character=:barbarian, level=2, reserve=[0, 0]],
+                    [character=:juggernaut, level=2, reserve=[0, 0]] ] ]
 pin A = arena.new_arena(25)
 set A.run = run
 spawn arena.Arena(A, [ [100, 100, 1] ])
@@ -30,13 +30,13 @@ await :goto
 val saved = saves.load("state.atm")
 loop _, a in data.ACHIEVEMENTS {
     if saved.achievements@a {
-        print("achievement_" ++ a, true)
+        print("achievement_" ++ xto.string(a, true), true)
     }
 }
 set STATE.achievements = []
 saves.state_load()
 loop _, a in data.ACHIEVEMENTS {
     if STATE.achievements@a {
-        print("loaded", a)
+        print("loaded", xto.string(a, true))
     }
 }

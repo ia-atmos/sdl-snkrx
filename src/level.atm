@@ -116,7 +116,7 @@ task Waves (A, foes, spawns, fx, shots) {
         await Quiet(A, foes, spawns)
         set A.wave += 1
         until A.wave > A.max_waves
-        eng.trace("wave", tostring(A.wave))
+        eng.trace("wave", xto.string(A.wave))
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
         anim.spring_pull(A.cond2.s, 0.0625)
         await 500ms
@@ -162,10 +162,10 @@ task BossWaves (A, foes, spawns, fx, shots) {
     loop {
         ;; only the boss left, or nobody, and no spawning
         loop on :step {
-            val alive = X.in(boss, A.enemies)
+            val alive = xis.in(boss, A.enemies)
             until (#spawns == 0) && ((alive && (#foes <= 1)) || (!alive && (#foes == 0)))
         }
-        until !X.in(boss, A.enemies)
+        until !xis.in(boss, A.enemies)
         eng.trace("wave", "boss")
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
         anim.spring_pull(A.cond2.s, 0.0625)
@@ -204,7 +204,7 @@ task Hud (A) {
         ifs {
           (A.start_time || 0) > 0 => {
             eng.push(W/2, H/2 - 48, 0, A.cond1.s.x)
-            eng.print_centered(shared.fat_font, tostring(A.start_time), W/2, H/2 - 48, 0, 1, 1,
+            eng.print_centered(shared.fat_font, xto.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
                            if A.cond1.f > 0 => colors.fg@0 => colors.red@0)
             eng.pop()
           }
@@ -217,7 +217,7 @@ task Hud (A) {
             eng.push(A.x2 - 50, A.y1 - 10, 0, A.cond2.s.x)
             eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
             eng.pop()
-            val s = tostring(math.min(A.wave, A.max_waves)) ++ "/" ++ tostring(A.max_waves)
+            val s = xto.string(math.min(A.wave, A.max_waves)) ++ "/" ++ xto.string(A.max_waves)
             eng.push(A.x2 - 25 + eng.text_width(shared.fat_font, s)/2, A.y1 - 8, 0, A.cond1.s.x)
             eng.print_at(shared.fat_font, s, A.x2 - 25, A.y1 - 8, 0, 0.75, 0.75, 0, shared.fat_font.h/2,
                      if A.cond1.f > 0 => colors.fg@0 => colors.yellow@0)
@@ -226,7 +226,7 @@ task Hud (A) {
         }
         ;; the time of the run, as `Arena:draw` with `state.run_timer`
         if STATE.run_timer && A.run && !A.menu {
-            eng.print_centered(shared.fat_font, tostring(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
+            eng.print_centered(shared.fat_font, xto.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
         }
     }
 }
@@ -272,7 +272,7 @@ func gain_gold (A) {
     set A.gold_gained = random.int(r@0, r@1)
     var merchant = false
     loop _, u in A.run.units {
-        if classes.unit_character(u) == "merchant" {
+        if classes.unit_character(u) == :merchant {
             set merchant = true
         }
     }
@@ -299,14 +299,14 @@ task SlowDown (dur) {
 ;; The end of a level that is clear, as `Arena:quit`: the text, the gold,
 ;; the slow motion, and the transition to the shop.
 task Clear (A, ui) {
-    eng.trace("clear", tostring(A.level))
+    eng.trace("clear", xto.string(A.level))
     ;; the boss levels of the first loop (`arena.lua:146-173`)
     match A.level {
-        6 => saves.achieve("speed_booster")
-        12 => saves.achieve("exploder")
-        18 => saves.achieve("swarmer")
-        24 => saves.achieve("forcer")
-        25 => saves.achieve("cluster")
+        6 => saves.achieve(:speed_booster)
+        12 => saves.achieve(:exploder)
+        18 => saves.achieve(:swarmer)
+        24 => saves.achieve(:forcer)
+        25 => saves.achieve(:cluster)
     }
     gain_gold(A)
     ;; the last level of a loop: the game is won
@@ -349,7 +349,7 @@ task Clear (A, ui) {
 ;; the run either loops (harder) or starts again (`Arena:endless`), and
 ;; the credits and the pages on the web are a click away (`WinButtons`).
 task Won (A, ui) {
-    eng.trace("won", tostring(A.level))
+    eng.trace("won", xto.string(A.level))
     eng.cursor(true)
     if STATE.ng == STATE.ng_max {
         set STATE.ng_max += 1
@@ -409,23 +409,23 @@ task Won (A, ui) {
 ;; the units of the level, and all units at level 2 or at level 3.
 func win_achievements (A) {
     if STATE.ng == 2 {
-        saves.achieve("new_game_1")
+        saves.achieve(:new_game_1)
     }
     if STATE.ng == 6 {
-        saves.achieve("new_game_5")
+        saves.achieve(:new_game_5)
     }
     val cl = A.cl || classes.levels(A.run.units)
-    loop _, c in [ ["ranger", "rangers_win"], ["warrior", "warriors_win"], ["mage", "mages_win"],
-                   ["rogue", "rogues_win"], ["healer", "healers_win"], ["enchanter", "enchanters_win"],
-                   ["nuker", "nukers_win"], ["conjurer", "conjurers_win"], ["psyker", "psykers_win"],
-                   ["curser", "cursers_win"], ["forcer", "forcers_win"], ["swarmer", "swarmers_win"],
-                   ["voider", "voiders_win"], ["mercenary", "mercenaries_win"] ] {
+    loop _, c in [ [:ranger, :rangers_win], [:warrior, :warriors_win], [:mage, :mages_win],
+                   [:rogue, :rogues_win], [:healer, :healers_win], [:enchanter, :enchanters_win],
+                   [:nuker, :nukers_win], [:conjurer, :conjurers_win], [:psyker, :psykers_win],
+                   [:curser, :cursers_win], [:forcer, :forcers_win], [:swarmer, :swarmers_win],
+                   [:voider, :voiders_win], [:mercenary, :mercenaries_win] ] {
         if (cl@(c@0) || 0) >= 2 {
             saves.achieve(c@1)
         }
     }
     if (cl.sorcerer || 0) >= 3 {
-        saves.achieve("sorcerers_win")
+        saves.achieve(:sorcerers_win)
     }
     loop _, lv in [2, 3] {
         var all = true
@@ -435,7 +435,7 @@ func win_achievements (A) {
             }
         }
         if all {
-            saves.achieve("level_" ++ tostring(lv) ++ "_win")
+            saves.achieve(xto.tag("level_" ++ xto.string(lv) ++ "_win", true))
         }
     }
 }
@@ -444,7 +444,7 @@ func win_achievements (A) {
 ;; slow motion, the camera back to the center, and after 2s the build,
 ;; the level reached, and a button to restart the run.
 task Died (A, ui) {
-    eng.trace("died", tostring(A.level))
+    eng.trace("died", xto.string(A.level))
     eng.cursor(true)
     saves.save("run.atm", nil)                 ;; as `system.save_run()` in `Arena:die`
     spawn @ui shared.Modal()
@@ -455,13 +455,13 @@ task Died (A, ui) {
     await anim.WaitReal(2)
     spawn @ui shop.Build(A.run, 30)
     spawn @ui shared.Text2(W/2, H/2,
-        text.new([ [text="[wavy_mid, fg]level reached: [wavy_mid, yellow]" ++ tostring(A.level), font=shared.fat_font, alignment=:center] ]), 0.7, 0.7)
+        text.new([ [text="[wavy_mid, fg]level reached: [wavy_mid, yellow]" ++ xto.string(A.level), font=shared.fat_font, alignment=:center] ]), 0.7, 0.7)
     pin bs = tasks()            ;; this task lasts until the next screen
     spawn @bs button.Button(task, :restart, W/2, H/2 + 24, "restart run (r)")
     par :any {
         await :Button.click until it.id == :restart
     } with {
-        await :key.dn until it.key == "R"
+        await :key.dn until it.key ?? "R"
     }
     eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
     eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])

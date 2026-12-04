@@ -56,7 +56,7 @@ task PassiveCard (screen, i, x, y, passive) {
             }
         }
     } with {
-        loop on :key.dn until it.key == tostring(i + 1) {
+        loop on :key.dn until it.key ?? xto.string(i + 1) {
             emit @screen :Passive.pick [ i=i ]
         }
     }
@@ -77,14 +77,14 @@ task ChoosePassive (A, ui) {
     spawn @ui shop.Build(run, H - 30)
     spawn {
         loop on :draw {
-            text.draw(shared.shop_text("[wavy_mid, fg]gold: [yellow]" ++ tostring(run.gold)), W - 40, H - 17)
+            text.draw(shared.shop_text("[wavy_mid, fg]gold: [yellow]" ++ xto.string(run.gold)), W - 40, H - 17)
         }
     }
     pin ms = tasks()
     spawn @ms info.Messages(:reroll, W/2, H/2 + 10, true)
     var free = A.level == 3
     loop _, u in run.units {
-        if (classes.unit_character(u) == "merchant") && (classes.unit_level(u) == 3) {
+        if (classes.unit_character(u) == :merchant) && (classes.unit_level(u) == 3) {
             set free = true
         }
     }

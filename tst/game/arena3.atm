@@ -14,6 +14,6 @@ spawn input.Input()
 spawn snake.SlowMotion()
 
 pin A = arena.new_arena(1)
-set A.run = [ units=[["vagrant", 1], ["swordsman", 1], ["archer", 1]], gold=3 ]
+set A.run = [ units=[[:vagrant, 1], [:swordsman, 1], [:archer, 1]], gold=3 ]
 val r = await arena.Arena(A, [[300, 151, 20], [330, 151, 20], [360, 151, 20], [390, 151, 20]])
 print(eng.tick(), r)

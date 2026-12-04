@@ -14,12 +14,12 @@ spawn vfx.Camera()
 spawn snake.SlowMotion()
 spawn input.Input()
 
-pin run = [ level=1, loop=0, gold=3, units=[ ["vagrant", 1] ], passives=[], pool=[] ]
+pin run = [ level=1, loop=0, gold=3, units=[ [:vagrant, 1] ], passives=[], pool=[] ]
 pin A = arena.new_arena(1)
 set A.run = run
 spawn arena.Arena(A)
 spawn {
-    await :key.dn until it.key == "Escape"
+    await :key.dn until it.key ?? "Escape"
     val t0 = A.time
     await(60, :frame)
     print("paused: game time in 1s of real time", string.format("%.3f", A.time - t0))

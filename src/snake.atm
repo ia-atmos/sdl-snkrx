@@ -97,7 +97,7 @@ task Unit (A, u, fx, shots) {
     ;; the chain infusion of the stormweaver (`chain_infuse`, a tagged timer)
     spawn {
         loop i on :Infuse until it.to == u {
-            spawn @fxs act.Cursed(u, "chain_infused", true, i.d)
+            spawn @fxs act.Cursed(u, :chain_infused, true, i.d)
         }
     }
 
@@ -156,7 +156,7 @@ task Unit (A, u, fx, shots) {
         loop e on :collision.enter until (it.b == u.b) && (it.other.kind == :enemy) {
             val o = e.other
             act.push(o, random.float(25, 35)*(u.knockback_m || 1), act.angle_to(u, o.x, o.y), nil, true)
-            act.hit(o, if (u.character == "vagrant") || (u.character == "psykeeper") => 2*u.dmg => u.dmg)
+            act.hit(o, if (u.character == :vagrant) || (u.character == :psykeeper) => 2*u.dmg => u.dmg)
             if o.headbutting {
                 act.hit(u, (4 + math.floor(o.level/3))*o.dmg)
                 set o.headbutting = false
@@ -184,7 +184,7 @@ task Unit (A, u, fx, shots) {
                 spawn @fxs vfx.HfxUse(u.chp, 0.5)
             }
             val dmg = if unit.STRESS => 0 => math.max(unit.damage(u, e.dmg), 0)
-            if (u.character == "beastmaster") && (u.level == 3) {
+            if (u.character == :beastmaster) && (u.level == 3) {
                 eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
                 loop in 4 {
                     spawn @shots summons.Critter(A, u.x, u.y, random.float(0, 2*math.pi), 20, u.dmg, u, fx)
@@ -194,8 +194,8 @@ task Unit (A, u, fx, shots) {
             eng.play(random.table([snd.player_hit1, snd.player_hit2]), [pitch=random.float(0.95, 1.05), volume=0.5])
             vfx.shake(4, 0.5)
             set A.damage_taken += dmg
-            eng.trace("unit.hit", u.character ++ " " ++ string.format("%.1f", u.hp))
-            if u.character == "psykeeper" {
+            eng.trace("unit.hit", xto.string(u.character, true) ++ " " ++ string.format("%.1f", u.hp))
+            if u.character == :psykeeper {
                 ;; it stores the damage, and turns it into healing orbs
                 set u.stored_heal = (u.stored_heal || 0) + dmg
                 if u.stored_heal > (0.25*u.max_hp) {
@@ -213,12 +213,12 @@ task Unit (A, u, fx, shots) {
                 }
             }
             ;; the passives that react to a hit (`Player:hit`)
-            if u.payback && classes.has_class(u, "enchanter") {
+            if u.payback && classes.has_class(u, :enchanter) {
                 loop _, o in A.units {
                     set o.payback_dmg_m = (o.payback_dmg_m || 1) + passives.lv(u.payback, 0.02, 0.05, 0.08, 0)
                 }
             }
-            if u.unrelenting_stance && classes.has_class(u, "warrior") {
+            if u.unrelenting_stance && classes.has_class(u, :warrior) {
                 loop _, o in A.units {
                     set o.unrelenting_stance_def_m = (o.unrelenting_stance_def_m || 1) + passives.lv(u.unrelenting_stance, 0.02, 0.05, 0.08, 0)
                 }
@@ -392,16 +392,16 @@ task UnitDeathPassives (A, u, fx, shots) {
             eng.play(snd.archer1, [pitch=random.float(0.95, 1.05), volume=0.35])
             spawn @fx vfx.HitCircle(u.x + 0.8*9*math.cos(r), u.y + 0.8*9*math.sin(r), [rs=6])
             spawn @shots attack.Projectile(A, [x=u.x + 1.6*9*math.cos(r), y=u.y + 1.6*9*math.sin(r), v=250, r=r,
-                color=u.color, dmg=u.dmg, parent=u, character="barrage", level=u.level, pierce=1000, ricochet=2], fx)
+                color=u.color, dmg=u.dmg, parent=u, character=:barrage, level=u.level, pierce=1000, ricochet=2], fx)
             set r += math.pi/4
         }
     }
     if u.hardening {
         loop _, o in A.units {
-            spawn @fx characters.TimedBuff(o, "hardening_def_m", 2.5, 3s)
+            spawn @fx characters.TimedBuff(o, :hardening_def_m, 2.5, 3s)
         }
     }
-    if u.annihilation && classes.has_class(u, "voider") {
+    if u.annihilation && classes.has_class(u, :voider) {
         loop _, e in A.enemies {
             act.dot(e, u.dmg*(u.dot_dmg_m || 1)*(A.chronomancer_dot || 1), 3)
         }

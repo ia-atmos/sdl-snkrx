@@ -28,7 +28,7 @@ task TutorialPart (x, y, character, level, list) {
         loop on :draw {
             eng.push(x, y, 0, s.x)
             eng.rect(x, y, 14, 14, 3, 3, data.CHARACTERS@character.color)
-            eng.print_centered(shared.pixul_font, tostring(level), x + 0.5, y + 2, 0, 1, 1, ramp@(-5))
+            eng.print_centered(shared.pixul_font, xto.string(level), x + 0.5, y + 2, 0, 1, 1, ramp@(-5))
             eng.pop()
         }
     }
@@ -37,8 +37,8 @@ task TutorialPart (x, y, character, level, list) {
         (mx >= x - 10) && (mx <= x + 10) && (my >= y - 10) && (my <= y + 10)
     }
     pin lines = info.of_character(character, level)
-    set lines@(0).text = "[" ++ data.CHARACTERS@character.color_string ++ "]" ++ info.capitalize(character) ++
-                         "[fg] - [yellow]Lv." ++ tostring(level)
+    set lines@(0).text = "[" ++ xto.string(data.CHARACTERS@character.color_string, true) ++ "]" ++ info.capitalize(character) ++
+                         "[fg] - [yellow]Lv." ++ xto.string(level)
     loop {
         if !inside() {
             await :mouse.motion until inside()
@@ -81,7 +81,7 @@ task Tutorial () {
     ]))
     loop _, p in [ [34, -30, 1], [54, -30, 1], [74, -30, 1], [34, -10, 2], [54, -10, 2], [74, -10, 2],
                    [114, -30, 2], [114, -10, 3] ] {
-        spawn @ps TutorialPart(W/2 + p@0, H/2 + p@1, "swordsman", p@2, list)
+        spawn @ps TutorialPart(W/2 + p@0, H/2 + p@1, :swordsman, p@2, list)
     }
     pin warriors = func (cs) {
         val us = []
@@ -90,16 +90,16 @@ task Tutorial () {
         }
         us
     }
-    spawn @ps info.ClassIcon(W/2 + 114, H/2 + 18, "warrior", [], nil, anim.spring(1), false, list)
-    spawn @ps info.ClassIcon(W/2 + 134, H/2 + 18, "warrior", warriors(["swordsman", "barbarian", "juggernaut"]), nil, anim.spring(1), false, list)
-    spawn @ps info.ClassIcon(W/2 + 154, H/2 + 18, "warrior",
-        warriors(["swordsman", "barbarian", "juggernaut", "vagrant", "outlaw", "blade"]), nil, anim.spring(1), false, list)
+    spawn @ps info.ClassIcon(W/2 + 114, H/2 + 18, :warrior, [], nil, anim.spring(1), false, list)
+    spawn @ps info.ClassIcon(W/2 + 134, H/2 + 18, :warrior, warriors([:swordsman, :barbarian, :juggernaut]), nil, anim.spring(1), false, list)
+    spawn @ps info.ClassIcon(W/2 + 154, H/2 + 18, :warrior,
+        warriors([:swordsman, :barbarian, :juggernaut, :vagrant, :outlaw, :blade]), nil, anim.spring(1), false, list)
     spawn @ps button.Button(task, :close, W - 20, 20, "x")
     par :any {
         await :Button.click until it.id == :close
         :close
     } with {
-        await :key.dn until it.key == "Escape"
+        await :key.dn until it.key ?? "Escape"
         :escape
     }
 }

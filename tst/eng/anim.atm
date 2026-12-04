@@ -12,7 +12,7 @@ spawn anim.Springs(s)
 spawn {
     loop i in 12 {
         await :frame
-        print(:spring, eng.tick(), f(s.x))
+        print("spring", eng.tick(), f(s.x))
     }
 }
 
@@ -20,6 +20,6 @@ spawn {
 pin o = [ a=0, b=10 ]
 spawn {
     await anim.Tween(0.1, o, [a=1, b=20], anim.cubic_in_out)
-    print(:tween, eng.tick(), f(o.a), f(o.b))
+    print("tween", eng.tick(), f(o.a), f(o.b))
 }
 await 300ms

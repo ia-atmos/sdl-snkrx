@@ -57,7 +57,7 @@ task EnemyProjectile (A, p, fx) {
                     act.hit(o, p.dmg)
                     break (p.x, p.y)
                 }
-                (o.kind == :critter) && passives.level(A, "meat_shield") => {
+                (o.kind == :critter) && passives.level(A, :meat_shield) => {
                     act.hit(o, 1000)
                     break (p.x, p.y)
                 }
@@ -154,17 +154,17 @@ task BoostAround (A, e, max, duration, fx) {
 task EliteAttack (A, e, fx, shots) {
     pin fxs = tasks()
     match e.elite {
-        "speed_booster" => {
+        :speed_booster => {
             await(random.int(16s, 24s))
             act.hit(e, 10000)
             await false
         }
-        "exploder" => {
+        :exploder => {
             await(random.int(16s, 24s))
             act.hit(e, 10000)
             await false
         }
-        "shooter" => {
+        :shooter => {
             await(random.int(2s, 4s))
             set e.aiming += 1
             loop {
@@ -184,7 +184,7 @@ task EliteAttack (A, e, fx, shots) {
                 }
             }
         }
-        "headbutter" => {
+        :headbutter => {
             val o_r, o_g, o_b = eng.comps(colors.orange@0)
             val f_r, f_g, f_b = eng.comps(colors.fg@0)
             pin c = [ r=o_r, g=o_g, b=o_b ]
@@ -242,7 +242,7 @@ task EliteAttack (A, e, fx, shots) {
                 }
             }
         }
-        "tank" => loop {
+        :tank => loop {
             ;; it pushes the closest enemy toward the leader
             await(anim.scale(random.int(3s, 5s), anim.remap(A.ng || 0, 0, 5, 1, 0.75)))
             if !(e.silenced || e.stunned) {
@@ -282,8 +282,8 @@ task SteeringImpulse (st, f, r, s) {
 ;; (6s), changing its color all the time (`enemies.lua:19-160`).
 task BossAttack (A, e, fx, shots) {
     pin fxs = tasks()
-    val d = match e.boss { "speed_booster" => 8 ; "forcer" => 6 ; "randomizer" => 6 ; else => 4 }
-    if e.boss == "randomizer" {
+    val d = match e.boss { :speed_booster => 8 ; :forcer => 6 ; :randomizer => 6 ; else => 4 }
+    if e.boss == :randomizer {
         spawn @fxs Randomize(e)
     }
     loop {
@@ -295,17 +295,17 @@ task BossAttack (A, e, fx, shots) {
             until t > d
         }
         if !(e.silenced || e.stunned) {
-            val k = if e.boss == "randomizer" => random.table(["explode", "swarm", "force", "speed_boost"]) => e.boss
+            val k = if e.boss == :randomizer => random.table([:explode, :swarm, :force, :speed_boost]) => e.boss
             val near = attack.enemies_in_circle(A, e.x, e.y, 128)    ;; given to `Sacrifice`, in the outer pool `fxs`
             match k {
-                "speed_booster" => spawn @fxs BoostAround(A, e, 4, 3 + e.level*0.015 + (A.ng || 0)*0.1, fx)
-                "speed_boost" => spawn @fxs BoostAround(A, e, nil, 3 + e.level*0.015 + (A.ng || 0)*0.1, fx)
-                "forcer" => spawn @fxs ForcerPull(A, e, fx)
-                "force" => spawn @fxs ForceAround(A, e, fx)
-                "swarmer" => spawn @fxs Sacrifice(A, e, others(A, e), :swarm, fx, shots)
-                "swarm" => spawn @fxs Sacrifice(A, e, near, :swarm, fx, shots)
-                "exploder" => spawn @fxs Sacrifice(A, e, others(A, e), :mine, fx, shots)
-                "explode" => spawn @fxs Sacrifice(A, e, near, :burst, fx, shots)
+                :speed_booster => spawn @fxs BoostAround(A, e, 4, 3 + e.level*0.015 + (A.ng || 0)*0.1, fx)
+                :speed_boost => spawn @fxs BoostAround(A, e, nil, 3 + e.level*0.015 + (A.ng || 0)*0.1, fx)
+                :forcer => spawn @fxs ForcerPull(A, e, fx)
+                :force => spawn @fxs ForceAround(A, e, fx)
+                :swarmer => spawn @fxs Sacrifice(A, e, others(A, e), :swarm, fx, shots)
+                :swarm => spawn @fxs Sacrifice(A, e, near, :swarm, fx, shots)
+                :exploder => spawn @fxs Sacrifice(A, e, others(A, e), :mine, fx, shots)
+                :explode => spawn @fxs Sacrifice(A, e, near, :burst, fx, shots)
             }
         }
     }

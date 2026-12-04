@@ -48,18 +48,19 @@ func held_for (a, s) {
     since && ((eng.tick()/60 - since) > s)
 }
 
+;; by the names of the keys (env-sdl sends them as strings: as tags here)
 pin KEY_ACTION = [ A=:left, Left=:left, D=:right, E=:right, S=:right, Right=:right ]
 pin BUT_ACTION = [ left=:left, right=:right ]
 
 task Input () {
     par {
         loop e on :key.dn {
-            val a = KEY_ACTION@(e.key)
+            val a = KEY_ACTION@(xto.tag(e.key, true))
             if a { held_press(a) }
         }
     } with {
         loop e on :key.up {
-            val a = KEY_ACTION@(e.key)
+            val a = KEY_ACTION@(xto.tag(e.key, true))
             if a { held_release(a) }
         }
     } with {

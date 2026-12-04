@@ -35,8 +35,8 @@ task Menu () {
         y = H/2 + 16 + random.float(-48, 48),
         r = random.table([-math.pi/4, math.pi/4, 3*math.pi/4, -3*math.pi/4]),
     ]
-    set A.run = [ units=[["psykino", 1], ["magician", 1], ["bane", 1], ["scout", 1],
-                         ["cannoneer", 1], ["swordsman", 1], ["archer", 1]] ]
+    set A.run = [ units=[[:psykino, 1], [:magician, 1], [:bane, 1], [:scout, 1],
+                         [:cannoneer, 1], [:swordsman, 1], [:archer, 1]] ]
     spawn arena.Arena(A)
 
     ;; everything dimmed under the interface
@@ -70,7 +70,7 @@ task Menu () {
 
     loop {
         val e = await <:Button.click || :key.dn>
-        val id = if e ?? :key.dn => (if e.key == "Escape" => :options => nil) => e.id
+        val id = if e ?? :key.dn => (if e.key ?? "Escape" => :options => nil) => e.id
         match id {
             :arena_run => {
                 eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
