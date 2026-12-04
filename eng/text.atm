@@ -49,7 +49,7 @@ func parse (s) {
         if s@i == '[' {
             val j = vector.find(s, "]", i) --> assert
             set tags = []
-            loop _, name in vector.split(vector.slice(s, i+1, j), ",") {
+            loop _, name in iter.split(s@(i+1, j), ",") {
                 pin t = string.words(name)
                 if #t > 0 {
                     set tags@+ = xto.tag(t@0, true)
@@ -57,7 +57,9 @@ func parse (s) {
             }
             set i = j + 1
         } else {
-            set cs@+ = [ c=vector.slice(s, i, i+1), tags=tags ]
+            ;; a copy, not a slice of `s`: the character goes to C
+            ;; (`eng.text_width`, `eng.print_at`), where a slice has no text
+            set cs@+ = [ c=*"" ++ s@(i, i+1), tags=tags ]
             set i += 1
         }
     }

@@ -104,9 +104,9 @@ func dark_text (s) {
     if !STATE.dark_transitions {
         return s
     }
-    val i = vector.find(s, ", bg]")
+    val i, j = vector.find(s, ", bg]")
     if i {
-        vector.slice(s, 0, i) ++ ", fg]" ++ vector.slice(s, i + 5)
+        s@(0, i) ++ ", fg]" ++ s@(j, +)
     } else {
         s
     }

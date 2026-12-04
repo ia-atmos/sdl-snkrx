@@ -115,7 +115,7 @@ task Messages (slot, x, y, real) {
 ;; As `string:capitalize`: the name of a tag, its first letter in upper case.
 func capitalize (name) {
     val s = xto.string(name, true)
-    string.upper(vector.slice(s, 0, 1)) ++ vector.slice(s, 1)
+    string.upper(s@(0, 1)) ++ s@(1, +)
 }
 
 ;; A unit of the party (`CharacterPart:on_mouse_enter`), or of a shop
