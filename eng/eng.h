@@ -42,7 +42,7 @@ static int           EG_SND  = 0;       // audio is open
 static Uint64        EG_PROF[3];        // SNX_PROFILE: time in logic, draw, render
 static double        EG_MX = 0, EG_MY = 0;  // the mouse at its last event, in game pixels
 
-#include "eng/val.h"                    // eg_int, eg_dbl, eg_cstr
+#include "eng/val.h"                    // eg_int, eg_dbl
 
 static SDL_Color eg_rgba (int64_t c) {
     SDL_Color r = {
