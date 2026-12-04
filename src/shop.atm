@@ -165,7 +165,7 @@ task ShopCard (shop, i, x, y, character, units) {
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s, is)
     val cost = data.CHARACTERS@character.tier
-    val name = shared.shop_text("[" ++ xto.string(data.CHARACTERS@character.color_string, true) ++ "]" ++ string.lower(data.CHARACTERS@character.name))
+    val name = shared.shop_text(string.format("[%s]%s", data.CHARACTERS@character.color_string, string.lower(data.CHARACTERS@character.name)))
     val ramp = colors.RAMPS@(data.CHARACTERS@character.color_string)
     val color = data.CHARACTERS@character.color
     pin cs = []
@@ -538,7 +538,7 @@ task Build (run, iy) {
         val name = xto.string(c, true)
         spawn @ps CharacterPart(nil, [ i=i, n=#run.units ], 20, u)
         spawn @ps shared.Text2(20 + 14 + eng.text_width(shared.pixul_font, name)/2, 40 + i*19,
-                        text.new([ [text="[" ++ xto.string(data.CHARACTERS@c.color_string, true) ++ "]" ++ name, font=shared.pixul_font, alignment=:left] ]))
+                        text.new([ [text=string.format("[%s]%s", data.CHARACTERS@c.color_string, name), font=shared.pixul_font, alignment=:left] ]))
     }
     loop i, p in run.passives || [] {
         spawn @ps ItemCard(nil, i, 120 + i*30, iy, p, 0.75)

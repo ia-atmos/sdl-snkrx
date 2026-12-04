@@ -17,7 +17,7 @@ phys.body_restitution(box, 0.5)
 phys.body_set(box, :fixed_rotation, 1)
 phys.body_set(box, :velocity, 200, 200)
 
-loop i in (1, 30) {
+loop i in (1, 31) {
     phys.step(w, 1/60)
     if i % 5 == 0 {
         val vx, vy = phys.body_vel(box)

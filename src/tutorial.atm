@@ -37,8 +37,8 @@ task TutorialPart (x, y, character, level, list) {
         (mx >= x - 10) && (mx <= x + 10) && (my >= y - 10) && (my <= y + 10)
     }
     pin lines = info.of_character(character, level)
-    set lines@(0).text = "[" ++ xto.string(data.CHARACTERS@character.color_string, true) ++ "]" ++ info.capitalize(character) ++
-                         "[fg] - [yellow]Lv." ++ xto.string(level)
+    set lines@(0).text = string.format("[%s]%s[fg] - [yellow]Lv.%s", data.CHARACTERS@character.color_string,
+                                       info.capitalize(character), level)
     loop {
         if !inside() {
             await :mouse.motion until inside()

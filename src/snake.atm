@@ -194,7 +194,7 @@ task Unit (A, u, fx, shots) {
             eng.play(random.table([snd.player_hit1, snd.player_hit2]), [pitch=random.float(0.95, 1.05), volume=0.5])
             vfx.shake(4, 0.5)
             set A.damage_taken += dmg
-            eng.trace("unit.hit", xto.string(u.character, true) ++ " " ++ string.format("%.1f", u.hp))
+            eng.trace("unit.hit", string.format("%s %.1f", u.character, u.hp))
             if u.character == :psykeeper {
                 ;; it stores the damage, and turns it into healing orbs
                 set u.stored_heal = (u.stored_heal || 0) + dmg

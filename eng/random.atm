@@ -15,7 +15,7 @@ func float (a, b) {
 
 ;; An integer in [a,b], as `random:int(a, b)`.
 func int (a, b) {
-    math.random(a, b)
+    math.random(a, b + 1)
 }
 
 ;; An element of a vector, as `random:table(t)`.
@@ -25,7 +25,7 @@ func table (t) {
 
 ;; True with a chance in percent, as `random:bool(chance)`.
 func bool (chance) {
-    math.random(1, 1000) < 10*(chance || 50)
+    math.random(1, 1001) < 10*(chance || 50)
 }
 
 ;; An index of a vector of weights, as `random:weighted_pick(...)`

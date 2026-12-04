@@ -115,7 +115,7 @@ task Messages (slot, x, y, real) {
 ;; As `string:capitalize`: the name of a tag, its first letter in upper case.
 func capitalize (name) {
     val s = xto.string(name, true)
-    string.upper(vector.slice(s, 0, 0)) ++ vector.slice(s, 1)
+    string.upper(vector.slice(s, 0, 1)) ++ vector.slice(s, 1)
 }
 
 ;; A unit of the party (`CharacterPart:on_mouse_enter`), or of a shop
@@ -125,9 +125,9 @@ func capitalize (name) {
 func of_character (c, level, price, cost) {
     val lv3 = level == 3
     val head = if cost
-        => "[" ++ xto.string(data.CHARACTERS@c.color_string, true) ++ "]" ++ capitalize(c) ++ "[fg] - cost: [yellow]" ++ xto.string(cost)
-        => "[" ++ xto.string(data.CHARACTERS@c.color_string, true) ++ "]" ++ capitalize(c) ++ "[fg] - [yellow]Lv." ++ xto.string(level) ++
-           "[fg], tier [yellow]" ++ xto.string(data.CHARACTERS@c.tier) ++ "[fg] - sells for [yellow]" ++ xto.string(price)
+        => string.format("[%s]%s[fg] - cost: [yellow]%s", data.CHARACTERS@c.color_string, capitalize(c), cost)
+        => string.format("[%s]%s[fg] - [yellow]Lv.%s[fg], tier [yellow]%s[fg] - sells for [yellow]%s",
+                         data.CHARACTERS@c.color_string, capitalize(c), level, data.CHARACTERS@c.tier, price)
     [
         [text=head, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text="[fg]Classes: " ++ data.CHARACTERS@c.class_string, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
@@ -184,7 +184,7 @@ func of_class (class, units, tut) {
         else => data.CLASSES@class.description@(3)
     }
     [
-        [text="[" ++ xto.string(data.CLASSES@class.color_string, true) ++ "]" ++ name ++ "[fg] - owned: [yellow]" ++ xto.string(classes.counts(units)@class),
+        [text=string.format("[%s]%s[fg] - owned: [yellow]%s", data.CLASSES@class.color_string, name, classes.counts(units)@class),
          font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text=desc, font=shared.pixul_font, alignment=:center],
     ]
