@@ -1,4 +1,4 @@
-;; The snake: a leader and its followers, each one a unit, as `Player` of
+import math, string ; ;; The snake: a leader and its followers, each one a unit, as `Player` of
 ;; the original (`player.lua`), without its attacks.
 ;;
 ;; A unit is a task with a record. The records of the snake are in

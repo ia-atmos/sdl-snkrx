@@ -1,4 +1,4 @@
-;; Steering: three bodies that seek the same point while they separate
+import math, string, vector, to ; ;; Steering: three bodies that seek the same point while they separate
 ;; (radius 16), and a body that wanders. Positions every 60 ticks.
 
 val eng = import "../../eng/eng.atm"
@@ -35,7 +35,7 @@ loop st_ on :step {
     steer.wander(ws, 50, 100, 20)
     phys.step(w, us/1000000)
     if eng.tick() % 60 == 0 {
-        pin out = [xto.string(eng.tick())]
+        pin out = [to.string(eng.tick())]
         loop _, r in rs {
             set out@+ = f(r.x) ++ "," ++ f(r.y)
         }

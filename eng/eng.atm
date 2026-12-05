@@ -1,4 +1,4 @@
-;; The engine of the port, in Atmos, over `eng/eng.h` and the SDL
+import math, os, to ; ;; The engine of the port, in Atmos, over `eng/eng.h` and the SDL
 ;; environment `env-sdl` (`ext/env-sdl/env.atm`, see its `doc/api.md`),
 ;; which the program does not import: `main.cfg` names it (`env`), and
 ;; its names (`sdl`) are seen by every module.
@@ -225,7 +225,7 @@ func rgba (r, g, b, a) {
 
 ;; A color from "#rrggbb".
 func hex (s) {
-    val n = xto.number("0x" ++ s@(1, +))
+    val n = to.number("0x" ++ s@(1, +))
     (n << 8) | 0xFF
 }
 
@@ -331,8 +331,8 @@ val TRACE = os.getenv("SNX_TRACE") !? nil
 func trace (ev, details) {
     if TRACE {
         ;; a name (a character, a passive) is traced with no colon
-        val d = if details ?? :tag => xto.string(details, true) => (details || "-")
-        print(xto.string(eng.tick()) ++ "\t" ++ ev ++ "\t" ++ d)
+        val d = if details ?? :tag => to.string(details, true) => (details || "-")
+        print(to.string(eng.tick()) ++ "\t" ++ ev ++ "\t" ++ d)
     }
 }
 

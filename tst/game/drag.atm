@@ -1,4 +1,4 @@
-;; Dragging a unit in the party of the shop, by script: the first unit
+import vector, to ; ;; Dragging a unit in the party of the shop, by script: the first unit
 ;; down to the last row (one row per tick), and the order saved with the
 ;; run. A ghost of its squares follows the mouse while it is dragged.
 
@@ -19,7 +19,7 @@ pin order = func () {
 func loop_chars_of (us) {
     val out = []
     loop _, u in us {
-        set out@+ = xto.string(u.character, true)
+        set out@+ = to.string(u.character, true)
     }
     out
 }

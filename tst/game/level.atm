@@ -1,4 +1,4 @@
-;; Level 1 by itself: the countdown, its two waves, and the end, with a
+import to ; ;; Level 1 by itself: the countdown, its two waves, and the end, with a
 ;; strong snake and no input (the seekers chase it into its units).
 
 val eng = import "../../eng/eng.atm"
@@ -19,4 +19,4 @@ pin A = arena.new_arena(1)
 set A.run = run
 spawn arena.Arena(A)
 val e = await :goto
-print(eng.tick(), xto.string(e.screen, true), run.gold, A.gold_gained, A.interest)
+print(eng.tick(), to.string(e.screen, true), run.gold, A.gold_gained, A.interest)

@@ -1,4 +1,4 @@
-;; The passives of a run (the items of the shop): the pool they come from,
+import to ; ;; The passives of a run (the items of the shop): the pool they come from,
 ;; their icons, and the fields that they give to the units. The choice of
 ;; one every third level is in `choose.atm`.
 ;;
@@ -39,7 +39,7 @@ func pool () {
 pin IMAGES = do {
     val t = []
     loop _, p in POOL {
-        set t@p = eng.image(xto.string(p, true))
+        set t@p = eng.image(to.string(p, true))
     }
     t
 }

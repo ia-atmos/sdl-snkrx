@@ -1,4 +1,4 @@
-;; The tutorial of the shop (the button "?" of `BuyScreen:on_enter`,
+import string, to ; ;; The tutorial of the shop (the button "?" of `BuyScreen:on_enter`,
 ;; `buy_screen.lua:83-130`, with `TutorialCharacterPart` and
 ;; `TutorialClassIcon`): over the shop, which stops (see `Shop`), a dark
 ;; screen with the rules of the game, squares of a swordsman at each
@@ -28,7 +28,7 @@ task TutorialPart (x, y, character, level, list) {
         loop on :draw {
             eng.push(x, y, 0, s.x)
             eng.rect(x, y, 14, 14, 3, 3, data.CHARACTERS@character.color)
-            eng.print_centered(shared.pixul_font, xto.string(level), x + 0.5, y + 2, 0, 1, 1, ramp@(-5))
+            eng.print_centered(shared.pixul_font, to.string(level), x + 0.5, y + 2, 0, 1, 1, ramp@(-5))
             eng.pop()
         }
     }

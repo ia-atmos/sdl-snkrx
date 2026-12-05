@@ -1,4 +1,4 @@
-;; Text with tags, as `Text` of the original (`engine/graphics/text.lua`)
+import math, string, vector, iter, to, is, data ; ;; Text with tags, as `Text` of the original (`engine/graphics/text.lua`)
 ;; with the tags of `global_text_tags` (`shared.lua`). Needs `anim.atm`.
 ;;
 ;; A text is a vector of lines, each one a table with `text`, `font`, and
@@ -52,7 +52,7 @@ func parse (s) {
             loop _, name in iter.split(s@(i+1, j), ",") {
                 pin t = string.words(name)
                 if #t > 0 {
-                    set tags@+ = xto.tag(t@0, true)
+                    set tags@+ = to.tag(t@0, true)
                 }
             }
             set i = j + 1
@@ -72,7 +72,7 @@ func parse (s) {
 func new (lines) {
     val t = :Text [ lines=[], w=0, h=0 ]
     loop _, l in lines {
-        val line = vector.insert(t.lines, xval.copy(l))
+        val line = vector.insert(t.lines, data.copy(l))
         set line.chars = parse(line.text)
         set line.raw = vector.join(loop_chars(line.chars), "")
     }
@@ -163,7 +163,7 @@ task NudgeDown (t) {
     pin cs = []
     loop _, line in t.lines {
         loop _, c in line.chars {
-            if xis.in(:nudge_down, c.tags) {
+            if is.in(:nudge_down, c.tags) {
                 set cs@+ = c
             }
         }

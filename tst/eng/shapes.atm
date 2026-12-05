@@ -1,4 +1,4 @@
-;; The shapes of the engine, in the canvases of the original: a
+import math ; ;; The shapes of the engine, in the canvases of the original: a
 ;; background with no shadow, and a main canvas with its shadow.
 
 val eng = import "../../eng/eng.atm"

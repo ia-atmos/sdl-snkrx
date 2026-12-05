@@ -1,4 +1,4 @@
-;; Level 6, of a boss, from the countdown to its end.
+import to ; ;; Level 6, of a boss, from the countdown to its end.
 
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
@@ -19,4 +19,4 @@ pin A = arena.new_arena(6)
 set A.run = run
 spawn arena.Arena(A)
 val e = await :goto
-print(eng.tick(), xto.string(e.screen, true), run.gold)
+print(eng.tick(), to.string(e.screen, true), run.gold)

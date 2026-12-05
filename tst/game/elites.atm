@@ -1,4 +1,4 @@
-;; The four elites and the boss of level 6 against a strong snake.
+import to ; ;; The four elites and the boss of level 6 against a strong snake.
 
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
@@ -22,4 +22,4 @@ spawn arena.Arena(A, [
     [360, 200, 6, :headbutter], [240, 70, 6, nil, :speed_booster], [200, 100, 6], [280, 100, 6],
 ])
 val e = await :goto
-print(eng.tick(), xto.string(e.screen, true))
+print(eng.tick(), to.string(e.screen, true))

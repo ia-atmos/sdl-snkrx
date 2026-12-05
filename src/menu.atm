@@ -1,4 +1,4 @@
-;; The main menu, as `MainMenu` of the original (`mainmenu.lua`): an
+import math ; ;; The main menu, as `MainMenu` of the original (`mainmenu.lua`): an
 ;; arena with a snake that runs by itself, dimmed, under the title and
 ;; the buttons.
 ;;

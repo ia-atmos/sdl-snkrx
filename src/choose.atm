@@ -1,4 +1,4 @@
-;; The choice of a passive after every third level (`Arena:set_passives`
+import vector, to ; ;; The choice of a passive after every third level (`Arena:set_passives`
 ;; and `PassiveCard`, `arena.lua:679-756`, `buy_screen.lua:1360-1420`).
 
 val eng = import "../eng/eng.atm"
@@ -80,7 +80,7 @@ task ChoosePassive (A, ui) {
     spawn @ui shop.Build(run, H - 30)
     spawn {
         loop on :draw {
-            text.draw(shared.shop_text("[wavy_mid, fg]gold: [yellow]" ++ xto.string(run.gold)), W - 40, H - 17)
+            text.draw(shared.shop_text("[wavy_mid, fg]gold: [yellow]" ++ to.string(run.gold)), W - 40, H - 17)
         }
     }
     pin ms = tasks()

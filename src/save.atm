@@ -1,4 +1,4 @@
-;; The save of the state and of the run, as `system.save_state` and
+import iter, os, to, data ; ;; The save of the state and of the run, as `system.save_state` and
 ;; `system.save_run` of the original, as data of Atmos (`xval.dump`, read
 ;; back by `xval.load`) in the directory `SNX_SAVE` (by default
 ;; `~/.local/share/sdl-snkrx`; in the test mode, only if `SNX_SAVE` is
@@ -16,14 +16,14 @@ val SAVE_DIR = os.getenv("SNX_SAVE") ||
 ;; Writes `v` as data in the file `name` (nothing for nil).
 func save (name, v) {
     if SAVE_DIR {
-        eng.write_file(SAVE_DIR ++ "/" ++ name, if v == nil => "" => xval.dump(v))
+        eng.write_file(SAVE_DIR ++ "/" ++ name, if v == nil => "" => data.dump(v))
     }
 }
 
 ;; The value written in the file `name`, or nil.
 func load (name) {
     val s = SAVE_DIR && eng.read_file(SAVE_DIR ++ "/" ++ name)
-    if s && (#s > 0) => xval.load(s) => nil
+    if s && (#s > 0) => data.load(s) => nil
 }
 
 ;; An achievement, as `state.achievement_x = true; system.save_state()`
@@ -67,8 +67,8 @@ func run_save (run) {
         units = run.units -> iter.map(\(u) {
             [ character=classes.unit_character(u), level=classes.unit_level(u),
               reserve=[u.reserve && u.reserve@0 || 0, u.reserve && u.reserve@1 || 0] ]
-        }) -> xto.vector,
-        passives = run.passives -> iter.map(\(p) { [ passive=p.passive, level=p.level, xp=p.xp ] }) -> xto.vector,
+        }) -> to.vector,
+        passives = run.passives -> iter.map(\(p) { [ passive=p.passive, level=p.level, xp=p.xp ] }) -> to.vector,
         pool = run.pool || [],
     ])
 }

@@ -1,4 +1,4 @@
-;; The things that the units summon and that fight by themselves, as the
+import math, string, vector, to, is ; ;; The things that the units summon and that fight by themselves, as the
 ;; classes of `player.lua`: the critters (`Critter`), the automatons of
 ;; the artificer (`Automaton`), ...; and the orbs of healing and the gold
 ;; that the units pick up (`HealingOrb`, `Gold`).
@@ -117,7 +117,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
                 loop on :step {
                     set c.x, c.y = phys.body_pos(c.b)
                     set c.r = phys.body_angle(c.b)
-                    if !target || !xis.in(target, A.enemies) {
+                    if !target || !is.in(target, A.enemies) {
                         set target = if #A.enemies > 0 => random.table(A.enemies) => nil
                     }
                     steer.update(st)
@@ -187,7 +187,7 @@ task Automaton (A, x, y, parent, fx, shots) {
             set a.x, a.y = phys.body_pos(a.b)
             unit.stats(a, false, 0)
             set st.max_v = a.max_v
-            if !target || !xis.in(target, A.enemies) {
+            if !target || !is.in(target, A.enemies) {
                 set target = if #A.enemies > 0 => random.table(A.enemies) => nil
             }
             steer.update(st)
@@ -286,7 +286,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
             set o.buff_area_size_m = parent.buff_area_size_m
             set o.buff_area_dmg_m = parent.buff_area_dmg_m
             unit.stats(o, false, 0)
-            if !target || !xis.in(target, A.enemies) {
+            if !target || !is.in(target, A.enemies) {
                 set target = if #A.enemies > 0 => random.table(A.enemies) => nil
             }
             steer.update(st)
@@ -668,7 +668,7 @@ task ForceField (A, u, fx) {
     }
     par :any {
         loop on :step {
-            until !xis.in(u, A.units)
+            until !is.in(u, A.units)
             set o.x = u.x
             set o.y = u.y
             phys.body_set(o.b, :position, u.x, u.y)
@@ -759,7 +759,7 @@ task Gold (A, x, y, fx, shots) {
     await 500ms
     await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
     set A.gold_picked_up += 1
-    eng.trace("gold", xto.string(A.gold_picked_up))
+    eng.trace("gold", to.string(A.gold_picked_up))
     spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])
     loop in 2 {
         spawn @fx vfx.HitParticle(o.x, o.y, [color=o.color])

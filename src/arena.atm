@@ -1,4 +1,4 @@
-;; The arena, as `Arena` of the original (`arena.lua`): walls around 80%
+import math, vector ; ;; The arena, as `Arena` of the original (`arena.lua`): walls around 80%
 ;; of the screen, the snake, and its enemies, in a physics world.
 ;;
 ;; The arena is a record shared by its entities (`main.current` of the

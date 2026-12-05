@@ -1,4 +1,4 @@
-;; Springs, tweens, and easing, as the engine of the original.
+import math ; ;; Springs, tweens, and easing, as the engine of the original.
 ;;
 ;; A spring is a record that a task updates once per tick of game time.
 ;; A tween is a task: it changes fields of a table during a time, and

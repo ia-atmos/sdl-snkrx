@@ -1,4 +1,4 @@
-;; The shop of a new run, by script: two cards bought, a reroll, GO.
+import to ; ;; The shop of a new run, by script: two cards bought, a reroll, GO.
 
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
@@ -16,9 +16,9 @@ spawn {
 }
 spawn {
     val e = await :goto
-    print("goto", xto.string(e.screen, true), e.text)
+    print("goto", to.string(e.screen, true), e.text)
     loop _, u in run.units {
-        print(xto.string(u.character, true), u.level, u.reserve@0, u.reserve@1)
+        print(to.string(u.character, true), u.level, u.reserve@0, u.reserve@1)
     }
 }
 await shop.Shop(run)

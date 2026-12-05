@@ -1,4 +1,4 @@
-;; The achievements, kept in the state and not in Steam: the win of level
+import string, to ; ;; The achievements, kept in the state and not in Steam: the win of level
 ;; 25 at new game plus 1, with three warriors at level 2, gives the boss
 ;; level (cluster), new game plus 1, and all units at level 2; not the
 ;; warriors, whose second set is 6. Each once, and saved.
@@ -37,6 +37,6 @@ set STATE.achievements = []
 saves.state_load()
 loop _, a in data.ACHIEVEMENTS {
     if STATE.achievements@a {
-        print("loaded", xto.string(a, true))
+        print("loaded", to.string(a, true))
     }
 }

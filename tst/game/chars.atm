@@ -1,4 +1,4 @@
-;; The ten characters of S6 against seekers, with no input: their
+import to ; ;; The ten characters of S6 against seekers, with no input: their
 ;; attacks, heals, buffs, and summons, until the waves of level 1 end.
 
 val eng = import "../../eng/eng.atm"
@@ -21,4 +21,4 @@ pin A = arena.new_arena(1)
 set A.run = run
 spawn arena.Arena(A)
 val e = await :goto
-print(eng.tick(), xto.string(e.screen, true), run.gold)
+print(eng.tick(), to.string(e.screen, true), run.gold)

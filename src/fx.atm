@@ -1,4 +1,4 @@
-;; The camera and the effects of hits, as `Camera` of the engine of the
+import math, vector ; ;; The camera and the effects of hits, as `Camera` of the engine of the
 ;; original and `HitCircle`, `HitParticle`, `HitFX` of `shared.lua`; the
 ;; lightning of `LightningLine` and the circle of `SpawnEffect`.
 

@@ -1,4 +1,4 @@
-;; The options in the arena: Escape opens them and stops the game, a click
+import string ; ;; The options in the arena: Escape opens them and stops the game, a click
 ;; raises the volume of the sounds, another turns dark transitions on, and
 ;; Escape closes them.
 

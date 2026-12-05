@@ -1,4 +1,4 @@
-;; Steering: a body seeks a point (max_v 100, max_f 2000, turn x2), as a
+import math, string ; ;; Steering: a body seeks a point (max_v 100, max_f 2000, turn x2), as a
 ;; seeker of the original, with linear damping 0. Its position every 30
 ;; ticks of 1/60 s. `tools/bench/steer` runs the same with the formulas
 ;; of the original on LÖVE 11 (Box2D 2.3): the positions differ by 0.7

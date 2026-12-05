@@ -1,4 +1,4 @@
-;; A level of the arena, as `Arena:on_enter`, `Arena:quit`, `Arena:die`,
+import math, to, is ; ;; A level of the arena, as `Arena:on_enter`, `Arena:quit`, `Arena:die`,
 ;; and `Arena:gain_gold` (`arena.lua`), for the levels that are not of a
 ;; boss (those come with the bosses).
 ;;
@@ -116,7 +116,7 @@ task Waves (A, foes, spawns, fx, shots) {
         await Quiet(A, foes, spawns)
         set A.wave += 1
         until A.wave > A.max_waves
-        eng.trace("wave", xto.string(A.wave))
+        eng.trace("wave", to.string(A.wave))
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
         anim.spring_pull(A.cond2.s, 0.0625)
         await 500ms
@@ -162,10 +162,10 @@ task BossWaves (A, foes, spawns, fx, shots) {
     loop {
         ;; only the boss left, or nobody, and no spawning
         loop on :step {
-            val alive = xis.in(boss, A.enemies)
+            val alive = is.in(boss, A.enemies)
             until (#spawns == 0) && ((alive && (#foes <= 1)) || (!alive && (#foes == 0)))
         }
-        until !xis.in(boss, A.enemies)
+        until !is.in(boss, A.enemies)
         eng.trace("wave", "boss")
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
         anim.spring_pull(A.cond2.s, 0.0625)
@@ -204,7 +204,7 @@ task Hud (A) {
         ifs {
           (A.start_time || 0) > 0 => {
             eng.push(W/2, H/2 - 48, 0, A.cond1.s.x)
-            eng.print_centered(shared.fat_font, xto.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
+            eng.print_centered(shared.fat_font, to.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
                            if A.cond1.f > 0 => colors.fg@0 => colors.red@0)
             eng.pop()
           }
@@ -217,7 +217,7 @@ task Hud (A) {
             eng.push(A.x2 - 50, A.y1 - 10, 0, A.cond2.s.x)
             eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
             eng.pop()
-            val s = xto.string(math.min(A.wave, A.max_waves)) ++ "/" ++ xto.string(A.max_waves)
+            val s = to.string(math.min(A.wave, A.max_waves)) ++ "/" ++ to.string(A.max_waves)
             eng.push(A.x2 - 25 + eng.text_width(shared.fat_font, s)/2, A.y1 - 8, 0, A.cond1.s.x)
             eng.print_at(shared.fat_font, s, A.x2 - 25, A.y1 - 8, 0, 0.75, 0.75, 0, shared.fat_font.h/2,
                      if A.cond1.f > 0 => colors.fg@0 => colors.yellow@0)
@@ -226,7 +226,7 @@ task Hud (A) {
         }
         ;; the time of the run, as `Arena:draw` with `state.run_timer`
         if STATE.run_timer && A.run && !A.menu {
-            eng.print_centered(shared.fat_font, xto.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
+            eng.print_centered(shared.fat_font, to.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
         }
     }
 }
@@ -299,7 +299,7 @@ task SlowDown (dur) {
 ;; The end of a level that is clear, as `Arena:quit`: the text, the gold,
 ;; the slow motion, and the transition to the shop.
 task Clear (A, ui) {
-    eng.trace("clear", xto.string(A.level))
+    eng.trace("clear", to.string(A.level))
     ;; the boss levels of the first loop (`arena.lua:146-173`)
     match A.level {
         6 => saves.achieve(:speed_booster)
@@ -349,7 +349,7 @@ task Clear (A, ui) {
 ;; the run either loops (harder) or starts again (`Arena:endless`), and
 ;; the credits and the pages on the web are a click away (`WinButtons`).
 task Won (A, ui) {
-    eng.trace("won", xto.string(A.level))
+    eng.trace("won", to.string(A.level))
     eng.cursor(true)
     if STATE.ng == STATE.ng_max {
         set STATE.ng_max += 1
@@ -435,7 +435,7 @@ func win_achievements (A) {
             }
         }
         if all {
-            saves.achieve(xto.tag("level_" ++ xto.string(lv) ++ "_win", true))
+            saves.achieve(to.tag("level_" ++ to.string(lv) ++ "_win", true))
         }
     }
 }
@@ -444,7 +444,7 @@ func win_achievements (A) {
 ;; slow motion, the camera back to the center, and after 2s the build,
 ;; the level reached, and a button to restart the run.
 task Died (A, ui) {
-    eng.trace("died", xto.string(A.level))
+    eng.trace("died", to.string(A.level))
     eng.cursor(true)
     saves.save("run.atm", nil)                 ;; as `system.save_run()` in `Arena:die`
     spawn @ui shared.Modal()
@@ -455,7 +455,7 @@ task Died (A, ui) {
     await anim.WaitReal(2)
     spawn @ui shop.Build(A.run, 30)
     spawn @ui shared.Text2(W/2, H/2,
-        text.new([ [text="[wavy_mid, fg]level reached: [wavy_mid, yellow]" ++ xto.string(A.level), font=shared.fat_font, alignment=:center] ]), 0.7, 0.7)
+        text.new([ [text="[wavy_mid, fg]level reached: [wavy_mid, yellow]" ++ to.string(A.level), font=shared.fat_font, alignment=:center] ]), 0.7, 0.7)
     pin bs = tasks()            ;; this task lasts until the next screen
     spawn @bs button.Button(task, :restart, W/2, H/2 + 24, "restart run (r)")
     par :any {

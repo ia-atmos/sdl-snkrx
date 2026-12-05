@@ -1,4 +1,4 @@
-;; Random numbers, as `Random` of the original, from a generator of the
+import math, vector, os, to ; ;; Random numbers, as `Random` of the original, from a generator of the
 ;; port's own, so that the runs of the tests depend on the port only, not
 ;; on the generator of the language (whose sequence may change): xorshift32,
 ;; seeded through splitmix32, which scrambles a small seed. The seed comes
@@ -40,7 +40,7 @@ func below (n) {
     math.floor(unit() * n)
 }
 
-seed(xto.number(os.getenv("SNX_SEED") || "") ||
+seed(to.number(os.getenv("SNX_SEED") || "") ||
      (if eng.testing() => 1 => os.time()))
 
 ;; A real in [a,b], as `random:float(a, b)`.

@@ -1,4 +1,4 @@
-;; The buffs from the passives (`Player:init` and `Player:update`), with
+import string, to ; ;; The buffs from the passives (`Player:init` and `Player:update`), with
 ;; the values by hand in the comments.
 
 val shared = import "../../src/shared.atm"
@@ -31,7 +31,7 @@ await(30, :step)
 ;; squire (fourth): dmg 1.32 x 1.3 (damage 4) = 1.716
 ;; archer: dmg 1.584 (ballista); cleric (last): dmg and def 1.584 (stances)
 loop i, u in A.units {
-    print(xto.string(u.character, true), string.format("dmg %.4f aspd %.4f def %.4f area %.4f/%.4f mv %.4f",
+    print(to.string(u.character, true), string.format("dmg %.4f aspd %.4f def %.4f area %.4f/%.4f mv %.4f",
         u.buff_dmg_m, u.buff_aspd_m, u.buff_def_m, u.buff_area_dmg_m, u.buff_area_size_m, u.buff_mvspd_m))
 }
 await 5s

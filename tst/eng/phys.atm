@@ -1,4 +1,4 @@
-;; Box2D through the engine: two balls that collide, a projectile that
+import string, to ; ;; Box2D through the engine: two balls that collide, a projectile that
 ;; passes through an enemy and triggers its sensor, and a wall.
 
 val eng = import "../../eng/eng.atm"
@@ -24,19 +24,19 @@ task Ball (name, x, y, vx, group, rest) {
     set pub.report = func () {
         val px, py = phys.body_pos(body)
         val vx2, vy2 = phys.body_vel(body)
-        print(xto.string(name, true), f(px), f(py), f(vx2), f(vy2))
+        print(to.string(name, true), f(px), f(py), f(vx2), f(vy2))
     }
     par {
         loop ev on :collision.enter until it.b == body {
-            print(eng.tick(), xto.string(name, true), "collision with", xto.string(ev.other.name, true))
+            print(eng.tick(), to.string(name, true), "collision with", to.string(ev.other.name, true))
         }
     } with {
         loop ev on :trigger.enter until it.b == body {
-            print(eng.tick(), xto.string(name, true), "trigger with", xto.string(ev.other.name, true))
+            print(eng.tick(), to.string(name, true), "trigger with", to.string(ev.other.name, true))
         }
     } with {
         loop ev on :trigger.exit until it.b == body {
-            print(eng.tick(), xto.string(name, true), "trigger exit", xto.string(ev.other.name, true))
+            print(eng.tick(), to.string(name, true), "trigger exit", to.string(ev.other.name, true))
         }
     }
 }

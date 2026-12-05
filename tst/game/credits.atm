@@ -1,4 +1,4 @@
-;; The win screen of level 25 with its credits: "credits" opens them, a
+import to ; ;; The win screen of level 25 with its credits: "credits" opens them, a
 ;; name opens its page (traced in the tests), Escape closes them, "follow
 ;; me on steam!" opens its page, and "loop" continues the run.
 
@@ -22,4 +22,4 @@ pin A = arena.new_arena(25)
 set A.run = run
 spawn arena.Arena(A, [ [100, 100, 1] ])
 val e = await :goto
-print(eng.tick(), xto.string(e.screen, true), "loop", run.loop, "ng", STATE.ng, STATE.ng_max)
+print(eng.tick(), to.string(e.screen, true), "loop", run.loop, "ng", STATE.ng, STATE.ng_max)

@@ -1,4 +1,4 @@
-;; The choice of a passive after level 3: the level is clear, four cards
+import to ; ;; The choice of a passive after level 3: the level is clear, four cards
 ;; come from the pool, a click on the first one takes it, and the run goes
 ;; to the shop with it.
 
@@ -21,4 +21,4 @@ pin A = arena.new_arena(3)
 set A.run = run
 spawn arena.Arena(A, [ [100, 100, 1] ])
 val e = await :goto
-print(eng.tick(), xto.string(e.screen, true), "passives", #run.passives, xto.string((run.passives@0).passive, true), "pool", #run.pool)
+print(eng.tick(), to.string(e.screen, true), "passives", #run.passives, to.string((run.passives@0).passive, true), "pool", #run.pool)

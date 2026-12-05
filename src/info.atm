@@ -1,4 +1,4 @@
-;; The texts under the mouse (`InfoText` of `shared.lua`): a dark box
+import math, string, vector, to ; ;; The texts under the mouse (`InfoText` of `shared.lua`): a dark box
 ;; with a text, over the screen. It opens with a tween of its scale
 ;; (0.1 s) and a pull of its spring, and it is gone at once when its owner
 ;; is no longer under the mouse, or ends: in the original, `deactivate()`
@@ -114,7 +114,7 @@ task Messages (slot, x, y, real) {
 
 ;; As `string:capitalize`: the name of a tag, its first letter in upper case.
 func capitalize (name) {
-    val s = xto.string(name, true)
+    val s = to.string(name, true)
     string.upper(s@(0, 1)) ++ s@(1, +)
 }
 
@@ -144,10 +144,10 @@ func of_character (c, level, price, cost) {
 ;; experience, cost, and price when it may level up; and what it does.
 func of_item (p, fixed) {
     val head = if (p.level == 3) || fixed
-        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ xto.string(p.level)
-        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ xto.string(p.level) ++ "[fg], XP: [yellow]" ++
-           xto.string(p.xp) ++ "/" ++ xto.string(match p.level { 1 => 2 ; 2 => 3 ; else => 0 }) ++
-           "[fg], +1 XP cost: [yellow]5[fg], sells for: [yellow]" ++ xto.string(match p.level { 1 => 10 ; 2 => 20 ; else => 30 })
+        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ to.string(p.level)
+        => "[fg]" ++ data.PASSIVES@(p.passive).name ++ ", [yellow]Lv." ++ to.string(p.level) ++ "[fg], XP: [yellow]" ++
+           to.string(p.xp) ++ "/" ++ to.string(match p.level { 1 => 2 ; 2 => 3 ; else => 0 }) ++
+           "[fg], +1 XP cost: [yellow]5[fg], sells for: [yellow]" ++ to.string(match p.level { 1 => 10 ; 2 => 20 ; else => 30 })
     [
         [text=head, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text=data.PASSIVES@(p.passive).description_level@(p.level), font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
@@ -199,22 +199,22 @@ func of_shop_level (level, xp) {
             [text="[yellow]Lv.5[fg] shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.5],
             [text="[bg10]chances of units appearing on the shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
             [text="[yellow]current shop level", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[fg]tier 1: " ++ xto.string(o@0) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[green]tier 2: " ++ xto.string(o@1) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[blue]tier 3: " ++ xto.string(o@2) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
-            [text="[purple]tier 4: " ++ xto.string(o@3) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[fg]tier 1: " ++ to.string(o@0) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[green]tier 2: " ++ to.string(o@1) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[blue]tier 3: " ++ to.string(o@2) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
+            [text="[purple]tier 4: " ++ to.string(o@3) ++ "%", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
         ]
     }
     val n = data.SHOP_ODDS@(level + 1)
     pin row = func (k, c, m) {
         val pad = if o@k < 10 => "  " => ""
-        [text="[" ++ c ++ "]tier " ++ xto.string(k + 1) ++ ": " ++ xto.string(o@k) ++ "%" ++ pad ++
-              "                                 [" ++ m ++ "]tier " ++ xto.string(k + 1) ++ ": " ++ xto.string(n@k) ++ "%",
+        [text="[" ++ c ++ "]tier " ++ to.string(k + 1) ++ ": " ++ to.string(o@k) ++ "%" ++ pad ++
+              "                                 [" ++ m ++ "]tier " ++ to.string(k + 1) ++ ": " ++ to.string(n@k) ++ "%",
          font=shared.pixul_font, alignment=:left, height_multiplier=1.25]
     }
     [
-        [text="[yellow]Lv." ++ xto.string(level) ++ "[fg] shop, XP: [yellow]" ++ xto.string(xp) ++ "/" ++
-              xto.string(match level { 1 => 3 ; 2 => 4 ; 3 => 5 ; else => 6 }) ++ "[fg], +1 XP cost: [yellow]5",
+        [text="[yellow]Lv." ++ to.string(level) ++ "[fg] shop, XP: [yellow]" ++ to.string(xp) ++ "/" ++
+              to.string(match level { 1 => 3 ; 2 => 4 ; 3 => 5 ; else => 6 }) ++ "[fg], +1 XP cost: [yellow]5",
          font=shared.pixul_font, alignment=:center, height_multiplier=1.5],
         [text="[bg10]chances of units appearing on the shop", font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text="[yellow]current shop level                  [fgm10]next shop level", font=shared.pixul_font, alignment=:left, height_multiplier=1.25],
@@ -228,7 +228,7 @@ func of_shop_level (level, xp) {
 pin CLASS_IMAGES = do {
     val t = []
     loop k in classes.SETS {
-        set t@k = eng.image(xto.string(k, true))
+        set t@k = eng.image(to.string(k, true))
     }
     t
 }

@@ -1,4 +1,4 @@
-;; The characters of the units, as the branches of `Player:init` of the
+import math, is ; ;; The characters of the units, as the branches of `Player:init` of the
 ;; original (`player.lua:5-1145`) for ten of them, one of each kind:
 ;;
 ;;   projectiles:   vagrant, archer, scout, outlaw, wizard
@@ -133,7 +133,7 @@ task Attack (A, u, size, mods, fx) {
                        stun=m.stun, juggernaut_push=m.juggernaut_push], fx)
     val c = u.character
     ifs {
-        xis.in(c, [:swordsman, :barbarian, :juggernaut, :highlander]) =>
+        is.in(c, [:swordsman, :barbarian, :juggernaut, :highlander]) =>
             eng.play(random.table([snd.swordsman1, snd.swordsman2]), [pitch=random.float(0.9, 1.1), volume=0.75])
         c == :elementor => eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=0.5])
         c == :psychic => eng.play(snd.psychic1, [pitch=random.float(0.9, 1.1), volume=0.4])
@@ -988,7 +988,7 @@ func unit_buffs (A, u) {
     if u.amplify {
         set u.amplify_area_dmg_m = passives.lv(u.amplify, 1.2, 1.35, 1.5)
     }
-    if u.ballista && xis.in(u.character, PROJECTILE_CHARACTERS) {
+    if u.ballista && is.in(u.character, PROJECTILE_CHARACTERS) {
         set u.ballista_dmg_m = passives.lv(u.ballista, 1.2, 1.35, 1.5)
     }
     if u.chronomancy && classes.has_class(u, :mage) {

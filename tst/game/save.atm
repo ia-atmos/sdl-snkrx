@@ -1,4 +1,4 @@
-;; The save of a run: a run in the shop is saved, and "arena run" in the
+import to ; ;; The save of a run: a run in the shop is saved, and "arena run" in the
 ;; menu continues it (as `system.save_run` and `load_run`).
 
 val STATE = import "../../src/state.atm"
@@ -10,11 +10,11 @@ pin run = [ level=4, loop=0, gold=17, units=[ [character=:vagrant, level=2, rese
             shop_level=2, shop_xp=1, locked=true, cards=[:scout, false, :wizard] ]
 saves.run_save(run)
 pin r = saves.load("run.atm")
-print(r.level, r.loop, r.gold, r.shop_level, r.shop_xp, r.locked, xto.string(r.cards@0, true), r.cards@1, xto.string(r.cards@2, true))
+print(r.level, r.loop, r.gold, r.shop_level, r.shop_xp, r.locked, to.string(r.cards@0, true), r.cards@1, to.string(r.cards@2, true))
 loop _, u in r.units {
-    print(xto.string(u.character, true), u.level, u.reserve@0, u.reserve@1)
+    print(to.string(u.character, true), u.level, u.reserve@0, u.reserve@1)
 }
-print(xto.string((r.passives@0).passive, true), (r.passives@0).level, (r.passives@0).xp, #r.pool, xto.string(r.pool@1, true))
+print(to.string((r.passives@0).passive, true), (r.passives@0).level, (r.passives@0).xp, #r.pool, to.string(r.pool@1, true))
 set STATE.ng_max = 2
 set STATE.ng = 1
 saves.save("state.atm", STATE)

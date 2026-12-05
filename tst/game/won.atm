@@ -1,4 +1,4 @@
-;; The end of level 25: the game is won, the new game plus goes up, and
+import to ; ;; The end of level 25: the game is won, the new game plus goes up, and
 ;; "loop" continues the run at level 26.
 
 val STATE = import "../../src/state.atm"
@@ -21,4 +21,4 @@ pin A = arena.new_arena(25)
 set A.run = run
 spawn arena.Arena(A, [ [100, 100, 1] ])
 val e = await :goto
-print(eng.tick(), xto.string(e.screen, true), "loop", run.loop, "ng", STATE.ng, STATE.ng_max)
+print(eng.tick(), to.string(e.screen, true), "loop", run.loop, "ng", STATE.ng, STATE.ng_max)

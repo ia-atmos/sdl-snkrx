@@ -1,4 +1,4 @@
-;; The friction of the fixtures is that of LÖVE 11 (0.2, the default of
+import string ; ;; The friction of the fixtures is that of LÖVE 11 (0.2, the default of
 ;; `b2FixtureDef`, which the original never changes), not the 0.6 of
 ;; Box2D 3 (TODO #26). A box (14x6, restitution 0.5) thrown at 45 degrees
 ;; at a wall: LÖVE gives -100 140 after the bounce, this port -100 160

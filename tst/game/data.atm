@@ -1,10 +1,10 @@
-;; The data of the original, dumped from the running game (src/data.atm).
+import string, to ; ;; The data of the original, dumped from the running game (src/data.atm).
 
 val data = import "../../src/data.atm"
 
-print(#data.CHARACTERS.vagrant.classes, xto.string(data.CHARACTERS.vagrant.classes@0, true), xto.string(data.CHARACTERS.vagrant.classes@1, true))
+print(#data.CHARACTERS.vagrant.classes, to.string(data.CHARACTERS.vagrant.classes@0, true), to.string(data.CHARACTERS.vagrant.classes@1, true))
 print(string.format("%08X", data.CHARACTERS.archer.color))
 print(data.CLASSES.ranger.stat_multipliers.aspd, data.CLASSES.warrior.stat_multipliers.hp)
-print(#data.TIER_CHARACTERS@1, xto.string(data.TIER_CHARACTERS@4@0, true))
-print(xto.string(data.LEVELS@6.boss, true), xto.string(data.LEVELS@25.boss, true), data.LEVELS@1.tier_weights@0)
+print(#data.TIER_CHARACTERS@1, to.string(data.TIER_CHARACTERS@4@0, true))
+print(to.string(data.LEVELS@6.boss, true), to.string(data.LEVELS@25.boss, true), data.LEVELS@1.tier_weights@0)
 print(data.CHARACTERS.vagrant.description@1)

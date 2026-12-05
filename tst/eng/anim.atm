@@ -1,4 +1,4 @@
-;; Springs and tweens, tick by tick.
+import string ; ;; Springs and tweens, tick by tick.
 
 val eng = import "../../eng/eng.atm"
 val anim = import "../../eng/anim.atm"

@@ -1,4 +1,4 @@
-;; The options added later, in the arena: clicks turn on mouse control,
+import math, string ; ;; The options added later, in the arena: clicks turn on mouse control,
 ;; turn off screen movement, and make the window larger; the key K makes
 ;; it smaller again. Then the leader turns toward the mouse, and the run
 ;; timer, the cooldowns, and the arrow on the snake show.

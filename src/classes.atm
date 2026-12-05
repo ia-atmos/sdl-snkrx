@@ -1,4 +1,4 @@
-;; The classes of the units, as `get_number_of_units_per_class`,
+import math, iter, is ; ;; The classes of the units, as `get_number_of_units_per_class`,
 ;; `get_class_levels` and `get_classes` of the
 ;; original (`main.lua:1089-1197`). A unit here is a record with
 ;; `character` and `level` (or a pair [character, level]).
@@ -51,7 +51,7 @@ func classes_of (units) {
     val out = []
     loop _, u in units {
         loop _, c in data.CHARACTERS@(unit_character(u)).classes {
-            if !xis.in(c, out) {
+            if !is.in(c, out) {
                 set out@+ = c
             }
         }
@@ -68,7 +68,7 @@ func active_sets (units) {
 ;; Whether a unit is of a class.
 func has_class (u, c) {
     val ch = data.CHARACTERS@(unit_character(u))     ;; nil for a summon
-    ch && xis.in(c, ch.classes)
+    ch && is.in(c, ch.classes)
 }
 
 [

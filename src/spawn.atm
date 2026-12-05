@@ -1,4 +1,4 @@
-;; How enemies come into the arena, as `SpawnMarker` (`objects.lua`),
+import math, string ; ;; How enemies come into the arena, as `SpawnMarker` (`objects.lua`),
 ;; and `Arena:spawn_n_enemies` and `Arena:spawn_distributed_enemies`
 ;; (`arena.lua`), after the effect of `SpawnEffect` (`src/fx.atm`).
 ;;

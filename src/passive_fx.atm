@@ -1,4 +1,4 @@
-;; The effects of the passives that run on their own, as the timers that
+import math, iter ; ;; The effects of the passives that run on their own, as the timers that
 ;; `Player:init` starts for them (`player.lua:882-1127`): those of the
 ;; leader, as the arena starts, and those of each unit.
 ;;
