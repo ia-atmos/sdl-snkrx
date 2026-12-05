@@ -1,5 +1,6 @@
-import to ; ;; The four elites and the boss of level 6 against a strong snake.
+;; The four elites and the boss of level 6 against a strong snake.
 
+import to
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"

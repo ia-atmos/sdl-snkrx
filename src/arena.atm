@@ -1,4 +1,4 @@
-import math, vector ; ;; The arena, as `Arena` of the original (`arena.lua`): walls around 80%
+;; The arena, as `Arena` of the original (`arena.lua`): walls around 80%
 ;; of the screen, the snake, and its enemies, in a physics world.
 ;;
 ;; The arena is a record shared by its entities (`main.current` of the
@@ -6,6 +6,7 @@ import math, vector ; ;; The arena, as `Arena` of the original (`arena.lua`): wa
 ;; and counters. Its layers are pools, drawn in order: the floor, the
 ;; bodies, the covers of the walls, and the effects, through the camera.
 
+import math, vector
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"

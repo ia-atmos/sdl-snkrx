@@ -1,6 +1,7 @@
-import to ; ;; Level 1 by itself: the countdown, its two waves, and the end, with a
+;; Level 1 by itself: the countdown, its two waves, and the end, with a
 ;; strong snake and no input (the seekers chase it into its units).
 
+import to
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"

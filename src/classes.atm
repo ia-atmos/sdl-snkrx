@@ -1,8 +1,9 @@
-import math, iter, is ; ;; The classes of the units, as `get_number_of_units_per_class`,
+;; The classes of the units, as `get_number_of_units_per_class`,
 ;; `get_class_levels` and `get_classes` of the
 ;; original (`main.lua:1089-1197`). A unit here is a record with
 ;; `character` and `level` (or a pair [character, level]).
 
+import math, iter, is
 val data = import "data.atm"
 
 ;; The thresholds of each set: (first, second, third or nil).

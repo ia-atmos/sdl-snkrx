@@ -1,10 +1,11 @@
-import string, to ; ;; The tutorial of the shop (the button "?" of `BuyScreen:on_enter`,
+;; The tutorial of the shop (the button "?" of `BuyScreen:on_enter`,
 ;; `buy_screen.lua:83-130`, with `TutorialCharacterPart` and
 ;; `TutorialClassIcon`): over the shop, which stops (see `Shop`), a dark
 ;; screen with the rules of the game, squares of a swordsman at each
 ;; level, and the icon of the warriors with 0, 3, and 6 of them. It ends
 ;; with its button "x" or with Escape (`:Tutorial.done [key]`).
 
+import string, to
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

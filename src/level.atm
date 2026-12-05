@@ -1,4 +1,4 @@
-import math, to, is ; ;; A level of the arena, as `Arena:on_enter`, `Arena:quit`, `Arena:die`,
+;; A level of the arena, as `Arena:on_enter`, `Arena:quit`, `Arena:die`,
 ;; and `Arena:gain_gold` (`arena.lua`), for the levels that are not of a
 ;; boss (those come with the bosses).
 ;;
@@ -9,6 +9,7 @@ import math, to, is ; ;; A level of the arena, as `Arena:on_enter`, `Arena:quit`
 ;; is going on. Here a level is a sequence: the countdown, then the waves,
 ;; then the end.
 
+import math, to, is
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"

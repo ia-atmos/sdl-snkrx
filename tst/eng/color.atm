@@ -1,6 +1,7 @@
-import string, vector ; ;; The ramps of colors, compared with the original (values printed by
+;; The ramps of colors, compared with the original (values printed by
 ;; ColorRamp of the original on LÖVE 11.5, in `color.out`).
 
+import string, vector
 val eng = import "../../eng/eng.atm"
 val colors = import "../../eng/color.atm"
 

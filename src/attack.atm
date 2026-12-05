@@ -1,8 +1,9 @@
-import math, string, is ; ;; The attacks of the units, as `Player:shoot`, `Player:attack`,
+;; The attacks of the units, as `Player:shoot`, `Player:attack`,
 ;; `Projectile`, and `Area` of the original (`player.lua`), for the
 ;; characters ported so far: with the pets that the projectiles of the
 ;; hunter release (`Pet`), and the barrages of projectiles (`Barrage`).
 
+import math, string, is
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

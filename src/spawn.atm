@@ -1,4 +1,4 @@
-import math, string ; ;; How enemies come into the arena, as `SpawnMarker` (`objects.lua`),
+;; How enemies come into the arena, as `SpawnMarker` (`objects.lua`),
 ;; and `Arena:spawn_n_enemies` and `Arena:spawn_distributed_enemies`
 ;; (`arena.lua`), after the effect of `SpawnEffect` (`src/fx.atm`).
 ;;
@@ -6,6 +6,7 @@ import math, string ; ;; How enemies come into the arena, as `SpawnMarker` (`obj
 ;; the arena is "spawning enemies" while that pool is not empty, which is
 ;; the flag `spawning_enemies` of the original.
 
+import math, string
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

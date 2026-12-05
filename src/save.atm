@@ -1,4 +1,4 @@
-import iter, os, to, data ; ;; The save of the state and of the run, as `system.save_state` and
+;; The save of the state and of the run, as `system.save_state` and
 ;; `system.save_run` of the original, as data of Atmos (`xval.dump`, read
 ;; back by `xval.load`) in the directory `SNX_SAVE` (by default
 ;; `~/.local/share/sdl-snkrx`; in the test mode, only if `SNX_SAVE` is
@@ -6,6 +6,7 @@ import iter, os, to, data ; ;; The save of the state and of the run, as `system.
 ;; `run.atm` the run without its live objects. An empty `run.atm` means
 ;; no run to continue.
 
+import iter, os, to, data
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val classes = import "classes.atm"

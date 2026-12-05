@@ -1,7 +1,8 @@
-import string, to ; ;; The class levels of an arena, and the buffs of each unit from the
+;; The class levels of an arena, and the buffs of each unit from the
 ;; classes and the characters (`Player:update`): computed by hand in the
 ;; comments, from the formulas of the original.
 
+import string, to
 val classes = import "../../src/classes.atm"
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"

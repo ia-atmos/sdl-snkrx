@@ -1,6 +1,7 @@
-import to ; ;; The ten characters of S6 against seekers, with no input: their
+;; The ten characters of S6 against seekers, with no input: their
 ;; attacks, heals, buffs, and summons, until the waves of level 1 end.
 
+import to
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"

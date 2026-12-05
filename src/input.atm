@@ -1,10 +1,11 @@
-import math ; ;; The keys of the original that are held, rather than pressed: turning
+;; The keys of the original that are held, rather than pressed: turning
 ;; left and right (`input:bind('move_left', {'a', 'left', 'm1'})` and
 ;; `('move_right', {'d', 'e', 's', 'right', 'm2'})`). Per action: `n`, the
 ;; count of the keys and buttons held for it, and `since`, when it started
 ;; to be held, in seconds of real time, as `move_left_pressed` (not while
 ;; the other one is held), or nil.
 
+import math
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 

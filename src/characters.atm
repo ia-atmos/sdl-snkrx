@@ -1,4 +1,4 @@
-import math, is ; ;; The characters of the units, as the branches of `Player:init` of the
+;; The characters of the units, as the branches of `Player:init` of the
 ;; original (`player.lua:5-1145`) for ten of them, one of each kind:
 ;;
 ;;   projectiles:   vagrant, archer, scout, outlaw, wizard
@@ -10,6 +10,7 @@ import math, is ; ;; The characters of the units, as the branches of `Player:ini
 ;; Each attack of the original is `t:cooldown(d, condition, action)`:
 ;; here, a loop that awaits the cooldown, then a target, then acts.
 
+import math, is
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

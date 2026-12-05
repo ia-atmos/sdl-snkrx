@@ -1,4 +1,4 @@
-import math, string, vector, to, is ; ;; The shop between levels, as `BuyScreen` of the original
+;; The shop between levels, as `BuyScreen` of the original
 ;; (`buy_screen.lua`): three cards of units to buy, the party and its
 ;; classes, the reroll, the lock of the cards, the level of the shop, and
 ;; GO, which starts the next level.
@@ -13,6 +13,7 @@ import math, string, vector, to, is ; ;; The shop between levels, as `BuyScreen`
 ;; (`InfoText`), the dragging of a unit to another place in the party, the
 ;; tutorial and its button "?".
 
+import math, string, vector, to, is
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"

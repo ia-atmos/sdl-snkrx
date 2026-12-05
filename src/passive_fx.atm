@@ -1,10 +1,11 @@
-import math, iter ; ;; The effects of the passives that run on their own, as the timers that
+;; The effects of the passives that run on their own, as the timers that
 ;; `Player:init` starts for them (`player.lua:882-1127`): those of the
 ;; leader, as the arena starts, and those of each unit.
 ;;
 ;; Every unit has the same passive fields, so the passives of the leader
 ;; are those of the run (`passives.level`).
 
+import math, iter
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

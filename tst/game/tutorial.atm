@@ -1,8 +1,9 @@
-import to ; ;; The tutorial of the shop, by script: "?" opens it over the shop, which
+;; The tutorial of the shop, by script: "?" opens it over the shop, which
 ;; stops; a square and the icon of a class show their texts; a click on a
 ;; card below buys nothing; Escape closes it, and (as the original) the
 ;; same Escape opens the options.
 
+import to
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
 val input = import "../../src/input.atm"

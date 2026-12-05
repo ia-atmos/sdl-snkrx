@@ -1,6 +1,7 @@
-import to ; ;; The end of level 25: the game is won, the new game plus goes up, and
+;; The end of level 25: the game is won, the new game plus goes up, and
 ;; "loop" continues the run at level 26.
 
+import to
 val STATE = import "../../src/state.atm"
 val eng = import "../../eng/eng.atm"
 val passives = import "../../src/passives.atm"

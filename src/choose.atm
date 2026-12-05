@@ -1,6 +1,7 @@
-import vector, to ; ;; The choice of a passive after every third level (`Arena:set_passives`
+;; The choice of a passive after every third level (`Arena:set_passives`
 ;; and `PassiveCard`, `arena.lua:679-756`, `buy_screen.lua:1360-1420`).
 
+import vector, to
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

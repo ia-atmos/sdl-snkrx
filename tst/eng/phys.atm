@@ -1,6 +1,7 @@
-import string, to ; ;; Box2D through the engine: two balls that collide, a projectile that
+;; Box2D through the engine: two balls that collide, a projectile that
 ;; passes through an enemy and triggers its sensor, and a wall.
 
+import string, to
 val eng = import "../../eng/eng.atm"
 val phys = import "../../eng/phys.atm"
 

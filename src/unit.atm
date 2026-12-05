@@ -1,9 +1,10 @@
-import math, os, to ; ;; Units of the arena: the stats of `Unit:calculate_stats` and the
+;; Units of the arena: the stats of `Unit:calculate_stats` and the
 ;; damage of `Unit:calculate_damage` (`objects.lua`).
 ;;
 ;; A unit is a record. The buffs of the original are fields of the record
 ;; (`buff_dmg_m`, ...), set by whoever buffs it, which `stats` reads.
 
+import math, os, to
 val data = import "data.atm"
 
 ;; The table of the seekers by level, as the original builds it.

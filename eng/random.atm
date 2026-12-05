@@ -1,9 +1,10 @@
-import math, vector, os, to ; ;; Random numbers, as `Random` of the original, from a generator of the
+;; Random numbers, as `Random` of the original, from a generator of the
 ;; port's own, so that the runs of the tests depend on the port only, not
 ;; on the generator of the language (whose sequence may change): xorshift32,
 ;; seeded through splitmix32, which scrambles a small seed. The seed comes
 ;; from SNX_SEED, or else from the clock (the test mode seeds 1).
 
+import math, vector, os, to
 val eng = import "eng.atm"
 
 val M32 = 0xFFFFFFFF

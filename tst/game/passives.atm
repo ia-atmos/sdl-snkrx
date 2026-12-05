@@ -1,7 +1,8 @@
-import to ; ;; The choice of a passive after level 3: the level is clear, four cards
+;; The choice of a passive after level 3: the level is clear, four cards
 ;; come from the pool, a click on the first one takes it, and the run goes
 ;; to the shop with it.
 
+import to
 val eng = import "../../eng/eng.atm"
 val passives = import "../../src/passives.atm"
 val shared = import "../../src/shared.atm"

@@ -1,7 +1,8 @@
-import math, vector ; ;; The camera and the effects of hits, as `Camera` of the engine of the
+;; The camera and the effects of hits, as `Camera` of the engine of the
 ;; original and `HitCircle`, `HitParticle`, `HitFX` of `shared.lua`; the
 ;; lightning of `LightningLine` and the circle of `SpawnEffect`.
 
+import math, vector
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"

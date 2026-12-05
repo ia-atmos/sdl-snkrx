@@ -1,4 +1,4 @@
-import math, string ; ;; The snake: a leader and its followers, each one a unit, as `Player` of
+;; The snake: a leader and its followers, each one a unit, as `Player` of
 ;; the original (`player.lua`), without its attacks.
 ;;
 ;; A unit is a task with a record. The records of the snake are in
@@ -8,6 +8,7 @@ import math, string ; ;; The snake: a leader and its followers, each one a unit,
 ;; behind it along that path. The hits between units and enemies are
 ;; events (`src/act.atm`).
 
+import math, string
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"

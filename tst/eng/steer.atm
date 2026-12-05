@@ -1,10 +1,11 @@
-import math, string ; ;; Steering: a body seeks a point (max_v 100, max_f 2000, turn x2), as a
+;; Steering: a body seeks a point (max_v 100, max_f 2000, turn x2), as a
 ;; seeker of the original, with linear damping 0. Its position every 30
 ;; ticks of 1/60 s. `tools/bench/steer` runs the same with the formulas
 ;; of the original on LÖVE 11 (Box2D 2.3): the positions differ by 0.7
 ;; pixels at most (145.8 against 145.2 at tick 30), and both arrive at
 ;; the point by tick 150.
 
+import math, string
 val eng = import "../../eng/eng.atm"
 val phys = import "../../eng/phys.atm"
 val steer = import "../../eng/steer.atm"

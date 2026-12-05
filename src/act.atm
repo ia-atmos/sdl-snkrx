@@ -1,9 +1,10 @@
-import math ; ;; What the units, the enemies, and the things they summon do to one
+;; What the units, the enemies, and the things they summon do to one
 ;; another, and what they share: the hits between them are events, as the
 ;; methods of the original (`:Hit [to, dmg]`, `:Push [to, f, r]`, ...),
 ;; emitted to the task of the record `to` (`send`); the tasks that hold a
 ;; slow or a curse of an enemy; the bar of hp; a bounce on a wall.
 
+import math
 val eng = import "../eng/eng.atm"
 val colors = import "../eng/color.atm"
 val anim = import "../eng/anim.atm"

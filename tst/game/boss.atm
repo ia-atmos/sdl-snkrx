@@ -1,5 +1,6 @@
-import to ; ;; Level 6, of a boss, from the countdown to its end.
+;; Level 6, of a boss, from the countdown to its end.
 
+import to
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"

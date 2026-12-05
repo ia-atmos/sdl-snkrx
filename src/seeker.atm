@@ -1,4 +1,4 @@
-import math, string ; ;; The enemies of the arena: the seeker (`Seeker` of `enemies.lua`),
+;; The enemies of the arena: the seeker (`Seeker` of `enemies.lua`),
 ;; without its elite variants yet.
 ;;
 ;; A seeker chases the leader of the snake, wandering and keeping apart
@@ -7,6 +7,7 @@ import math, string ; ;; The enemies of the arena: the seeker (`Seeker` of `enem
 ;; original keeps `being_pushed` and `steering_enabled` for that; here
 ;; they are the two phases of a loop.
 
+import math, string
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

@@ -1,4 +1,4 @@
-import math, string, vector, iter, to, is, data ; ;; Text with tags, as `Text` of the original (`engine/graphics/text.lua`)
+;; Text with tags, as `Text` of the original (`engine/graphics/text.lua`)
 ;; with the tags of `global_text_tags` (`shared.lua`). Needs `anim.atm`.
 ;;
 ;; A text is a vector of lines, each one a table with `text`, `font`, and
@@ -13,6 +13,7 @@ import math, string, vector, iter, to, is, data ; ;; Text with tags, as `Text` o
 ;; timers of the original (`cbyc`, `nudge_down`) are tasks that set them
 ;; (see `Cbyc`, `NudgeDown`).
 
+import math, string, vector, iter, to, is, data
 val eng = import "eng.atm"
 val colors = import "color.atm"
 val anim = import "anim.atm"

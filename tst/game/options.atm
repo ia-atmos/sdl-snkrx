@@ -1,7 +1,8 @@
-import string ; ;; The options in the arena: Escape opens them and stops the game, a click
+;; The options in the arena: Escape opens them and stops the game, a click
 ;; raises the volume of the sounds, another turns dark transitions on, and
 ;; Escape closes them.
 
+import string
 val STATE = import "../../src/state.atm"
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"

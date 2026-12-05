@@ -1,6 +1,7 @@
-import to ; ;; The events of the engine, from the test script: mouse, keys, time,
+;; The events of the engine, from the test script: mouse, keys, time,
 ;; and the game time in slow motion.
 
+import to
 val eng = import "../../eng/eng.atm"
 
 spawn {

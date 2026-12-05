@@ -1,8 +1,9 @@
-import math, string, vector, to, is ; ;; The things that the units summon and that fight by themselves, as the
+;; The things that the units summon and that fight by themselves, as the
 ;; classes of `player.lua`: the critters (`Critter`), the automatons of
 ;; the artificer (`Automaton`), ...; and the orbs of healing and the gold
 ;; that the units pick up (`HealingOrb`, `Gold`).
 
+import math, string, vector, to, is
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

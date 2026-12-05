@@ -1,6 +1,7 @@
-import to ; ;; The save of a run: a run in the shop is saved, and "arena run" in the
+;; The save of a run: a run in the shop is saved, and "arena run" in the
 ;; menu continues it (as `system.save_run` and `load_run`).
 
+import to
 val STATE = import "../../src/state.atm"
 val saves = import "../../src/save.atm"
 

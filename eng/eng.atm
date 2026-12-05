@@ -1,4 +1,4 @@
-import math, os, to ; ;; The engine of the port, in Atmos, over `eng/eng.h` and the SDL
+;; The engine of the port, in Atmos, over `eng/eng.h` and the SDL
 ;; environment `env-sdl` (`ext/env-sdl/env.atm`, see its `doc/api.md`),
 ;; which the program does not import: `main.cfg` names it (`env`), and
 ;; its names (`sdl`) are seen by every module.
@@ -28,6 +28,8 @@ import math, os, to ; ;; The engine of the port, in Atmos, over `eng/eng.h` and 
 ;; 480x270 pixels, scaled to the window. Shapes are drawn in the current
 ;; canvas, in the current transform, as `graphics` of the original.
 ;; Colors are integers 0xRRGGBBAA (see `rgba`).
+
+import math, os, to
 
 ```:prelude.c
 #include "eng/eng.h"

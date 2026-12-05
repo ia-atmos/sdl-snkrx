@@ -1,5 +1,6 @@
-import math ; ;; Text in the fonts of the original, and an image.
+;; Text in the fonts of the original, and an image.
 
+import math
 val eng = import "../../eng/eng.atm"
 
 val main = eng.canvas(true, true)

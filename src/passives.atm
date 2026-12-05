@@ -1,4 +1,4 @@
-import to ; ;; The passives of a run (the items of the shop): the pool they come from,
+;; The passives of a run (the items of the shop): the pool they come from,
 ;; their icons, and the fields that they give to the units. The choice of
 ;; one every third level is in `choose.atm`.
 ;;
@@ -6,6 +6,7 @@ import to ; ;; The passives of a run (the items of the shop): the pool they come
 ;; a field with the level of each passive, as `Player:init`
 ;; (`self[v.passive] = v.level`), which its behaviors read.
 
+import to
 val eng = import "../eng/eng.atm"
 
 ;; The passives of a new run, in the order of the original.

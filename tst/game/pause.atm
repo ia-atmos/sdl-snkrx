@@ -1,7 +1,8 @@
-import to ; ;; The options over the shop freeze it: a click on a card behind
+;; The options over the shop freeze it: a click on a card behind
 ;; them buys nothing (the original does not update the shop while it is
 ;; `paused`).
 
+import to
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
 val input = import "../../src/input.atm"

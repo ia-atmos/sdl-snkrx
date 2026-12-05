@@ -1,6 +1,7 @@
-import string, to ; ;; The buffs from the passives (`Player:init` and `Player:update`), with
+;; The buffs from the passives (`Player:init` and `Player:update`), with
 ;; the values by hand in the comments.
 
+import string, to
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"
 val snake = import "../../src/snake.atm"

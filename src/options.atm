@@ -1,4 +1,4 @@
-import math, to ; ;; The options, with the game paused (`open_options` and `close_options`
+;; The options, with the game paused (`open_options` and `close_options`
 ;; of `main.lua:1844-2105`): a modal with buttons, opened and closed with
 ;; Escape: the volumes of the sounds and of the music, mouse control,
 ;; dark transitions, the run timer, the size of the window, screen shake,
@@ -7,6 +7,7 @@ import math, to ; ;; The options, with the game paused (`open_options` and `clos
 ;; The window starts at the size of the desktop, as the original, or at
 ;; the size saved.
 
+import math, to
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"

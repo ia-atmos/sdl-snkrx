@@ -1,4 +1,4 @@
-import math, string, vector ; ;; The elite seekers and the first boss, as the branches of `Seeker:init`
+;; The elite seekers and the first boss, as the branches of `Seeker:init`
 ;; of the original (`enemies.lua:5-260`): the speed booster, the
 ;; exploder, the shooter, the headbutter, and the boss "speed_booster";
 ;; with `EnemyProjectile` and `ExploderMine`.
@@ -8,6 +8,7 @@ import math, string, vector ; ;; The elite seekers and the first boss, as the br
 ;; seeker aims (`e.aiming`, a count of the attacks that aim) instead of
 ;; chasing.
 
+import math, string, vector
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

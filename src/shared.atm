@@ -1,7 +1,8 @@
-import math, vector, to ; ;; What the screens share, as `shared.lua` of the original: canvases,
+;; What the screens share, as `shared.lua` of the original: canvases,
 ;; background, stars, fonts, sounds of the interface, the transition;
 ;; and the texts and the dimmed screen of the interface.
 
+import math, vector, to
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"

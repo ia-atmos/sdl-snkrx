@@ -1,4 +1,4 @@
-import math ; ;; Steering behaviors, as `engine/game/steering.lua` of the original
+;; Steering behaviors, as `engine/game/steering.lua` of the original
 ;; (after "Programming Game AI by Example"), over the bodies of
 ;; `eng/phys.atm`.
 ;;
@@ -10,6 +10,7 @@ import math ; ;; Steering behaviors, as `engine/game/steering.lua` of the origin
 ;; tick; here the forces add up in one vector, which `update`
 ;; consumes.
 
+import math
 val random = import "random.atm"
 val phys = import "phys.atm"
 

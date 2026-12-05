@@ -1,4 +1,4 @@
-import math, string, vector, to ; ;; The texts under the mouse (`InfoText` of `shared.lua`): a dark box
+;; The texts under the mouse (`InfoText` of `shared.lua`): a dark box
 ;; with a text, over the screen. It opens with a tween of its scale
 ;; (0.1 s) and a pull of its spring, and it is gone at once when its owner
 ;; is no longer under the mouse, or ends: in the original, `deactivate()`
@@ -13,6 +13,7 @@ import math, string, vector, to ; ;; The texts under the mouse (`InfoText` of `s
 ;; the order they opened, as the objects of a group (a text opened later
 ;; is on top), whatever their places in the tree of tasks.
 
+import math, string, vector, to
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"

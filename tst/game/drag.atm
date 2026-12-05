@@ -1,7 +1,8 @@
-import vector, to ; ;; Dragging a unit in the party of the shop, by script: the first unit
+;; Dragging a unit in the party of the shop, by script: the first unit
 ;; down to the last row (one row per tick), and the order saved with the
 ;; run. A ghost of its squares follows the mouse while it is dragged.
 
+import vector, to
 val eng = import "../../eng/eng.atm"
 val saves = import "../../src/save.atm"
 val shared = import "../../src/shared.atm"

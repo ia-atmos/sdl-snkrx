@@ -1,8 +1,9 @@
-import string, to ; ;; The achievements, kept in the state and not in Steam: the win of level
+;; The achievements, kept in the state and not in Steam: the win of level
 ;; 25 at new game plus 1, with three warriors at level 2, gives the boss
 ;; level (cluster), new game plus 1, and all units at level 2; not the
 ;; warriors, whose second set is 6. Each once, and saved.
 
+import string, to
 val STATE = import "../../src/state.atm"
 val data = import "../../src/data.atm"
 val saves = import "../../src/save.atm"

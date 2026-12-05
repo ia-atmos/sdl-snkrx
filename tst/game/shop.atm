@@ -1,5 +1,6 @@
-import to ; ;; The shop of a new run, by script: two cards bought, a reroll, GO.
+;; The shop of a new run, by script: two cards bought, a reroll, GO.
 
+import to
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
 val input = import "../../src/input.atm"
