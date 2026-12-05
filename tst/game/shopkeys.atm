@@ -1,0 +1,22 @@
+;; The keys of the shop: 1 buys the first card, R rerolls (as the button
+;; "reroll" with the left button), and Return goes to the arena (as GO).
+
+import to
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val input = import "../../src/input.atm"
+val shop = import "../../src/shop.atm"
+
+spawn shared.Background()
+spawn input.Input()
+pin run = [ level=1, loop=0, gold=5, units=[], passives=[], shop_level=1, shop_xp=0 ]
+spawn {
+    loop e on :key.up {
+        print("key", to.string(e.key), "gold", run.gold, "units", #run.units)
+    }
+}
+spawn {
+    val e = await :goto
+    print("goto", to.string(e.screen, true))
+}
+await shop.Shop(run)

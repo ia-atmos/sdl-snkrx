@@ -1,0 +1,36 @@
+;; A projectile of an enemy that hits a wall dies with its particles (2 or
+;; 3 HitParticle and a HitCircle in its pool of effects), as the original.
+
+import math
+val eng = import "../../eng/eng.atm"
+val shared = import "../../src/shared.atm"
+val vfx = import "../../src/fx.atm"
+val input = import "../../src/input.atm"
+val arena = import "../../src/arena.atm"
+val elite = import "../../src/elite.atm"
+val colors = import "../../eng/color.atm"
+
+spawn shared.Background()
+spawn vfx.Camera()
+spawn input.Input()
+
+pin run = [ level=1, loop=0, gold=3, units=[ [:vagrant, 1] ], passives=[], pool=[] ]
+pin A = arena.new_arena(1)
+set A.run = run
+spawn arena.Arena(A, [[440, 240, 1]])
+await(30, :frame)
+pin fx = tasks()
+pin shots = tasks()
+spawn @shots elite.EnemyProjectile(A, [x=60, y=150, color=colors.blue@0, r=-math.pi/2, v=200, dmg=1], fx)
+loop on :frame {
+    var k = 0
+    loop _ in shots {
+        set k += 1
+    }
+    until k == 0
+}
+var n = 0
+loop _ in fx {
+    set n += 1
+}
+print("wall", eng.tick(), "effects", n)

@@ -819,16 +819,16 @@ task ShopMain (run, shop) {
         val id = ifs {
             e ?? :Button.click => e.id
             e ?? :key.dn => match e.key {
-                "R" => :reroll ; "Return" => :go ; else => nil
+                :R => :reroll ; :Return => :go ; else => nil
             }
             else => nil
         }
         val buy = ifs {
             e ?? :Shop.buy => e.i
-            (e ?? :key.dn) && is.in(e.key, ["1", "2", "3"]) => to.number(e.key) - 1
+            e ?? :key.dn => match e.key { :"1" => 0 ; :"2" => 1 ; :"3" => 2 ; else => nil }
             else => nil
         }
-        val but = (e ?? :Button.click) && e.but || 1
+        val but = (e ?? :Button.click) && e.but || :left     ;; a key acts as the left button
         ifs {
             buy && run.cards@buy => {
                 val c = run.cards@buy

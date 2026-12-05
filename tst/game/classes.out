@@ -46,8 +46,9 @@ enemy def	10
 553	add	Seeker 228.0 147.0
 559	enemy.die	seeker
 562	unit.hit	vagrant 581.4
+568	barrage	archer
 570	enemy.die	seeker
-575	enemy.die	seeker
+574	enemy.die	seeker
 575	enemy.die	seeker
 576	enemy.die	headbutter
 577	enemy.die	seeker
@@ -59,67 +60,92 @@ enemy def	10
 693	add	Seeker 252.0 123.0
 693	enemy.die	seeker
 699	add	Seeker 252.0 147.0
-703	enemy.die	seeker
+702	enemy.die	seeker
 705	add	Seeker 228.0 147.0
-708	enemy.die	seeker
+707	enemy.die	seeker
 711	add	Seeker 240.0 135.0
+711	enemy.die	seeker
+713	enemy.die	seeker
 717	add	Seeker 228.0 123.0
 723	add	Seeker 252.0 123.0
 729	add	Seeker 252.0 147.0
 735	add	Seeker 228.0 147.0
 741	add	Seeker 240.0 135.0
 747	add	Seeker 228.0 123.0
-753	crit	outlaw
 753	add	Seeker 252.0 123.0
-756	enemy.die	seeker
 757	enemy.die	seeker
 758	enemy.die	seeker
-775	enemy.die	seeker
+765	enemy.die	seeker
 777	enemy.die	seeker
-777	enemy.die	seeker
-777	enemy.die	seeker
-777	enemy.die	seeker
-782	enemy.die	speed_booster
-782	wave	4
-812	add	SpawnMarker 400.0 135.0
-892	add	Seeker 388.0 123.0
-895	enemy.die	seeker
-898	add	Seeker 412.0 123.0
-902	enemy.die	seeker
-916	add	Seeker 400.0 135.0
-922	add	Seeker 388.0 123.0
-923	enemy.die	seeker
-928	add	Seeker 412.0 123.0
-930	enemy.die	seeker
-931	enemy.die	seeker
-946	add	Seeker 400.0 135.0
-952	add	Seeker 388.0 123.0
-958	add	Seeker 412.0 123.0
-973	enemy.die	seeker
-979	enemy.die	seeker
-986	enemy.die	seeker
-986	wave	5
-1016	add	SpawnMarker 80.0 135.0
-1096	add	Seeker 68.0 123.0
-1097	enemy.die	seeker
-1102	add	Seeker 92.0 123.0
-1105	enemy.die	seeker
-1120	add	Seeker 80.0 135.0
-1126	add	Seeker 68.0 123.0
-1126	unit.hit	archer 87.3
-1130	enemy.die	seeker
-1132	add	Seeker 92.0 123.0
-1135	enemy.die	seeker
-1141	enemy.die	seeker
-1150	add	Seeker 80.0 135.0
-1156	add	Seeker 68.0 123.0
-1162	add	Seeker 92.0 123.0
-1168	enemy.die	seeker
-1169	enemy.die	seeker
-1180	add	Seeker 80.0 135.0
-1186	add	Seeker 68.0 123.0
-1191	unit.hit	magician 46.7
-1192	enemy.die	seeker
-1192	enemy.die	seeker
-1196	enemy.die	seeker
-1196	clear	7
+781	enemy.die	seeker
+781	enemy.die	seeker
+789	enemy.die	seeker
+789	wave	4
+821	add	SpawnMarker 240.0 135.0
+823	add	SpawnMarker 80.0 211.0
+823	add	SpawnMarker 400.0 211.0
+830	add	SpawnMarker 80.0 59.0
+901	add	Seeker 228.0 123.0
+902	barrage	archer
+902	add	Seeker 388.0 199.0
+902	add	Seeker 68.0 199.0
+903	enemy.die	seeker
+907	add	Seeker 252.0 123.0
+908	add	Seeker 412.0 199.0
+908	add	Seeker 92.0 199.0
+909	add	Seeker 68.0 47.0
+915	add	Seeker 92.0 47.0
+916	crit	scout
+916	enemy.die	seeker
+916	enemy.die	seeker
+928	enemy.die	speed_booster
+939	add	SpawnMarker 80.0 211.0
+999	barrage	archer
+1019	add	Seeker 68.0 199.0
+1023	enemy.die	seeker
+1025	add	Seeker 92.0 199.0
+1031	add	Seeker 92.0 223.0
+1037	add	Seeker 68.0 223.0
+1043	enemy.die	seeker
+1044	enemy.die	speed_booster
+1046	enemy.die	seeker
+1051	enemy.die	seeker
+1056	enemy.die	seeker
+1058	enemy.die	seeker
+1063	enemy.die	seeker
+1074	wave	5
+1104	add	SpawnMarker 80.0 135.0
+1184	add	Seeker 68.0 123.0
+1188	enemy.die	seeker
+1190	add	Seeker 92.0 123.0
+1195	enemy.die	seeker
+1202	add	Seeker 68.0 147.0
+1208	add	Seeker 80.0 135.0
+1214	add	Seeker 68.0 123.0
+1214	enemy.die	seeker
+1220	add	Seeker 92.0 123.0
+1226	add	Seeker 92.0 147.0
+1232	add	Seeker 68.0 147.0
+1238	add	Seeker 80.0 135.0
+1240	enemy.die	seeker
+1244	add	Seeker 68.0 123.0
+1247	barrage	archer
+1250	add	Seeker 92.0 123.0
+1256	add	Seeker 92.0 147.0
+1262	add	Seeker 68.0 147.0
+1268	add	Seeker 80.0 135.0
+1274	add	Seeker 68.0 123.0
+1287	enemy.die	seeker
+1379	barrage	archer
+1404	enemy.die	seeker
+1419	enemy.die	seeker
+1419	enemy.die	seeker
+1420	enemy.die	seeker
+1421	enemy.die	headbutter
+1421	enemy.die	speed_booster
+1422	enemy.die	seeker
+1423	enemy.die	seeker
+1430	enemy.die	seeker
+1444	enemy.die	seeker
+1444	clear	7
+1444	unit.hit	vagrant 567.1

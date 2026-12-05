@@ -48,17 +48,15 @@
 347	unit.hit	cleric 0.9
 352	unit.hit	squire 69.7
 404	enemy.die	seeker
-525	add	EnemyCritter 200.0 150.2
-525	add	EnemyCritter 200.0 150.2
-525	add	EnemyCritter 200.0 150.2
-525	add	EnemyCritter 200.0 150.2
 525	enemy.die	seeker
-554	unit.hit	cleric -9.8
-554	unit.die	cleric
-573	enemy.die	seeker
-598	unit.hit	squire 59.7
-604	enemy.die	seeker
-616	unit.hit	squire 34.9
-628	unit.hit	squire -51.0
-628	unit.die	squire
-628	died	12
+525	add	EnemyCritter 234.8 204.3
+525	add	EnemyCritter 234.8 204.3
+525	add	EnemyCritter 234.8 204.3
+525	add	EnemyCritter 234.8 204.3
+525	enemy.die	seeker
+566	enemy.die	seeker
+566	unit.hit	cleric -9.8
+566	unit.die	cleric
+640	unit.hit	squire -16.1
+640	unit.die	squire
+640	died	12

@@ -49,7 +49,7 @@ task EnemyProjectile (A, p, fx) {
         }
     } with {
         val e = await :collision.enter until (it.b == p.b) && (it.other.kind == :wall)
-        return (e.x, e.y)
+        (e.x, e.y)
     } with {
         loop e on :trigger.enter until it.b == p.b {
             val o = e.other
@@ -578,7 +578,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
 }
 
 [
-    ExploderMine=ExploderMine, SpeedBoosts=SpeedBoosts,
+    EnemyProjectile=EnemyProjectile, ExploderMine=ExploderMine, SpeedBoosts=SpeedBoosts,
     BoostAround=BoostAround, EliteAttack=EliteAttack, BossAttack=BossAttack,
     EnemyCritter=EnemyCritter,
 ]
