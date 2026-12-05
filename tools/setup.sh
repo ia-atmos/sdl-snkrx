@@ -28,7 +28,7 @@ mkdir -p ext
 # those of env-sdl on its branch `import-mod` (6592ee8, not yet merged
 # on its main); a name is declared once in a block and its inner
 # blocks (56abc1b, atmos-lang#178/#179)
-ATMOS_REV=b56b252    # branch lang-next of ia-atmos/lang
+ATMOS_REV=7d8a26c    # branch lang-next of ia-atmos/lang
 ENVSDL_REV=9affe8f   # branch lang-next of ia-atmos/env-sdl
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
