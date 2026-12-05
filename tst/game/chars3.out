@@ -7,151 +7,134 @@
 240	add	Critter 315.6 150.8
 240	add	Critter 315.6 150.8
 240	wave	1
-270	add	SpawnMarker 80.0 135.0
+270	add	SpawnMarker 240.0 135.0
 300	add	Critter 387.6 150.8
 300	add	Critter 387.6 150.8
-350	add	Seeker 68.0 123.0
+350	add	Seeker 228.0 123.0
 351	enemy.die	seeker
-356	add	Seeker 92.0 123.0
+356	add	Seeker 252.0 123.0
 360	add	Critter 395.0 150.8
 360	add	Critter 395.0 150.8
-362	add	Seeker 92.0 147.0
-368	add	Seeker 68.0 147.0
-374	add	Seeker 80.0 135.0
-380	add	Seeker 68.0 123.0
+361	enemy.die	seeker
+361	add	Critter 251.3 123.3
+361	add	Critter 251.3 123.3
+361	add	Critter 251.3 123.3
+361	add	Critter 251.3 123.3
+361	add	Critter 251.3 123.3
+361	add	Critter 251.3 123.3
+374	add	Seeker 240.0 135.0
+377	enemy.die	seeker
+380	add	Seeker 228.0 123.0
 381	enemy.die	seeker
-381	enemy.die	seeker
-381	enemy.die	seeker
-386	add	Seeker 92.0 123.0
-392	add	Seeker 92.0 147.0
-414	enemy.die	seeker
-414	add	Critter 119.1 159.6
-414	add	Critter 119.1 159.6
-414	add	Critter 119.1 159.6
-414	add	Critter 119.1 159.6
-414	add	Critter 119.1 159.6
-414	add	Critter 119.1 159.6
-414	unit.hit	elementor 205.9
-416	enemy.die	speed_booster
-416	add	Critter 104.6 147.4
-416	add	Critter 104.6 147.4
-416	add	Critter 104.6 147.4
-416	add	Critter 104.6 147.4
-416	add	Critter 104.6 147.4
-416	add	Critter 104.6 147.4
-418	enemy.die	seeker
-418	add	Critter 105.8 125.0
-418	add	Critter 105.8 125.0
-418	add	Critter 105.8 125.0
-418	add	Critter 105.8 125.0
-418	add	Critter 105.8 125.0
-418	add	Critter 105.8 125.0
-419	enemy.die	seeker
-419	add	Critter 122.7 127.8
-419	add	Critter 122.7 127.8
-419	add	Critter 122.7 127.8
-419	add	Critter 122.7 127.8
-419	add	Critter 122.7 127.8
-419	add	Critter 122.7 127.8
-419	wave	2
+381	add	Gold 228.0 123.0
+386	add	Seeker 252.0 123.0
+387	enemy.die	seeker
+393	wave	2
 420	add	Critter 323.0 150.8
 420	add	Critter 323.0 150.8
-449	add	SpawnMarker 400.0 135.0
+423	add	SpawnMarker 400.0 135.0
 480	add	Critter 251.0 150.8
 480	add	Critter 251.0 150.8
 480	unit.hit	flagellant 633.0
 486	add	Bomb 219.8 150.8
 486	add	Turret 241.4 150.8
-529	add	Seeker 388.0 123.0
-530	enemy.die	seeker
-535	add	Seeker 412.0 123.0
-536	enemy.die	seeker
+503	add	Seeker 388.0 123.0
+504	enemy.die	seeker
+509	add	Seeker 412.0 123.0
+510	enemy.die	seeker
+515	add	Seeker 412.0 147.0
+521	add	Seeker 388.0 147.0
+527	add	Seeker 400.0 135.0
+533	add	Seeker 388.0 123.0
+534	enemy.die	seeker
+534	add	Gold 404.9 149.6
+534	enemy.die	seeker
+534	enemy.die	seeker
+534	enemy.die	seeker
+539	add	Seeker 412.0 123.0
+540	enemy.die	seeker
 540	add	Critter 179.0 150.8
 540	add	Critter 179.0 150.8
-541	add	Seeker 412.0 147.0
-547	add	Seeker 388.0 147.0
-553	add	Seeker 400.0 135.0
-556	enemy.die	seeker
-559	add	Seeker 388.0 123.0
-560	enemy.die	seeker
-560	enemy.die	seeker
-560	enemy.die	seeker
-565	add	Seeker 412.0 123.0
-565	enemy.die	seeker
-571	add	Seeker 412.0 147.0
-576	enemy.die	seeker
-577	add	Seeker 388.0 147.0
-582	enemy.die	seeker
-583	add	Seeker 400.0 135.0
-588	enemy.die	speed_booster
-588	wave	3
+545	add	Seeker 412.0 147.0
+545	enemy.die	seeker
+551	add	Seeker 388.0 147.0
+557	add	Seeker 400.0 135.0
+575	enemy.die	seeker
+590	enemy.die	seeker
+590	wave	3
 600	add	Critter 107.0 150.8
 600	add	Critter 107.0 150.8
-618	add	SpawnMarker 80.0 135.0
+620	add	SpawnMarker 240.0 135.0
 660	add	Critter 69.3 150.8
 660	add	Critter 69.3 150.8
-698	add	Seeker 68.0 123.0
-699	enemy.die	seeker
-704	add	Seeker 92.0 123.0
-710	enemy.die	seeker
+700	add	Seeker 228.0 123.0
+700	enemy.die	seeker
+706	add	Seeker 252.0 123.0
+706	enemy.die	seeker
 720	add	Critter 141.3 150.8
 720	add	Critter 141.3 150.8
-720	add	ForceField 161.8 150.8
-720	add	ForceField 214.5 150.7
-720	add	ForceField 214.5 150.7
-722	add	Seeker 80.0 135.0
-728	add	Seeker 68.0 123.0
-729	enemy.die	seeker
-729	enemy.die	seeker
-734	add	Seeker 92.0 123.0
-746	enemy.die	seeker
-746	add	Seeker 68.0 147.0
-752	add	Seeker 80.0 135.0
-754	enemy.die	seeker
+720	add	ForceField 224.1 150.7
+720	add	ForceField 276.9 150.7
+720	add	ForceField 276.9 150.7
+724	add	Seeker 240.0 135.0
+724	enemy.die	seeker
+730	add	Seeker 228.0 123.0
+730	enemy.die	seeker
+736	add	Seeker 252.0 123.0
+736	enemy.die	seeker
+754	add	Seeker 240.0 135.0
 755	enemy.die	seeker
-758	add	Seeker 68.0 123.0
-764	add	Seeker 92.0 123.0
-764	enemy.die	seeker
-765	enemy.die	seeker
-765	wave	4
+759	gold	1
+760	add	Seeker 228.0 123.0
+761	enemy.die	speed_booster
+761	add	Critter 228.0 123.1
+761	add	Critter 228.0 123.1
+761	add	Critter 228.0 123.1
+761	add	Critter 228.0 123.1
+761	add	Critter 228.0 123.1
+761	add	Critter 228.0 123.1
+766	add	Seeker 252.0 123.0
+768	enemy.die	seeker
+768	wave	4
 780	add	Critter 213.3 150.8
 780	add	Critter 213.3 150.8
-795	add	SpawnMarker 400.0 135.0
+798	add	SpawnMarker 240.0 135.0
 801	add	Volcano 259.7 142.9
 840	add	Critter 285.3 150.8
 840	add	Critter 285.3 150.8
-875	add	Seeker 388.0 123.0
-876	enemy.die	seeker
-881	add	Seeker 412.0 123.0
-882	enemy.die	seeker
-899	add	Seeker 400.0 135.0
+878	add	Seeker 228.0 123.0
+879	enemy.die	seeker
+884	add	Seeker 252.0 123.0
+890	add	Seeker 252.0 147.0
+890	enemy.die	seeker
+890	unit.hit	psykeeper 709.6
+891	enemy.die	seeker
+896	add	Seeker 228.0 147.0
+896	enemy.die	seeker
 900	add	Critter 357.3 150.8
 900	add	Critter 357.3 150.8
-901	enemy.die	seeker
-901	add	Critter 400.0 135.0
-901	add	Critter 400.0 135.0
-901	add	Critter 400.0 135.0
-901	add	Critter 400.0 135.0
-901	add	Critter 400.0 135.0
-901	add	Critter 400.0 135.0
-905	add	Seeker 388.0 123.0
-905	enemy.die	seeker
-905	add	Gold 388.0 123.0
-911	add	Seeker 412.0 123.0
-912	enemy.die	seeker
-912	add	Gold 412.0 123.0
-929	add	Seeker 400.0 135.0
-931	enemy.die	seeker
-935	add	Seeker 388.0 123.0
+902	add	Seeker 240.0 135.0
+902	enemy.die	seeker
+908	add	Seeker 228.0 123.0
+908	enemy.die	seeker
+914	add	Seeker 252.0 123.0
+914	enemy.die	seeker
+920	add	Seeker 252.0 147.0
+921	enemy.die	seeker
+926	add	Seeker 228.0 147.0
+927	enemy.die	seeker
+932	add	Seeker 240.0 135.0
+932	enemy.die	speed_booster
+938	add	Seeker 228.0 123.0
 938	enemy.die	seeker
-941	add	Seeker 412.0 123.0
-944	enemy.die	seeker
-946	gold	1
-954	clear	3
+944	add	Seeker 252.0 123.0
+945	enemy.die	seeker
+945	add	Gold 252.0 123.0
+957	clear	3
 960	add	Tree 405.9 150.8
 960	add	Critter 426.2 150.7
 960	add	Critter 426.2 150.7
-960	unit.hit	flagellant 823.7
+960	unit.hit	flagellant 1342.6
 966	add	Bomb 395.0 150.8
 966	add	Turret 415.4 150.7
 1020	add	Critter 354.2 150.7

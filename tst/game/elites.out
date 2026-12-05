@@ -5,21 +5,19 @@
 0	add	Seeker 240.0 70.0
 0	add	Seeker 200.0 100.0
 0	add	Seeker 280.0 100.0
-95	enemy.die	exploder
-163	enemy.die	headbutter
-163	unit.hit	vagrant 496.0
-197	enemy.die	seeker
-197	unit.hit	archer 384.1
-222	enemy.die	seeker
-245	unit.hit	cleric 460.5
-275	unit.hit	vagrant 474.7
-289	unit.hit	vagrant 453.3
-311	unit.hit	cleric 445.5
-322	enemy.die	shooter
-487	enemy.die	speed_booster
-536	unit.hit	archer 364.5
-542	enemy.die	speed_booster
-542	clear	6
-542	achievement	speed_booster
-542	unit.hit	wizard 195.8
-722	buy_screen
+76	unit.hit	cleric 465.0
+100	enemy.die	headbutter
+169	enemy.die	exploder
+183	enemy.die	seeker
+258	enemy.die	speed_booster
+258	enemy.die	seeker
+290	unit.hit	vagrant 578.7
+309	unit.hit	archer 384.1
+317	enemy.die	shooter
+353	unit.hit	vagrant 557.3
+357	unit.hit	wizard 195.8
+392	enemy.die	speed_booster
+392	clear	6
+392	achievement	speed_booster
+436	unit.hit	cleric 445.5
+572	buy_screen

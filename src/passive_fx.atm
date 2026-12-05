@@ -51,15 +51,7 @@ task Passives (A, fx, shots) {
             set m.awakening_dmg_m = passives.lv(awakening, 1.5, 1.75, 2)
         }
     }
-    val enchanters = do {
-        var n = 0
-        loop _, u in A.units {
-            if classes.has_class(u, :enchanter) {
-                set n += 1
-            }
-        }
-        n
-    }
+    val enchanters = iter.count(A.units, \(u) { classes.has_class(u, :enchanter) })
     val reinforce = passives.level(A, :reinforce)
     if reinforce && (enchanters > 0) {
         loop _, u in A.units {

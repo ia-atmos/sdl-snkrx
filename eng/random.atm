@@ -1,31 +1,68 @@
-;; Random numbers, as `Random` of the original. The seed comes from
-;; SNX_SEED, or else from the clock (the test mode seeds 1).
+;; Random numbers, as `Random` of the original, from a generator of the
+;; port's own, so that the runs of the tests depend on the port only, not
+;; on the generator of the language (whose sequence may change): xorshift32,
+;; seeded through splitmix32, which scrambles a small seed. The seed comes
+;; from SNX_SEED, or else from the clock (the test mode seeds 1).
 
 val eng = import "eng.atm"
 
-math.randomseed(xto.number(os.getenv("SNX_SEED") || "") ||
-                (if eng.testing() => 1 => os.time()))
+val M32 = 0xFFFFFFFF
+val G = [ s=1 ]          ;; the state (never 0), in a table as functions
+                        ;; do not assign outer variables
+
+;; The product of two 32-bit integers, modulo 2^32, in halves so as not to
+;; overflow the 64 bits of an integer.
+func mul32 (a, b) {
+    ((((a * (b >> 16)) & 0xFFFF) << 16) + a * (b & 0xFFFF)) & M32
+}
+
+;; Seeds the generator with an integer.
+func seed (n) {
+    var z = (n + 0x9E3779B9) & M32
+    set z = mul32(z ^ (z >> 16), 0x85EBCA6B)
+    set z = mul32(z ^ (z >> 13), 0xC2B2AE35)
+    set z = z ^ (z >> 16)
+    set G.s = if z == 0 => 1 => z
+}
+
+;; A real in [0,1).
+func unit () {
+    var x = G.s
+    set x = x ^ ((x << 13) & M32)
+    set x = x ^ (x >> 17)
+    set x = x ^ ((x << 5) & M32)
+    set G.s = x
+    x / 4294967296.0
+}
+
+;; An integer in [0,n).
+func below (n) {
+    math.floor(unit() * n)
+}
+
+seed(xto.number(os.getenv("SNX_SEED") || "") ||
+     (if eng.testing() => 1 => os.time()))
 
 ;; A real in [a,b], as `random:float(a, b)`.
 func float (a, b) {
     val lo = a || 0
     val hi = if b == nil => 1 => b
-    lo + math.random()*(hi - lo)
+    lo + unit()*(hi - lo)
 }
 
 ;; An integer in [a,b], as `random:int(a, b)`.
 func int (a, b) {
-    math.random(a, b + 1)
+    a + below(b + 1 - a)
 }
 
 ;; An element of a vector, as `random:table(t)`.
 func table (t) {
-    t@(math.random(#t))
+    t@(below(#t))
 }
 
 ;; True with a chance in percent, as `random:bool(chance)`.
 func bool (chance) {
-    math.random(1, 1001) < 10*(chance || 50)
+    1 + below(1000) < 10*(chance || 50)
 }
 
 ;; An index of a vector of weights, as `random:weighted_pick(...)`
@@ -49,10 +86,10 @@ func weighted (ws) {
 
 ;; Removes and returns a random element, as `random:table_remove(t)`.
 func table_remove (t) {
-    vector.remove(t, math.random(#t))
+    vector.remove(t, below(#t))
 }
 
 [
-    float=float, int=int, table=table, bool=bool, weighted=weighted,
+    seed=seed, unit=unit, float=float, int=int, table=table, bool=bool, weighted=weighted,
     table_remove=table_remove,
 ]

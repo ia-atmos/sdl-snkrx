@@ -1,7 +1,8 @@
 0	add	Seeker 200.0 60.0
 0	add	Seeker 300.0 200.0
 0	add	Seeker 100.0 200.0
-116	enemy.die	seeker
-218	enemy.die	seeker
-264	enemy.die	seeker
-264	clear	1
+101	enemy.die	seeker
+213	enemy.die	seeker
+285	enemy.die	seeker
+285	clear	1
+285	unit.hit	swordsman 136.6

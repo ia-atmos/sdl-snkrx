@@ -3,17 +3,17 @@
 0	add	Seeker 360.0 151.0
 0	add	Seeker 390.0 151.0
 24	unit.hit	vagrant 108.2
-39	unit.hit	vagrant 66.4
+35	unit.hit	vagrant 66.4
 53	unit.hit	vagrant 24.7
-68	unit.hit	vagrant -17.1
-68	unit.die	vagrant
-190	unit.hit	swordsman 104.2
-259	unit.hit	swordsman 68.4
-519	unit.hit	archer 61.6
-523	unit.hit	swordsman 32.6
-536	unit.hit	swordsman -3.2
-536	unit.die	swordsman
-787	unit.hit	archer 23.3
-821	unit.hit	archer -15.1
-821	unit.die	archer
-821	died	1
+57	unit.hit	vagrant -17.1
+57	unit.die	vagrant
+182	unit.hit	swordsman 104.2
+220	unit.hit	swordsman 68.4
+498	unit.hit	swordsman 32.6
+510	unit.hit	archer 61.6
+521	unit.hit	swordsman -3.2
+521	unit.die	swordsman
+799	unit.hit	archer 23.3
+825	unit.hit	archer -15.1
+825	unit.die	archer
+825	died	1

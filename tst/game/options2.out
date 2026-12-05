@@ -3,7 +3,7 @@ click	73	mouse	true	movement	false	sx	nil
 click	93	mouse	true	movement	false	sx	2.5
 K	sx	2.0
 tick	301	r	-6.61	time	103	cam	240.0 134.9
-tick	333	r	15.33	time	103	cam	239.9 135.3
+tick	333	r	15.33	time	103	cam	240.1 135.5
 tick	365	r	-11.64	time	104	cam	240.0 135.0
-tick	397	r	-14.24	time	105	cam	239.8 134.9
-tick	430	r	-16.91	time	105	cam	239.3 136.7
+tick	397	r	-14.24	time	105	cam	240.2 135.4
+tick	430	r	-16.91	time	105	cam	238.7 135.0

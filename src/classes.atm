@@ -40,12 +40,7 @@ func levels (units) {
     pin n = counts(units)
     val l = []
     loop k, s in SETS {
-        var lv = 0
-        loop _, t in s {
-            if n@k >= t {
-                set lv += 1
-            }
-        }
+        val lv = iter.count(s, \(t) { n@k >= t })
         set l@k = if k == :explorer => math.min(lv, 1) => lv
     }
     l
@@ -67,13 +62,7 @@ func classes_of (units) {
 ;; The number of classes whose first set the units reach, as the vagrant
 ;; of level 3 and the explorer count them (`player.lua:1170-1188`).
 func active_sets (units) {
-    var n = 0
-    loop _, l in levels(units) {
-        if l >= 1 {
-            set n += 1
-        }
-    }
-    n
+    iter.count(levels(units), \(l) { l >= 1 })
 }
 
 ;; Whether a unit is of a class.

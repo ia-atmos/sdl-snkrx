@@ -26,18 +26,67 @@
 300	add	Critter 111.4 150.7
 303	barrage	swordsman
 314	add	Seeker 240.0 135.0
-314	enemy.die	speed_booster
-314	clear	6
-314	achievement	speed_booster
-342	barrage	swordsman
+314	wave	boss
+317	enemy.die	speed_booster
+338	barrage	swordsman
 366	barrage	swordsman
+367	add	SpawnMarker 80.0 135.0
 383	add	Critter 124.0 150.7
 383	add	Critter 124.0 150.7
 386	barrage	swordsman
 389	unit.hit	squire 597.5
-389	add	Automaton 175.6 150.7
+389	add	Automaton 175.4 150.7
 406	barrage	swordsman
 425	barrage	swordsman
-444	add	Critter 256.5 150.7
-444	add	Critter 256.5 150.7
-447	barrage	swordsman
+443	add	Critter 254.3 150.7
+443	add	Critter 254.3 150.7
+445	barrage	swordsman
+447	add	Seeker 68.0 123.0
+449	enemy.die	seeker
+453	add	Seeker 92.0 123.0
+459	add	Seeker 92.0 147.0
+464	enemy.die	seeker
+465	barrage	swordsman
+465	add	Seeker 68.0 147.0
+471	add	Seeker 80.0 135.0
+477	add	Seeker 68.0 123.0
+479	enemy.die	seeker
+479	barrage	vagrant
+483	add	Seeker 92.0 123.0
+483	enemy.die	seeker
+483	barrage	vagrant
+483	add	Critter 92.0 123.0
+483	add	Critter 92.0 123.0
+484	enemy.die	seeker
+484	add	Gold 86.3 137.1
+485	barrage	swordsman
+486	enemy.die	seeker
+489	add	Seeker 92.0 147.0
+494	enemy.die	seeker
+494	add	Gold 80.0 145.4
+495	add	Seeker 68.0 147.0
+501	add	Seeker 80.0 135.0
+503	add	Critter 382.1 150.7
+503	add	Critter 382.1 150.7
+503	enemy.die	seeker
+505	barrage	swordsman
+505	enemy.die	seeker
+506	enemy.die	seeker
+507	add	Seeker 68.0 123.0
+509	enemy.die	seeker
+509	add	Turret 399.4 150.7
+509	clear	6
+509	achievement	speed_booster
+524	barrage	swordsman
+544	barrage	swordsman
+563	add	Critter 341.0 150.6
+563	add	Critter 341.0 150.6
+564	barrage	swordsman
+569	unit.hit	squire 637.5
+584	barrage	swordsman
+604	barrage	swordsman
+615	gold	1
+623	add	Critter 159.2 150.6
+623	add	Critter 159.2 150.6
+623	barrage	swordsman
+646	barrage	swordsman

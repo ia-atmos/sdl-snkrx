@@ -1,33 +1,51 @@
 246	add	SpawnMarker 240.0 135.0
 314	add	Seeker 240.0 135.0
 314	wave	boss
-344	add	SpawnMarker 400.0 135.0
-424	add	Seeker 388.0 123.0
-430	add	Seeker 412.0 123.0
-436	add	Seeker 412.0 147.0
-442	add	Seeker 388.0 147.0
-448	add	Seeker 400.0 135.0
-454	add	Seeker 388.0 123.0
-460	add	Seeker 412.0 123.0
-466	add	Seeker 412.0 147.0
-472	add	Seeker 388.0 147.0
-477	enemy.die	speed_booster
-478	add	Seeker 400.0 135.0
-490	enemy.die	seeker
-500	add	Seeker 388.0 123.0
-508	enemy.die	seeker
-509	enemy.die	speed_booster
-552	enemy.die	seeker
-561	enemy.die	seeker
-569	enemy.die	seeker
-582	enemy.die	seeker
-582	unit.hit	vagrant 582.7
-582	enemy.die	speed_booster
-587	enemy.die	seeker
-588	enemy.die	seeker
-588	unit.hit	vagrant 565.3
-593	enemy.die	seeker
-593	unit.hit	vagrant 548.0
-593	clear	6
-593	achievement	speed_booster
-773	buy_screen	11
+344	add	SpawnMarker 80.0 135.0
+424	add	Seeker 68.0 123.0
+430	add	Seeker 92.0 123.0
+448	add	Seeker 80.0 135.0
+454	add	Seeker 68.0 123.0
+460	add	Seeker 92.0 123.0
+469	enemy.die	seeker
+469	unit.hit	swordsman 545.1
+472	add	Seeker 68.0 147.0
+476	enemy.die	seeker
+476	enemy.die	seeker
+476	enemy.die	seeker
+476	enemy.die	seeker
+476	enemy.die	seeker
+478	add	Seeker 80.0 135.0
+484	add	Seeker 68.0 123.0
+487	enemy.die	seeker
+487	enemy.die	seeker
+487	wave	boss
+517	add	SpawnMarker 400.0 135.0
+535	enemy.die	speed_booster
+620	add	Seeker 388.0 123.0
+626	add	Seeker 412.0 123.0
+632	add	Seeker 412.0 147.0
+634	enemy.die	seeker
+638	add	Seeker 388.0 147.0
+644	add	Seeker 400.0 135.0
+650	add	Seeker 388.0 123.0
+653	enemy.die	seeker
+653	unit.hit	vagrant 582.7
+656	add	Seeker 412.0 123.0
+659	enemy.die	seeker
+660	enemy.die	seeker
+661	enemy.die	seeker
+661	enemy.die	seeker
+661	enemy.die	seeker
+662	add	Seeker 412.0 147.0
+673	enemy.die	seeker
+673	unit.hit	vagrant 565.3
+674	add	Seeker 400.0 135.0
+680	add	Seeker 388.0 123.0
+681	unit.hit	archer 384.1
+710	enemy.die	seeker
+710	unit.hit	scout 303.8
+803	enemy.die	seeker
+803	clear	6
+803	achievement	speed_booster
+983	buy_screen	11

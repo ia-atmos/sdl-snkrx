@@ -2,45 +2,67 @@
 112	go	buy_screen
 572	go	arena
 811	wave	1
-841	add	SpawnMarker 80.0 135.0
-921	add	Seeker 68.0 123.0
-927	add	Seeker 92.0 123.0
-933	add	Seeker 92.0 147.0
-939	add	Seeker 68.0 147.0
-951	add	Seeker 68.0 123.0
-957	add	Seeker 92.0 123.0
-963	add	Seeker 92.0 147.0
-973	enemy.die	seeker
-973	enemy.die	seeker
-973	enemy.die	seeker
-973	enemy.die	seeker
-1013	unit.hit	swordsman 136.6
-1018	enemy.die	seeker
-1022	unit.hit	swordsman 133.1
-1036	enemy.die	seeker
-1036	unit.hit	swordsman 129.7
-1173	enemy.die	seeker
-1173	wave	2
-1203	add	SpawnMarker 240.0 135.0
-1283	add	Seeker 228.0 123.0
-1289	add	Seeker 252.0 123.0
-1295	add	Seeker 252.0 147.0
-1301	add	Seeker 228.0 147.0
-1307	add	Seeker 240.0 135.0
-1313	add	Seeker 228.0 123.0
-1319	add	Seeker 252.0 123.0
-1325	add	Seeker 252.0 147.0
-1331	add	Seeker 228.0 147.0
-1452	enemy.die	seeker
-1452	enemy.die	seeker
-1452	enemy.die	seeker
-1452	enemy.die	seeker
-1452	enemy.die	seeker
-1452	enemy.die	seeker
-1498	unit.hit	swordsman 126.3
-1522	unit.hit	swordsman 122.9
-1665	enemy.die	seeker
-1866	enemy.die	seeker
-2161	enemy.die	seeker
-2161	clear	1
-2392	go	buy_screen
+841	add	SpawnMarker 240.0 135.0
+921	add	Seeker 228.0 123.0
+927	add	Seeker 252.0 123.0
+933	add	Seeker 252.0 147.0
+939	add	Seeker 228.0 147.0
+945	add	Seeker 240.0 135.0
+951	add	Seeker 228.0 123.0
+957	add	Seeker 252.0 123.0
+963	add	Seeker 252.0 147.0
+1080	unit.hit	miner 96.4
+1087	unit.hit	miner 92.8
+1089	enemy.die	seeker
+1101	unit.hit	miner 89.2
+1103	enemy.die	seeker
+1109	unit.hit	miner 85.6
+1111	enemy.die	seeker
+1123	enemy.die	seeker
+1123	unit.hit	miner 82.0
+1404	unit.hit	miner 78.4
+1422	enemy.die	seeker
+1422	unit.hit	miner 74.8
+1672	enemy.die	seeker
+1672	unit.hit	miner 71.2
+1721	unit.hit	miner 67.6
+2012	enemy.die	seeker
+2012	unit.hit	miner 64.0
+2308	enemy.die	seeker
+2308	wave	2
+2308	unit.hit	miner 60.4
+2338	add	SpawnMarker 80.0 135.0
+2418	add	Seeker 68.0 123.0
+2424	add	Seeker 92.0 123.0
+2430	add	Seeker 92.0 147.0
+2436	add	Seeker 68.0 147.0
+2442	add	Seeker 80.0 135.0
+2448	add	Seeker 68.0 123.0
+2460	add	Seeker 92.0 147.0
+2466	add	Seeker 68.0 147.0
+2472	add	Seeker 80.0 135.0
+2681	unit.hit	miner 56.8
+2699	unit.hit	miner 53.2
+2716	unit.hit	miner 49.6
+2723	enemy.die	seeker
+2723	unit.hit	miner 46.0
+2736	unit.hit	miner 42.4
+2805	enemy.die	seeker
+2805	unit.hit	miner 38.8
+2886	unit.hit	miner 35.2
+2891	enemy.die	seeker
+2895	unit.hit	miner 31.6
+3164	enemy.die	seeker
+3164	unit.hit	miner 28.0
+3231	enemy.die	seeker
+3231	unit.hit	miner 24.4
+3242	unit.hit	miner 20.8
+3244	enemy.die	seeker
+3244	enemy.die	seeker
+3244	unit.hit	miner 17.2
+3266	enemy.die	seeker
+3266	unit.hit	miner 13.6
+3269	enemy.die	seeker
+3269	clear	1
+3269	unit.hit	miner 10.0
+3500	go	buy_screen

@@ -1,10 +1,10 @@
 0	add	Seeker 100.0 100.0
-275	enemy.die	seeker
-275	clear	25
-275	achievement	cluster
-275	won	25
-275	achievement	new_game_1
-275	achievement	level_2_win
+292	enemy.die	seeker
+292	clear	25
+292	achievement	cluster
+292	won	25
+292	achievement	new_game_1
+292	achievement	level_2_win
 achievement_cluster	true
 achievement_new_game_1	true
 achievement_level_2_win	true

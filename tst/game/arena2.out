@@ -11,24 +11,21 @@
 0	add	Seeker 350.0 80.0
 0	add	Seeker 375.0 90.0
 30	unit.hit	vagrant 137.1
-40	unit.hit	vagrant 124.2
-51	unit.hit	vagrant 111.3
-98	unit.hit	vagrant 98.4
-118	unit.hit	vagrant 85.6
-134	unit.hit	vagrant 72.7
-151	enemy.die	seeker
-166	unit.hit	vagrant 59.8
-199	unit.hit	vagrant 46.9
-525	enemy.die	seeker
-562	unit.hit	vagrant 34.0
-820	enemy.die	seeker
-879	enemy.die	seeker
-879	unit.hit	vagrant 21.1
-900	enemy.die	seeker
-901	unit.hit	vagrant 8.2
-906	enemy.die	seeker
-956	enemy.die	seeker
-1149	enemy.die	seeker
-1149	unit.hit	vagrant -4.7
-1149	unit.die	vagrant
-1149	died	1
+41	unit.hit	vagrant 124.2
+53	unit.hit	vagrant 111.3
+55	unit.hit	vagrant 98.4
+58	enemy.die	seeker
+88	unit.hit	vagrant 85.6
+94	unit.hit	vagrant 72.7
+132	unit.hit	vagrant 59.8
+165	enemy.die	seeker
+174	unit.hit	vagrant 46.9
+194	unit.hit	vagrant 34.0
+207	unit.hit	vagrant 21.1
+249	unit.hit	vagrant 8.2
+261	enemy.die	seeker
+320	enemy.die	seeker
+389	enemy.die	seeker
+389	unit.hit	vagrant -4.7
+389	unit.die	vagrant
+389	died	1
