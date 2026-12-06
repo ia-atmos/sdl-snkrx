@@ -21,7 +21,7 @@ val W, H = eng.W, eng.H
 task SpawnMarker (x, y) {
     eng.trace("add", string.format("SpawnMarker %.1f %.1f", x, y))
     val r = random.float(0, 2*math.pi)
-    val s = anim.spring(1)
+    pin s = anim.spring(1)
     anim.spring_pull(s, random.float(0.4, 0.6), 200, 10)
     spawn anim.Springs(s)
     eng.play(snd.pop3, [pitch=1, volume=0.15])
@@ -56,7 +56,7 @@ task SpawnMarker (x, y) {
 ;; Whether a small circle at (x,y) touches a unit or an enemy, as
 ;; `get_objects_in_shape(Circle(x, y, 2), ...)`.
 func spawn_blocked (A, x, y) {
-    val hit = \(o) {
+    pin hit = \(o) {
         ;; the point in the frame of the rectangle of o, against its box
         val dx = x - o.x
         val dy = y - o.y
@@ -80,7 +80,7 @@ func spawn_blocked (A, x, y) {
 ;; enemy that would spawn over another body does not, and is counted in
 ;; `A.spawns_prevented`, unless `pass`.
 task SpawnN (A, p, n, pass, foes, fx, shots) {
-    val offsets = [[-12, -12], [12, -12], [12, 12], [-12, 12], [0, 0]]
+    pin offsets = [[-12, -12], [12, -12], [12, 12], [-12, 12], [0, 0]]
     pin ss = tasks()
     loop i in (n || 4) {
         await 100ms
@@ -143,9 +143,9 @@ task MarkLater (A, ps, n, pass, foes, fx, shots) {
 ;; As `spawn_distributed_enemies`: one of six patterns over the spawn
 ;; points, which lasts as the original's flag `spawning_enemies`.
 task SpawnDistributed (A, foes, fx, shots) {
-    val kinds = ["4", "4+4", "4+4+4", "2x4", "3x4", "4x2"]
+    pin kinds = ["4", "4+4", "4+4+4", "2x4", "3x4", "4x2"]
     val kind = kinds@(random.weighted([20, 20, 10, 15, 10, 15]))
-    val ps = spawn_points(A)
+    pin ps = spawn_points(A)
     match kind {
         "4" => par :all {
             await 2250ms

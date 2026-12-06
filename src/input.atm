@@ -9,7 +9,7 @@ import math
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 
-val HELD = [ left=[n=0, since=nil], right=[n=0, since=nil] ]
+pin HELD = [ left=[n=0, since=nil], right=[n=0, since=nil] ]
 
 func held_press (a) {
     val h = HELD@a

@@ -37,7 +37,7 @@ func pool () {
 }
 
 ;; The icons of the passives, by name.
-val IMAGES = do {
+pin IMAGES = do {
     val t = []
     loop _, p in POOL {
         set t@p = eng.image(to.string(p, true))

@@ -17,7 +17,7 @@ val W, H = eng.W, eng.H
 ;; The camera of the world: the point at the center of the screen, a
 ;; rotation, shakes, and two springs for kicks. As the original, it is
 ;; one for the whole game, and moves in real time.
-val CAM = [
+pin CAM = [
     x=W/2, y=H/2, r=0,
     shakes=[],                  ;; [amp, dur (ms), freq, xs, ys, t0 (ms)]
     sx=anim.spring(0), sy=anim.spring(0),
@@ -137,7 +137,7 @@ task HitCircle (x, y, o) {
     var color = o.color || colors.fg@0
     val dur = o.duration || 0.05
     val t = anim.secs(dur)       ;; `duration` in seconds, as `Tween` takes it
-    val st = [ rs=rs ]
+    pin st = [ rs=rs ]
     spawn {
         loop on :draw {
             eng.circle(x, y, st.rs, color)
@@ -158,7 +158,7 @@ task HitCircle (x, y, o) {
 
 ;; As `HitParticle`: a rounded rectangle that flies and shrinks.
 task HitParticle (x0, y0, o) {
-    val st = [
+    pin st = [
         x = x0, y = y0,
         v = o.v || random.float(50, 150),
         r = o.r || random.float(0, 2*math.pi),
@@ -215,7 +215,7 @@ task Cbyc (t, kind) {
 ;; As `LightningLine`: a jagged line from one point to another, which
 ;; thins out in 0.1s.
 task LightningLine (src, dst, color, fx) {
-    val ls = [ lines=[ [src.x, src.y, dst.x, dst.y] ] ]
+    pin ls = [ lines=[ [src.x, src.y, dst.x, dst.y] ] ]
     var off = 8
     loop in 3 {
         set ls.lines = do {
@@ -233,12 +233,12 @@ task LightningLine (src, dst, color, fx) {
         }
         set off = off/2
     }
-    val pts = []
+    pin pts = []
     loop _, l in ls.lines {
         set pts@+ = l@0
         set pts@+ = l@1
     }
-    val st = [ w=3 ]
+    pin st = [ w=3 ]
     spawn @fx HitCircle(src.x, src.y, [rs=6, color=colors.fg@0, duration=0.1])
     loop in 2 {
         spawn @fx HitParticle(src.x, src.y, [color=color])
@@ -254,8 +254,8 @@ task LightningLine (src, dst, color, fx) {
 }
 
 task SpawnCircle (x, y, target, fx) {
-    val st = [ rs=0, color=colors.fg@0 ]
-    val s = anim.spring(1)
+    pin st = [ rs=0, color=colors.fg@0 ]
+    pin s = anim.spring(1)
     spawn anim.Springs(s)
     spawn {
         loop on :draw {

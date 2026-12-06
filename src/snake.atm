@@ -39,7 +39,7 @@ task SlowMotion () {
         set e = par :any {
             await :Slow
         } with {
-            val st = [ v=e.amount ]
+            pin st = [ v=e.amount ]
             eng.slow(st.v)
             spawn {
                 loop on :frame {
@@ -297,7 +297,7 @@ task Unit (A, u, fx, shots) {
                         ;; toward the mouse: the side of the mouse, by the
                         ;; perpendicular of the direction, kept for 64 ticks
                         ;; (`mouse_control_v_buffer`, read by the ouroboros)
-                        val m = vfx.cam_mouse()
+                        pin m = vfx.cam_mouse()
                         val a = math.atan2(m.y - u.y, m.x - u.x)
                         val v = -math.sin(u.r)*math.cos(a) + math.cos(u.r)*math.sin(a)
                         set u.r += anim.sign(v)*1.66*math.pi*dt

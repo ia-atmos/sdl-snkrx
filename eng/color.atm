@@ -31,7 +31,7 @@ func to_rgb (h, s, l) {
         val v = clamp(l, 0, 1)
         return v, v, v
     }
-    val to = func (p, q, t0) {
+    pin to = func (p, q, t0) {
         val t = ifs {
             t0 < 0 => t0 + 1
             t0 > 1 => t0 - 1
@@ -72,25 +72,25 @@ func ramp (c) {
     t
 }
 
-val white   = ramp(eng.rgba(1, 1, 1, 1))
-val black   = ramp(eng.rgba(0, 0, 0, 1))
-val bg      = ramp(eng.hex("#303030"))
-val fg      = ramp(eng.hex("#dadada"))
-val fg_alt  = ramp(eng.hex("#b0a89f"))
-val yellow  = ramp(eng.hex("#facf00"))
-val orange  = ramp(eng.hex("#f07021"))
-val blue    = ramp(eng.hex("#019bd6"))
-val green   = ramp(eng.hex("#8bbf40"))
-val red     = ramp(eng.hex("#e91d39"))
-val purple  = ramp(eng.hex("#8e559e"))
-val blue2   = ramp(eng.hex("#4778ba"))
-val yellow2 = ramp(eng.hex("#f59f10"))
+pin white   = ramp(eng.rgba(1, 1, 1, 1))
+pin black   = ramp(eng.rgba(0, 0, 0, 1))
+pin bg      = ramp(eng.hex("#303030"))
+pin fg      = ramp(eng.hex("#dadada"))
+pin fg_alt  = ramp(eng.hex("#b0a89f"))
+pin yellow  = ramp(eng.hex("#facf00"))
+pin orange  = ramp(eng.hex("#f07021"))
+pin blue    = ramp(eng.hex("#019bd6"))
+pin green   = ramp(eng.hex("#8bbf40"))
+pin red     = ramp(eng.hex("#e91d39"))
+pin purple  = ramp(eng.hex("#8e559e"))
+pin blue2   = ramp(eng.hex("#4778ba"))
+pin yellow2 = ramp(eng.hex("#f59f10"))
 
 val bg_off = eng.rgba(46/255, 46/255, 46/255, 1)
 val invisible = eng.rgba(1, 1, 1, 0)
 
 ;; The ramps of the colors by name, as `_G[name]` of the original.
-val RAMPS = [
+pin RAMPS = [
     white=white, black=black, bg=bg, fg=fg, fg_alt=fg_alt, yellow=yellow,
     orange=orange, blue=blue, green=green, red=red, purple=purple,
     blue2=blue2, yellow2=yellow2,

@@ -79,8 +79,8 @@ task EnemyProjectile (A, p, fx) {
 ;; As `ExploderMine`: a mine that ticks three times, 0.8s apart, and
 ;; bursts into projectiles.
 task ExploderMine (A, x, y, src, fx, shots) {
-    val s = anim.spring(1)
-    val h = vfx.hfx(1)
+    pin s = anim.spring(1)
+    pin h = vfx.hfx(1)
     spawn anim.Springs(s, h.s)
     spawn {
         loop on :draw {
@@ -135,7 +135,7 @@ task SpeedBoosts (e) {
 
 ;; Boosts the seekers within 128 of `e` (up to `max`), with lines.
 task BoostAround (A, e, max, duration, fx) {
-    val es = []
+    pin es = []
     loop _, o in attack.enemies_in_circle(A, e.x, e.y, 128) {
         if (o != e) && (#es < (max || 1000)) {
             set es@+ = o
@@ -188,7 +188,7 @@ task EliteAttack (A, e, fx, shots) {
         :headbutter => {
             val o_r, o_g, o_b = eng.comps(colors.orange@0)
             val f_r, f_g, f_b = eng.comps(colors.fg@0)
-            val c = [ r=o_r, g=o_g, b=o_b ]
+            pin c = [ r=o_r, g=o_g, b=o_b ]
             spawn {
                 loop on :step {
                     set e.color = eng.rgba(c.r, c.g, c.b)
@@ -326,7 +326,7 @@ func others (A, e) {
 ;; A boss kills a random seeker of `es`, which turns into critters (4 to
 ;; 6), a mine, or a burst of projectiles.
 task Sacrifice (A, e, es, what, fx, shots) {
-    val ss = []
+    pin ss = []
     loop _, s in es {
         if (s != e) && (s.kind == :enemy) {
             set ss@+ = s
@@ -365,7 +365,7 @@ task Sacrifice (A, e, es, what, fx, shots) {
 
 ;; The force of the randomizer: the seekers within 64 thrown at the leader.
 task ForceAround (A, e, fx) {
-    val es = attack.enemies_in_circle(A, e.x, e.y, 64)
+    pin es = attack.enemies_in_circle(A, e.x, e.y, 64)
     if #es > 0 {
         eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.5])
         spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.yellow@0, duration=0.1])
@@ -405,7 +405,7 @@ task ForcerPull (A, e, fx) {
     }
     val px = x + random.float(-16, 16)
     val py = y + random.float(-16, 16)
-    val st = [ prs=0, vr=0 ]
+    pin st = [ prs=0, vr=0 ]
     val dvr = random.float(-math.pi/4, math.pi/4)
     val faint = colors.alpha(colors.yellow@0, 0.08)
     var shown = true
@@ -521,7 +521,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         val t = await :trigger.enter until (it.b == c.b) && (it.other.kind == :player)
         act.hit(t.other, c.dmg, [from_enemy=true])
     } with {
-        val p = [ f=v, r=r ]
+        pin p = [ f=v, r=r ]
         loop {
             loop {
                 phys.body_set(c.b, :impulse, p.f*math.cos(p.r), p.f*math.sin(p.r))

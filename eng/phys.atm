@@ -149,13 +149,13 @@ func body_friction (b, v) {
 ;; events to the tasks of the bodies.
 func step (w, dt) {
     `pw_step(eg_dbl($dt));`
-    val names = [:collision.enter, :collision.exit, :trigger.enter, :trigger.exit]
+    pin names = [:collision.enter, :collision.exit, :trigger.enter, :trigger.exit]
     loop k in 4 {
         val n = `:number PW_EV_N[eg_int($k)]`
         loop i in n {
             val a = `:number PW_EV_A[eg_int($k)][eg_int($i)]`
             val b = `:number PW_EV_B[eg_int($k)][eg_int($i)]`
-            val e = if k == 0 => [
+            pin e = if k == 0 => [
                 nx = `:number.float PW_EV_NX[eg_int($i)]`,
                 ny = `:number.float PW_EV_NY[eg_int($i)]`,
                 x  = `:number.float PW_EV_PX[eg_int($i)]`,

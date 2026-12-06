@@ -25,10 +25,10 @@ val W, H = eng.W, eng.H
 val DIGITS = &[:"1", :"2", :"3"]
 
 task PassiveCard (screen, i, x, y, passive) {
-    val s = anim.spring(1)
+    pin s = anim.spring(1)
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s)
-    val name = text.new([ [text="[fg, wavy_mid]" ++ data.PASSIVES@passive.name, font=shared.pixul_font, alignment=:center] ])
+    pin name = text.new([ [text="[fg, wavy_mid]" ++ data.PASSIVES@passive.name, font=shared.pixul_font, alignment=:center] ])
     spawn {
         loop on :draw {
             eng.push(x, y, 0, s.x)
@@ -37,7 +37,7 @@ task PassiveCard (screen, i, x, y, passive) {
             eng.pop()
         }
     }
-    val inside = func () {
+    pin inside = func () {
         val mx, my = eng.mouse()
         (mx >= x - 35) && (mx <= x + 35) && (my >= y - 50) && (my <= y + 50)
     }
@@ -92,7 +92,7 @@ task ChoosePassive (A, ui) {
             set free = true
         }
     }
-    val cards = []
+    pin cards = []
     val me = task
     ;; the button and its look (a closure of `free`) are of this task, which
     ;; lasts until the next screen (the transition is its last step)

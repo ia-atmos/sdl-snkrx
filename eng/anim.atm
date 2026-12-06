@@ -76,7 +76,7 @@ func spring_animate (s, x, k, d) {
 
 ;; Updates springs in every tick of game time, while it lives.
 task Springs (...) {
-    val ss = [...]
+    pin ss = [...]
     loop st_ on :step {
         val us = st_.us
         val dt = us / 1000000
@@ -93,7 +93,7 @@ task Springs (...) {
 ;; fields change in every tick, and the tween ends in the first tick past
 ;; `dur` (its fields may overshoot the values by a tick).
 task Tween (dur, target, source, method) {
-    val from = []
+    pin from = []
     loop k in source {
         set from@k = target@k
     }
@@ -115,7 +115,7 @@ task Tween (dur, target, source, method) {
 ;; original, as `Tween` here, ends in the first tick past `dur`, and may
 ;; overshoot the values: `doc/relaxed.md`.)
 task TweenReal (dur, target, source, method) {
-    val from = []
+    pin from = []
     loop k in source {
         set from@k = target@k
     }
@@ -135,7 +135,7 @@ task TweenReal (dur, target, source, method) {
 ;; The same, in every tick of real time, for the interface, which keeps
 ;; moving in slow motion (`force_update` of the original).
 task UISprings (...) {
-    val ss = [...]
+    pin ss = [...]
     loop e on :frame {
         val dt = e.us / 1000000
         loop _, s in ss {

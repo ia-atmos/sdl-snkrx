@@ -51,7 +51,7 @@ func parse (s) {
             val j = vector.find(s, "]", i) --> assert
             set tags = []
             loop _, name in iter.split(s@(i+1, j), ",") {
-                val t = string.words(name)
+                pin t = string.words(name)
                 if #t > 0 {
                     set tags@+ = to.tag(t@0, true)
                 }
@@ -161,7 +161,7 @@ func draw (t, x, y, r, sx, sy) {
 ;; As the tag `nudge_down` of the original: its characters start 4 pixels
 ;; up and come down in 0.1s.
 task NudgeDown (t) {
-    val cs = []
+    pin cs = []
     loop _, line in t.lines {
         loop _, c in line.chars {
             if is.in(:nudge_down, c.tags) {
@@ -169,7 +169,7 @@ task NudgeDown (t) {
             }
         }
     }
-    val st = [ oy=-4 ]
+    pin st = [ oy=-4 ]
     par :any {
         await anim.Tween(0.1, st, [oy=0], anim.linear)
     } with {

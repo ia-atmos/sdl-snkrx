@@ -38,7 +38,7 @@ func counts (units) {
 
 ;; The level of each class: how many of its thresholds the units reach.
 func levels (units) {
-    val n = counts(units)
+    pin n = counts(units)
     val l = []
     loop k, s in SETS {
         val lv = iter.count(s, \(t) { n@k >= t })

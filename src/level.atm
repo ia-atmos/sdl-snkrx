@@ -72,7 +72,7 @@ task Quiet (A, foes, spawns) {
 ;; 1.125s later. It lasts as the flag of the original, which counts 0.1s
 ;; per enemy, and more.
 task WaveGroup (A, n, foes, fx, shots) {
-    val ps = [
+    pin ps = [
         [x=A.x1 + 32, y=H/2], [x=W/2, y=H/2], [x=A.x2 - 32, y=H/2],
     ]
     val p = random.table(ps)
@@ -286,7 +286,7 @@ func gain_gold (A) {
 ;; The tween of the slow motion to 0, in real time, as the original
 ;; tweens `main_slow_amount` (here the slow motion is global).
 task SlowDown (dur) {
-    val st = [ v=1 ]
+    pin st = [ v=1 ]
     spawn {
         loop on :frame {
             eng.slow(st.v)
@@ -334,7 +334,7 @@ task Clear (A, ui) {
     val to_choose = A.run && A.run.pool && (((A.level - 25*A.loop) % 3) == 0) && (#A.run.passives < 8)
     do {
         pin cl = tasks()
-        val t = text.new([ [text="[wavy_mid]arena clear!", font=shared.fat_font, alignment=:center] ])
+        pin t = text.new([ [text="[wavy_mid]arena clear!", font=shared.fat_font, alignment=:center] ])
         spawn @cl shared.Text2(W/2, H/2 - 48, t)
         spawn @cl vfx.Cbyc(t, :cbyc)
         await anim.WaitReal(3)
