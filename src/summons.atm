@@ -35,7 +35,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     phys.body(A.w, c, :dynamic, x, y, :player, [:rect, 7, 4])
     set :out A.w.objs@(c.b).task = task   ;; its contacts come to this task
     phys.body_restitution(c.b, 0.5)
-    pin st = steer.steerable(c.b, c.v, 400, math.pi, 1)
+    val st = steer.steerable(c.b, c.v, 400, math.pi, 1)
     defer {
         phys.body_free(A.w, c.b)
         set A.critters = do {
@@ -88,7 +88,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
         }
     } with {
         ;; thrown out (as `Critter:push`), then chasing
-        pin p = [ f=v, r=r ]
+        val p = [ f=v, r=r ]
         var target = nil
         loop {
             loop {
@@ -168,7 +168,7 @@ task Automaton (A, x, y, parent, fx, shots) {
         set a.alive = false
     }
     phys.body_restitution(a.b, 0.5)
-    pin st = steer.steerable(a.b, a.v, 2000, 4*math.pi, 4)
+    val st = steer.steerable(a.b, a.v, 2000, 4*math.pi, 4)
     defer {
         phys.body_free(A.w, a.b)
     }
@@ -204,7 +204,7 @@ task Automaton (A, x, y, parent, fx, shots) {
         }
     } with {
         ;; its cooldown is 2s, times 0.75 at level 3 (`set_every_multiplier`)
-        pin u = [ aspd_m=(if parent.level == 3 => 0.75 => 1) ]
+        val u = [ aspd_m=(if parent.level == 3 => 0.75 => 1) ]
         loop {
             await attack.Cooldown(u, 2, \{ #attack.enemies_in_circle(A, a.x, a.y, 96) > 0 })
             val e = attack.closest_enemy(A, a.x, a.y, 96)
@@ -239,7 +239,7 @@ task Automaton (A, x, y, parent, fx, shots) {
 ;; The damage of a character of a level with no buffs, as
 ;; `get_character_stat(character, level, 'dmg')` (a new unit, rounded).
 func character_dmg (character, level) {
-    pin u = [ character=character, level=level, stats=:player, classes=data.CHARACTERS@character.classes ]
+    val u = [ character=character, level=level, stats=:player, classes=data.CHARACTERS@character.classes ]
     unit.stats(u, true, 0)
     math.floor(u.dmg*100 + 0.5) / 100
 }
@@ -266,7 +266,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     unit.stats(o, true, 0)
     phys.body_restitution(o.b, 0.5)
-    pin st = steer.steerable(o.b, o.v, 2000, 4*math.pi, 4)
+    val st = steer.steerable(o.b, o.v, 2000, 4*math.pi, 4)
     defer {
         phys.body_free(A.w, o.b)
     }
@@ -400,7 +400,7 @@ task Turret (A, x, y, parent, fx, shots) {
             }
         }
     } with {
-        pin tk = [ t=0 ]
+        val tk = [ t=0 ]
         loop {
             ;; its period shrinks with the upgrades (`set_every_multiplier`)
             await attack.Every([ aspd_m=1/o.upgrade_aspd_m ], random.float(2.75, 3.5), tk)
@@ -530,7 +530,7 @@ task Tree (A, x, y, parent, fx) {
     }
     eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
     val faint = colors.alpha(parent.color, 0.08)
-    pin s = anim.spring(1)
+    val s = anim.spring(1)
     spawn anim.Springs(s, o.hit.s)
     pin fxs = tasks()
     spawn {
@@ -591,7 +591,7 @@ task Volcano (A, x, y, parent, fx) {
         phys.body_free(A.w, o.b)
     }
     val faint = colors.alpha(parent.color, 0.08)
-    pin s = anim.spring(1)
+    val s = anim.spring(1)
     spawn anim.Springs(s, o.hit.s)
     spawn {
         await 200ms
@@ -649,7 +649,7 @@ task ForceField (A, u, fx) {
         phys.body_free(A.w, o.b)
     }
     val faint = colors.alpha(colors.yellow@0, 0.08)
-    pin s = anim.spring(1)
+    val s = anim.spring(1)
     spawn anim.Springs(s, o.hit.s)
     pin fxs = tasks()
     spawn {

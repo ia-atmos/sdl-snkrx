@@ -80,7 +80,7 @@ task Wall (A, x1, y1, x2, y2) {
     defer {
         phys.body_free(A.w, rec.b)
     }
-    pin vs = rect_vertices(x1, y1, x2, y2)
+    val vs = rect_vertices(x1, y1, x2, y2)
     loop on :draw {
         eng.polygon(vs, colors.bg@(-1))
     }
@@ -99,8 +99,8 @@ func arena_walls (A) {
 ;; The texts of the first level, on the floor: the keys, which shrink
 ;; away after 8s.
 task FloorText (x, y, lines, sx) {
-    pin t = text.new(lines)
-    pin st = [ sy=sx ]
+    val t = text.new(lines)
+    val st = [ sy=sx ]
     spawn {
         loop on :draw {
             text.draw(t, x, y, 0, sx, st.sy)
@@ -184,13 +184,13 @@ task Arena (A, enemies) {
     spawn {
         if !A.menu {
             await 1s
-            pin ps = []
+            val ps = []
             loop _, u in A.units {
                 if classes.has_class(u, :psyker) {
                     set ps@+ = u
                 }
             }
-            pin orb = \(u) {
+            val orb = \(u) {
                 [ x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg@0, v=200,
                   dmg=u.dmg, character=:psyker, parent=u ]
             }

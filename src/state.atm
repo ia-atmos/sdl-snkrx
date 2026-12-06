@@ -5,7 +5,7 @@
 
 val eng = import "../eng/eng.atm"
 
-pin STATE = [
+val STATE = [
     ng_max = 0,         ;; new_game_plus
     ng = 0,             ;; current_new_game_plus
     dark_transitions = false,

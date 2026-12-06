@@ -23,7 +23,7 @@ func url_click (s, url) {
 
 ;; The names of the credits: [x, y, text, color, url] of a button, or
 ;; [x, y, text] of a title.
-pin CREDITS = [
+val CREDITS = &[
     [60, 20, "[bg10]main dev: "],
     [117, 20, "a327ex", :bg, "https://store.steampowered.com/dev/a327ex/"],
     [60, 50, "[bg10]mobile: "],
@@ -79,10 +79,10 @@ task Credits () {
         }
     }
     pin ps = tasks()
-    pin urls = []
+    val urls = []
     loop i, c in CREDITS {
         if c@4 {
-            pin cs = button_colors(c@3)
+            val cs = button_colors(c@3)
             set urls@i = c@4
             spawn @ps button.Button(task, i, c@0, c@1, c@2, [ fg_color=cs@0, bg_color=cs@1 ])
         } else {
@@ -113,7 +113,7 @@ task WinButtons (last) {
         mute <!:draw> on :Win.mute {
             pin bs = tasks()
             val me = task
-            pin follow = [ fg_color="greenm5", bg_color=colors.green, w=eng.text_width(shared.pixul_font, "follow me on steam!") + 12, pull=0.05, dy=0 ]
+            val follow = [ fg_color="greenm5", bg_color=colors.green, w=eng.text_width(shared.pixul_font, "follow me on steam!") + 12, pull=0.05, dy=0 ]
             if last {
                 spawn @bs button.Button(me, :follow, W/2 + 40, H/2 + 58, "follow me on steam!", follow)
                 spawn @bs button.Button(me, :credits, W - 40, H - 44, "credits")

@@ -7,7 +7,7 @@ import math, iter, is
 val data = import "data.atm"
 
 ;; The thresholds of each set: (first, second, third or nil).
-pin SETS = [
+val SETS = &[
     ranger=[3, 6], warrior=[3, 6], mage=[3, 6], nuker=[3, 6], rogue=[3, 6],
     healer=[2, 4], conjurer=[2, 4], enchanter=[2, 4], psyker=[2, 4], curser=[2, 4],
     forcer=[2, 4], swarmer=[2, 4], voider=[2, 4], mercenary=[2, 4],
@@ -38,7 +38,7 @@ func counts (units) {
 
 ;; The level of each class: how many of its thresholds the units reach.
 func levels (units) {
-    pin n = counts(units)
+    val n = counts(units)
     val l = []
     loop k, s in SETS {
         val lv = iter.count(s, \(t) { n@k >= t })

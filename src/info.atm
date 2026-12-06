@@ -27,7 +27,7 @@ val W, H = eng.W, eng.H
 
 ;; The texts that are open, in the order they opened: [t, x, y, st, s]
 ;; each. The first one draws all of them.
-pin INFO = []
+val INFO = []
 
 func draw (list) {
     loop _, r in list {
@@ -207,7 +207,7 @@ func of_shop_level (level, xp) {
         ]
     }
     val n = data.SHOP_ODDS@(level + 1)
-    pin row = func (k, c, m) {
+    val row = func (k, c, m) {
         val pad = if o@k < 10 => "  " => ""
         [text="[" ++ c ++ "]tier " ++ to.string(k + 1) ++ ": " ++ to.string(o@k) ++ "%" ++ pad ++
               "                                 [" ++ m ++ "]tier " ++ to.string(k + 1) ++ ": " ++ to.string(n@k) ++ "%",
@@ -226,7 +226,7 @@ func of_shop_level (level, xp) {
 ;;; THE ICONS OF THE CLASSES ;;;
 
 ;; The images of the classes, by name.
-pin CLASS_IMAGES = do {
+val CLASS_IMAGES = do {
     val t = []
     loop k in classes.SETS {
         set t@k = eng.image(to.string(k, true))
@@ -256,7 +256,7 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s)
     val sets = classes.SETS@class
-    pin pips = class_pips(sets)
+    val pips = class_pips(sets)
     var flash = false
     spawn {
         loop {
@@ -264,7 +264,7 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
             set flash = !flash
         }
     }
-    pin inside = func () {
+    val inside = func () {
         val mx, my = eng.mouse()
         (mx >= x - 10) && (mx <= x + 10) && (my >= y + 11 - 20) && (my <= y + 11 + 20)
     }

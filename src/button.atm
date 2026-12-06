@@ -39,15 +39,15 @@ task Button (owner, id, x, y, label, opts) {
     spawn anim.UISprings(s)
 
     ;; the two looks of the button, out and over
-    pin t_out  = text.new([ [text="[" ++ fg_color ++ "]" ++ label, font=shared.pixul_font, alignment=:center] ])
-    pin t_over = text.new([ [text="[fgm5]" ++ label, font=shared.pixul_font, alignment=:center] ])
-    pin draw = func (color, t) {
+    val t_out  = text.new([ [text="[" ++ fg_color ++ "]" ++ label, font=shared.pixul_font, alignment=:center] ])
+    val t_over = text.new([ [text="[fgm5]" ++ label, font=shared.pixul_font, alignment=:center] ])
+    val draw = func (color, t) {
         eng.push(x, y, 0, s.x)
         eng.rect(x, y, w, h, 4, 4, color)
         text.draw(t, x, y + (if opts && opts.dy => opts.dy => 1), 0, 1, 1)
         eng.pop()
     }
-    pin inside = func () {
+    val inside = func () {
         val mx, my = eng.mouse()
         (mx >= x - w/2) && (mx <= x + w/2) && (my >= y - h/2) && (my <= y + h/2)
     }

@@ -19,7 +19,7 @@ val colors = import "color.atm"
 val anim = import "anim.atm"
 
 ;; The colors of the tags, by name.
-pin TAG_COLORS = [
+val TAG_COLORS = &[
     red=colors.red@0, orange=colors.orange@0, yellow=colors.yellow@0, yellow2=colors.yellow2@0,
     green=colors.green@0, purple=colors.purple@0, blue=colors.blue@0, blue2=colors.blue2@0,
     bg=colors.bg@0, bg3=colors.bg@3, bg10=colors.bg@10, bgm2=colors.bg@(-2), light_bg=colors.bg@5,
@@ -32,7 +32,7 @@ pin TAG_COLORS = [
 ]
 
 ;; The waves of the tags, by name: amplitude and frequency.
-pin TAG_WAVES = [
+val TAG_WAVES = &[
     wavy       = [2,    4],
     wavy_mid   = [0.75, 3],
     wavy_mid2  = [0.5,  3],
@@ -51,7 +51,7 @@ func parse (s) {
             val j = vector.find(s, "]", i) --> assert
             set tags = []
             loop _, name in iter.split(s@(i+1, j), ",") {
-                pin t = string.words(name)
+                val t = string.words(name)
                 if #t > 0 {
                     set tags@+ = to.tag(t@0, true)
                 }
@@ -161,7 +161,7 @@ func draw (t, x, y, r, sx, sy) {
 ;; As the tag `nudge_down` of the original: its characters start 4 pixels
 ;; up and come down in 0.1s.
 task NudgeDown (t) {
-    pin cs = []
+    val cs = []
     loop _, line in t.lines {
         loop _, c in line.chars {
             if is.in(:nudge_down, c.tags) {
@@ -169,7 +169,7 @@ task NudgeDown (t) {
             }
         }
     }
-    pin st = [ oy=-4 ]
+    val st = [ oy=-4 ]
     par :any {
         await anim.Tween(0.1, st, [oy=0], anim.linear)
     } with {

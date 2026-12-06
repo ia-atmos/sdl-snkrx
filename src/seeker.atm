@@ -46,7 +46,7 @@ func seeker_push (e, f, r, contact) {
 }
 
 ;; The colors of the elites and bosses.
-pin ELITE_COLORS = [
+val ELITE_COLORS = &[
     speed_booster=colors.green@0, exploder=colors.blue@0, shooter=colors.fg@0, headbutter=colors.orange@0,
     tank=colors.yellow@0, spawner=colors.purple@0, swarmer=colors.purple@0, forcer=colors.yellow@0,
 ]

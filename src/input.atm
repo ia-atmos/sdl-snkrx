@@ -9,7 +9,7 @@ import math
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 
-pin HELD = [ left=[n=0, since=nil], right=[n=0, since=nil] ]
+val HELD = [ left=[n=0, since=nil], right=[n=0, since=nil] ]
 
 func held_press (a) {
     val h = HELD@a
@@ -50,8 +50,8 @@ func held_for (a, s) {
 }
 
 ;; by the names of the keys, tags as env-sdl sends them
-pin KEY_ACTION = [ A=:left, Left=:left, D=:right, E=:right, S=:right, Right=:right ]
-pin BUT_ACTION = [ left=:left, right=:right ]
+val KEY_ACTION = &[ A=:left, Left=:left, D=:right, E=:right, S=:right, Right=:right ]
+val BUT_ACTION = &[ left=:left, right=:right ]
 
 task Input () {
     par {

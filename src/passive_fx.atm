@@ -39,7 +39,7 @@ task Passives (A, fx, shots) {
     await 100ms
     val awakening = passives.level(A, :awakening)
     if awakening {
-        pin ms = mages(A)
+        val ms = mages(A)
         if #ms > 0 {
             var m = random.table(ms)
             var runs = 0

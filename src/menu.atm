@@ -27,10 +27,10 @@ val MENU_Y2 = H/2 + 0.8*H/2
 task Menu () {
     set pub = [ springs=[] ]                ;; the springs its buttons lend
     val springs = pub.springs
-    pin title = text.new([ [text="[wavy_mid, fg]SNKRX", font=shared.fat_font, alignment=:center] ])
+    val title = text.new([ [text="[wavy_mid, fg]SNKRX", font=shared.fat_font, alignment=:center] ])
 
     ;; the arena, with a snake that runs by itself, as the original's
-    pin A = arena.new_arena(1, true)
+    val A = arena.new_arena(1, true)
     set A.start = [
         x = W/2 + random.float(-48, 48),
         y = H/2 + 16 + random.float(-48, 48),

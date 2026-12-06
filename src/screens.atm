@@ -25,7 +25,7 @@ func new_run () {
 
 ;; The arena of the level of the run.
 task Play (run) {
-    pin A = arena.new_arena(run.level)
+    val A = arena.new_arena(run.level)
     set A.run = run
     await arena.Arena(A)
 }
@@ -34,7 +34,7 @@ task Play (run) {
 ;; the five, louder in the menu and the arena (0.5, in 2s) than in the
 ;; shop (0.2, in 1s), and another one when it ends. A restart stops it.
 task Music () {
-    pin st = [ v=0.5 ]
+    val st = [ v=0.5 ]
     spawn {
         var e = await :Music
         loop {
@@ -79,7 +79,7 @@ task Screens () {
         ;; transition covers it
         saves.state_load()
         ;; the run, and the next screen: [task, argument, name]
-        pin g = [ run=new_run(), screen=[ menu.Menu, nil, "mainmenu" ] ]
+        val g = [ run=new_run(), screen=[ menu.Menu, nil, "mainmenu" ] ]
         loop {
             val to = do {
                 eng.trace("go", g.screen@2)

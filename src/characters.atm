@@ -60,7 +60,7 @@ task Shoot (A, u, r, mods, fx, shots) {
             spawn @shots summons.Critter(A, u.x, u.y, random.float(0, 2*math.pi), 10, u.dmg, u, fx)
         }
     }
-    pin o = [ dmg=u.dmg*dmg_m, crit=crit ] ++ (mods || [])
+    val o = [ dmg=u.dmg*dmg_m, crit=crit ] ++ (mods || [])
     match u.character {
         :outlaw => {
             spawn @fx vfx.HitCircle(u.x + 0.8*9*math.cos(r), u.y + 0.8*9*math.sin(r), [rs=6])
@@ -159,7 +159,7 @@ task DotAttack (A, u, size, mods, fx, d) {
 ;; The enemies a curser curses: a random few of those within 128, as
 ;; `table.first2(table.shuffle(...), n)`, `n` more with the cursers.
 func curse_targets (A, u, n) {
-    pin es = attack.enemies_in_circle(A, u.x, u.y, 128)
+    val es = attack.enemies_in_circle(A, u.x, u.y, 128)
     val out = []
     loop in math.min(n + (match A.cl.curser { 2 => 3 ; 1 => 1 ; else => 0 })
                          + (match u.malediction { 1 => 1 ; 2 => 3 ; 3 => 5 ; else => 0 }), #es) {
@@ -194,7 +194,7 @@ task Sentry (A, u, fx, shots) {
     defer {
         phys.body_free(A.w, s.b)
     }
-    pin sp = anim.spring(1)
+    val sp = anim.spring(1)
     spawn anim.Springs(sp, s.hit.s)
     spawn {
         loop on :draw {
@@ -237,8 +237,8 @@ task Sentry (A, u, fx, shots) {
 ;; The behavior of a unit by its character, while the unit lives.
 task Character (A, u, fx, shots) {
     pin acts = tasks()          ;; the attacks, which live with the unit
-    pin near = \(rs) { #attack.enemies_in_circle(A, u.x, u.y, rs) > 0 }
-    pin toward = \(e) { math.atan2(e.y - u.y, e.x - u.x) }
+    val near = \(rs) { #attack.enemies_in_circle(A, u.x, u.y, rs) > 0 }
+    val toward = \(e) { math.atan2(e.y - u.y, e.x - u.x) }
     match u.character {
         :vagrant => loop {
             await attack.Cooldown(u, 2, \{ near(96) })
@@ -304,7 +304,7 @@ task Character (A, u, fx, shots) {
             if e { spawn @acts Shoot(A, u, toward(e), [], fx, shots) }
         }
         :spellblade => do {
-            pin tk = [ t=0 ]
+            val tk = [ t=0 ]
             loop {
                 await attack.Every(u, 2, tk)
                 spawn @acts Shoot(A, u, random.float(0, 2*math.pi), [], fx, shots)
@@ -455,7 +455,7 @@ task Character (A, u, fx, shots) {
             }
         }
         :witch => do {
-            pin tk = [ t=0 ]
+            val tk = [ t=0 ]
             loop {
                 await attack.Every(u, 4, tk)
                 spawn @acts DotAttack(A, u, 42, [duration=random.int(12s, 16s)], fx, 0)
@@ -470,7 +470,7 @@ task Character (A, u, fx, shots) {
                 spawn @fx attack.DotArea(A, [x=u.x, y=u.y, rs=u.area_size_m*48, color=u.color, dmg=u.area_dmg_m*u.dmg,
                                       character=u.character, level=u.level, parent=u], fx)
             }
-            pin tk = [ t=0 ]
+            val tk = [ t=0 ]
             loop {
                 await attack.Every(u, 5, tk)
                 spawn @acts DotAttack(A, u, 24, [duration=12s, plague_doctor_unmovable=true], fx, 0)
@@ -487,7 +487,7 @@ task Character (A, u, fx, shots) {
             await false
         }
         :psykino => do {
-            pin tk = [ t=0 ]
+            val tk = [ t=0 ]
             loop {
                 await attack.Every(u, 4, tk)
                 val e = attack.random_enemy(A, u.x, u.y, 160)
@@ -498,7 +498,7 @@ task Character (A, u, fx, shots) {
             }
         }
         :vulcanist => do {
-            pin tk = [ t=0 ]
+            val tk = [ t=0 ]
             loop {
                 await attack.Every(u, 12, tk)
                 spawn @acts Erupt(A, u, 0, fx)
@@ -537,7 +537,7 @@ task Character (A, u, fx, shots) {
             }
         }
         :gambler => do {
-            pin tk = [ t=0 ]
+            val tk = [ t=0 ]
             loop {
                 await attack.Every(u, 2, tk)
                 spawn @acts Gamble(A, u, fx)
@@ -570,7 +570,7 @@ task Character (A, u, fx, shots) {
         }
         :priest => do {
             if u.level == 3 {
-                pin us = []
+                val us = []
                 loop _, o in A.units {
                     set us@+ = o
                 }
@@ -863,7 +863,7 @@ task Bless (A, u, fx) {
 ;; as soon as no enemy is on it (tried every 0.1s).
 task Ward (A, u, d, fx) {
     await(d)
-    pin us = []
+    val us = []
     loop _, o in A.units {
         set us@+ = o
     }
@@ -905,7 +905,7 @@ task WardWhenFree (A, o, fx) {
 }
 
 ;; The characters that launch projectiles (`launches_projectiles`).
-pin PROJECTILE_CHARACTERS = [:vagrant, :archer, :scout, :outlaw, :blade, :wizard, :cannoneer,
+val PROJECTILE_CHARACTERS = &[:vagrant, :archer, :scout, :outlaw, :blade, :wizard, :cannoneer,
     :dual_gunner, :hunter, :spellblade, :engineer, :corruptor, :beastmaster, :jester, :assassin,
     :barrager, :arcanist, :illusionist, :artificer, :miner, :thief, :sentry]
 
@@ -1040,7 +1040,7 @@ func unit_buffs (A, u) {
             set o.ouroboros_def_m = d
         }
     }
-    pin m = \(k) { u@k || 1 }
+    val m = \(k) { u@k || 1 }
     unit.buffs_reset(u)
     set u.buff_def_a = u.warrior_def_a || 0
     set u.buff_aspd_m = m(:chronomancer_aspd_m)*m(:vagrant_aspd_m)*m(:outlaw_aspd_m)*m(:fairy_aspd_m)*

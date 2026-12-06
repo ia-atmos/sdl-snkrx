@@ -22,13 +22,13 @@ val W, H = eng.W, eng.H
 ;; and under the mouse what it does. A click (or its number) emits
 ;; `:Passive.pick [i]` to the screen.
 ;; the keys 1, 2, 3, which pick the passives in order
-val DIGITS = [:"1", :"2", :"3"]
+val DIGITS = &[:"1", :"2", :"3"]
 
 task PassiveCard (screen, i, x, y, passive) {
-    pin s = anim.spring(1)
+    val s = anim.spring(1)
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s)
-    pin name = text.new([ [text="[fg, wavy_mid]" ++ data.PASSIVES@passive.name, font=shared.pixul_font, alignment=:center] ])
+    val name = text.new([ [text="[fg, wavy_mid]" ++ data.PASSIVES@passive.name, font=shared.pixul_font, alignment=:center] ])
     spawn {
         loop on :draw {
             eng.push(x, y, 0, s.x)
@@ -37,7 +37,7 @@ task PassiveCard (screen, i, x, y, passive) {
             eng.pop()
         }
     }
-    pin inside = func () {
+    val inside = func () {
         val mx, my = eng.mouse()
         (mx >= x - 35) && (mx <= x + 35) && (my >= y - 50) && (my <= y + 50)
     }
@@ -92,7 +92,7 @@ task ChoosePassive (A, ui) {
             set free = true
         }
     }
-    pin cards = []
+    val cards = []
     val me = task
     ;; the button and its look (a closure of `free`) are of this task, which
     ;; lasts until the next screen (the transition is its last step)

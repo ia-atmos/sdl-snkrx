@@ -56,8 +56,8 @@ task ShopButton (owner, id, x, y, look, lines) {
         set :out owner.pub.springs@id = task  ;; the owner pulls its spring on a click
     }
     spawn anim.UISprings(s)
-    pin draw = func (over) {
-        pin l = look()
+    val draw = func (over) {
+        val l = look()
         eng.push(x, y, 0, s.x)
         eng.rect(x, y, l.w, l.h, 4, 4, if over => colors.fg@0 => l.color)
         text.draw(shared.shop_text(if over => l.over => l.out), x, y + 1)
@@ -70,8 +70,8 @@ task ShopButton (owner, id, x, y, look, lines) {
         }
         eng.pop()
     }
-    pin inside = func () {
-        pin l = look()
+    val inside = func () {
+        val l = look()
         val mx, my = eng.mouse()
         (mx >= x - l.w/2) && (mx <= x + l.w/2) && (my >= y - l.h/2) && (my <= y + l.h/2)
     }
@@ -161,16 +161,16 @@ func card_classes (x, y, character) {
 ;; card ends when the shop answers `:Shop.bought [i]` or rerolls, and
 ;; bounces when it answers `:Shop.denied [i]`.
 task ShopCard (shop, i, x, y, character, units) {
-    pin s = anim.spring(1)
-    pin si = anim.spring(1)          ;; of the icon
+    val s = anim.spring(1)
+    val si = anim.spring(1)          ;; of the icon
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s, si)
     val cost = data.CHARACTERS@character.tier
     val name = shared.shop_text(string.format("[%s]%s", data.CHARACTERS@character.color_string, string.lower(data.CHARACTERS@character.name)))
     val ramp = colors.RAMPS@(data.CHARACTERS@character.color_string)
     val color = data.CHARACTERS@character.color
-    pin cs = []
-    pin p = [ sx=1 ]            ;; the pulse while selected
+    val cs = []
+    val p = [ sx=1 ]            ;; the pulse while selected
     var selected = false
     spawn {
         loop on :draw {
@@ -205,12 +205,12 @@ task ShopCard (shop, i, x, y, character, units) {
             }
         }
     }
-    pin inside = func () {
+    val inside = func () {
         val mx, my = eng.mouse()
         (mx >= x - 40) && (mx <= x + 40) && (my >= y - 45) && (my <= y + 45)
     }
     ;; the icon of the character (`CharacterIcon`, 40x20): its text
-    pin inside_icon = func () {
+    val inside_icon = func () {
         val mx, my = eng.mouse()
         (mx >= x - 20) && (mx <= x + 20) && (my >= y - 26 - 10) && (my <= y - 26 + 10)
     }
@@ -303,13 +303,13 @@ func sale_price (character, level, reserve) {
 ;; at the height of the mouse (`BuyScreen:draw`).
 task CharacterPart (shop, row, x, u, copy, sc) {
     val c = classes.unit_character(u)
-    pin s = anim.spring(1)
+    val s = anim.spring(1)
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s)
     val level = copy || classes.unit_level(u)
     val ramp = colors.RAMPS@(data.CHARACTERS@c.color_string)
     var lit = false
-    pin y = func () {
+    val y = func () {
         40 + row.i*19
     }
     spawn {
@@ -338,7 +338,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
             }
         }
     }
-    pin inside = func () {
+    val inside = func () {
         val mx, my = eng.mouse()
         val h = 10*(sc || 1)
         (mx >= x - h) && (mx <= x + h) && (my >= y() - h) && (my <= y() + h)
@@ -409,7 +409,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
 ;; the squares follow, without being made again.
 task Party (shop, run, fx) {
     pin ps = tasks()
-    pin rows = []
+    val rows = []
     loop i, u in run.units {
         val row = vector.insert(rows, [ i=i, n=#run.units, grabbed=false ])
         val y = 40 + i*19
@@ -429,7 +429,7 @@ task Party (shop, run, fx) {
             set u.spawn_effect = false
         }
     }
-    pin cls = classes.classes_of(run.units)
+    val cls = classes.classes_of(run.units)
     val w = if #cls <= 6 => 2 => 3
     loop i, c in cls {
         spawn @ps info.ClassIcon((if #cls <= 6 => 319 => 308) + (i % w)*20, 45 + (i // w)*56, c, run.units, nil, anim.spring(1), true)
@@ -485,7 +485,7 @@ task ItemCard (shop, i, x, y, p, sc) {
             eng.pop()
         }
     }
-    pin inside = func () {
+    val inside = func () {
         val mx, my = eng.mouse()
         (mx >= x - w/2) && (mx <= x + w/2) && (my >= y - h/2) && (my <= y + h/2)
     }
@@ -690,9 +690,9 @@ task ShopMain (run, shop) {
     pin fx = tasks()
 
     ;; the texts
-    pin gold_text = [ t=shared.shop_text("[wavy_mid, fg]shop [fg]- gold: [yellow]" ++ to.string(run.gold)) ]
-    pin party_text = [ t=nil ]
-    pin set_party_text = func () {
+    val gold_text = [ t=shared.shop_text("[wavy_mid, fg]shop [fg]- gold: [yellow]" ++ to.string(run.gold)) ]
+    val party_text = [ t=nil ]
+    val set_party_text = func () {
         set party_text.t = shared.shop_text("[wavy_mid, fg]party " ++ to.string(#run.units) ++ "/" ++ to.string(max_units(run)))
     }
     set_party_text()
@@ -723,11 +723,11 @@ task ShopMain (run, shop) {
 
     ;; the cards: the locked ones of the last visit, or new ones (the
     ;; original rolls them in either case)
-    pin rolled = roll_cards(run)
+    val rolled = roll_cards(run)
     if !run.locked || !run.cards {
         set run.cards = [] ++ rolled
     }
-    pin cards_at = [60, 140, 220]
+    val cards_at = [60, 140, 220]
     spawn {
         loop {
             do {
@@ -792,20 +792,20 @@ task ShopMain (run, shop) {
     spawn @ms info.Messages(:reroll, W/2, H/2 + 10)
     spawn @ms info.Messages(:level, W/2, H/2 + 30)
     spawn @ms info.Messages(:item, W/2, H/2 + 30)
-    pin gold_short = info.line("[fg]not enough gold")
+    val gold_short = info.line("[fg]not enough gold")
 
     saves.run_save(run)
     spawn options.ShopPause(run, shop)
-    pin coins = func () {
+    val coins = func () {
         eng.play(random.table([snd.coins1, snd.coins2, snd.coins3]), [pitch=random.float(0.95, 1.05), volume=0.5])
     }
-    pin error = func (s) {
+    val error = func (s) {
         eng.play(snd.error1, [pitch=random.float(0.95, 1.05), volume=0.5])
         if s {
             anim.spring_pull(s, 0.2, 200, 10)
         }
     }
-    pin switch = func (s) {
+    val switch = func (s) {
         eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
         if s {
             anim.spring_pull(s, 0.2, 200, 10)
