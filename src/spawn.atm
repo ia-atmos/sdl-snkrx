@@ -147,12 +147,12 @@ task SpawnDistributed (A, foes, fx, shots) {
     val kind = kinds@(random.weighted([20, 20, 10, 15, 10, 15]))
     pin ps = spawn_points(A)
     match kind {
-        "4" => par :all {
+        ("4") => par :all {
             await 2250ms
         } with {
             await MarkAndSpawn(A, random.table_remove(ps), 4, false, foes, fx, shots)
         }
-        "4+4" => par :all {
+        ("4+4") => par :all {
             await 4250ms
         } with {
             val p = random.table_remove(ps)
@@ -160,7 +160,7 @@ task SpawnDistributed (A, foes, fx, shots) {
             await 2s
             await SpawnN(A, p, 4, false, foes, fx, shots)
         }
-        "4+4+4" => par :all {
+        ("4+4+4") => par :all {
             await 4250ms
         } with {
             val p = random.table_remove(ps)
@@ -170,17 +170,17 @@ task SpawnDistributed (A, foes, fx, shots) {
             await 1s
             await SpawnN(A, p, 4, false, foes, fx, shots)
         }
-        "2x4" => par :all {
+        ("2x4") => par :all {
             await 2250ms
         } with {
             await MarkAndSpawnK(A, ps, 2, 4, false, foes, fx, shots)
         }
-        "3x4" => par :all {
+        ("3x4") => par :all {
             await 2250ms
         } with {
             await MarkAndSpawnK(A, ps, 3, 4, false, foes, fx, shots)
         }
-        "4x2" => par :all {
+        ("4x2") => par :all {
             await 2250ms
         } with {
             await MarkAndSpawnK(A, ps, 4, 2, false, foes, fx, shots)
