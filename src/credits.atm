@@ -21,42 +21,6 @@ func url_click (s, url) {
     eng.open_url(url)
 }
 
-;; The names of the credits: [x, y, text, color, url] of a button, or
-;; [x, y, text] of a title.
-val CREDITS = &[
-    [60, 20, "[bg10]main dev: "],
-    [117, 20, "a327ex", :bg, "https://store.steampowered.com/dev/a327ex/"],
-    [60, 50, "[bg10]mobile: "],
-    [144, 50, "David Khachaturov", :bg, "https://davidobot.net/"],
-    [60, 80, "[blue]libraries: "],
-    [113, 80, "love2d", :blue, "https://love2d.org"],
-    [170, 80, "bakpakin", :blue, "https://github.com/bakpakin/binser"],
-    [237, 80, "davisdude", :blue, "https://github.com/davisdude/mlib"],
-    [306, 80, "tesselode", :blue, "https://github.com/tesselode/ripple"],
-    [60, 110, "[green]music: "],
-    [100, 110, "kubbi", :green, "https://kubbimusic.com/album/ember"],
-    [60, 140, "[yellow]sounds: "],
-    [135, 140, "sidearm studios", :yellow, "https://sidearm-studios.itch.io/ultimate-sound-fx-bundle"],
-    [217, 140, "justinbw", :yellow, "https://freesound.org/people/JustinBW/sounds/80921/"],
-    [279, 140, "jcallison", :yellow, "https://freesound.org/people/jcallison/sounds/258269/"],
-    [342, 140, "hybrid_v", :yellow, "https://freesound.org/people/Hybrid_V/sounds/321215/"],
-    [427, 140, "womb_affliction", :yellow, "https://freesound.org/people/womb_affliction/sounds/376532/"],
-    [106, 160, "bajko", :yellow, "https://freesound.org/people/bajko/sounds/399656/"],
-    [157, 160, "benzix2", :yellow, "https://freesound.org/people/benzix2/sounds/467951/"],
-    [204, 160, "lord", :yellow, "https://store.steampowered.com/developer/T_TGames"],
-    [262, 160, "InspectorJ", :yellow, "https://freesound.org/people/InspectorJ/sounds/458586/"],
-    [70, 190, "[red]playtesters: "],
-    [130, 190, "Jofer", :red, "https://twitter.com/JofersGames"],
-    [172, 190, "ekun", :red, "https://twitter.com/ekunenuke"],
-    [224, 190, "cvisy_GN", :red, "https://twitter.com/cvisy_GN"],
-    [292, 190, "Blue Fairy", :red, "https://twitter.com/blue9fairy"],
-    [362, 190, "Phil Blank", :red, "https://twitter.com/PhilBlankGames"],
-    [440, 190, "DefineDoddy", :red, "https://twitter.com/DefineDoddy"],
-    [140, 210, "Ge0force", :red, "https://twitter.com/Ge0forceBE"],
-    [193, 210, "Vlad", :red, "https://twitter.com/thecryru"],
-    [258, 210, "Yongmin Park", :red, "https://twitter.com/yongminparks"],
-]
-
 ;; The colors of a button by its name: [text, background].
 func button_colors (c) {
     match c {
@@ -80,6 +44,41 @@ task Credits () {
     }
     pin ps = tasks()
     pin urls = []
+    ;; The names of the credits: [x, y, text, color, url] of a button, or
+    ;; [x, y, text] of a title.
+    pin CREDITS = &[
+        [60, 20, "[bg10]main dev: "],
+        [117, 20, "a327ex", :bg, "https://store.steampowered.com/dev/a327ex/"],
+        [60, 50, "[bg10]mobile: "],
+        [144, 50, "David Khachaturov", :bg, "https://davidobot.net/"],
+        [60, 80, "[blue]libraries: "],
+        [113, 80, "love2d", :blue, "https://love2d.org"],
+        [170, 80, "bakpakin", :blue, "https://github.com/bakpakin/binser"],
+        [237, 80, "davisdude", :blue, "https://github.com/davisdude/mlib"],
+        [306, 80, "tesselode", :blue, "https://github.com/tesselode/ripple"],
+        [60, 110, "[green]music: "],
+        [100, 110, "kubbi", :green, "https://kubbimusic.com/album/ember"],
+        [60, 140, "[yellow]sounds: "],
+        [135, 140, "sidearm studios", :yellow, "https://sidearm-studios.itch.io/ultimate-sound-fx-bundle"],
+        [217, 140, "justinbw", :yellow, "https://freesound.org/people/JustinBW/sounds/80921/"],
+        [279, 140, "jcallison", :yellow, "https://freesound.org/people/jcallison/sounds/258269/"],
+        [342, 140, "hybrid_v", :yellow, "https://freesound.org/people/Hybrid_V/sounds/321215/"],
+        [427, 140, "womb_affliction", :yellow, "https://freesound.org/people/womb_affliction/sounds/376532/"],
+        [106, 160, "bajko", :yellow, "https://freesound.org/people/bajko/sounds/399656/"],
+        [157, 160, "benzix2", :yellow, "https://freesound.org/people/benzix2/sounds/467951/"],
+        [204, 160, "lord", :yellow, "https://store.steampowered.com/developer/T_TGames"],
+        [262, 160, "InspectorJ", :yellow, "https://freesound.org/people/InspectorJ/sounds/458586/"],
+        [70, 190, "[red]playtesters: "],
+        [130, 190, "Jofer", :red, "https://twitter.com/JofersGames"],
+        [172, 190, "ekun", :red, "https://twitter.com/ekunenuke"],
+        [224, 190, "cvisy_GN", :red, "https://twitter.com/cvisy_GN"],
+        [292, 190, "Blue Fairy", :red, "https://twitter.com/blue9fairy"],
+        [362, 190, "Phil Blank", :red, "https://twitter.com/PhilBlankGames"],
+        [440, 190, "DefineDoddy", :red, "https://twitter.com/DefineDoddy"],
+        [140, 210, "Ge0force", :red, "https://twitter.com/Ge0forceBE"],
+        [193, 210, "Vlad", :red, "https://twitter.com/thecryru"],
+        [258, 210, "Yongmin Park", :red, "https://twitter.com/yongminparks"],
+    ]
     loop i, c in CREDITS {
         if c@4 {
             pin cs = button_colors(c@3)

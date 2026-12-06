@@ -49,11 +49,10 @@ func held_for (a, s) {
     since && ((eng.tick()/60 - since) > s)
 }
 
-;; by the names of the keys, tags as env-sdl sends them
-val KEY_ACTION = &[ A=:left, Left=:left, D=:right, E=:right, S=:right, Right=:right ]
-val BUT_ACTION = &[ left=:left, right=:right ]
-
 task Input () {
+    ;; by the names of the keys, tags as env-sdl sends them
+    pin KEY_ACTION = &[ A=:left, Left=:left, D=:right, E=:right, S=:right, Right=:right ]
+    pin BUT_ACTION = &[ left=:left, right=:right ]
     par {
         loop e on :key.dn {
             val a = KEY_ACTION@(e.key)

@@ -19,7 +19,7 @@ val colors = import "color.atm"
 val anim = import "anim.atm"
 
 ;; The colors of the tags, by name.
-val TAG_COLORS = &[
+pin TAG_COLORS = &[
     red=colors.red@0, orange=colors.orange@0, yellow=colors.yellow@0, yellow2=colors.yellow2@0,
     green=colors.green@0, purple=colors.purple@0, blue=colors.blue@0, blue2=colors.blue2@0,
     bg=colors.bg@0, bg3=colors.bg@3, bg10=colors.bg@10, bgm2=colors.bg@(-2), light_bg=colors.bg@5,
@@ -29,14 +29,6 @@ val TAG_COLORS = &[
     bluem5=colors.blue@(-5), blue25=colors.blue2@5, blue2m5=colors.blue2@(-5), yellow25=colors.yellow2@5,
     yellow2m5=colors.yellow2@(-5), redm5=colors.red@(-5), orangem5=colors.orange@(-5),
     purplem5=colors.purple@(-5), yellowm5=colors.yellow@(-5),
-]
-
-;; The waves of the tags, by name: amplitude and frequency.
-val TAG_WAVES = &[
-    wavy       = [2,    4],
-    wavy_mid   = [0.75, 3],
-    wavy_mid2  = [0.5,  3],
-    wavy_lower = [0.25, 2],
 ]
 
 ;; The characters of a line, each with its tags, as `Text:parse`.
@@ -135,6 +127,14 @@ func layout (t) {
 ;; Draws a text centered at (x,y), as `Text:draw(x, y, r, sx, sy)`. The
 ;; waves follow the real time of the game (`time` of the original).
 func draw (t, x, y, r, sx, sy) {
+    ;; the waves of the tags, by name: amplitude and frequency (here, not
+    ;; in the loop of the characters, where a `pin` costs at each tag)
+    pin TAG_WAVES = &[
+        wavy       = [2,    4],
+        wavy_mid   = [0.75, 3],
+        wavy_mid2  = [0.5,  3],
+        wavy_lower = [0.25, 2],
+    ]
     val time = eng.tick() / 60
     loop _, line in t.lines {
         loop i, c in line.chars {

@@ -904,11 +904,6 @@ task WardWhenFree (A, o, fx) {
     await f
 }
 
-;; The characters that launch projectiles (`launches_projectiles`).
-val PROJECTILE_CHARACTERS = &[:vagrant, :archer, :scout, :outlaw, :blade, :wizard, :cannoneer,
-    :dual_gunner, :hunter, :spellblade, :engineer, :corruptor, :beastmaster, :jester, :assassin,
-    :barrager, :arcanist, :illusionist, :artificer, :miner, :thief, :sentry]
-
 ;; The buffs of a unit, recomputed in every tick, as `Player:update`
 ;; (`player.lua:1147-1342`): each buff is a field of the unit, and the
 ;; stats multiply them. The squire and the chronomancer set their fields
@@ -989,6 +984,10 @@ func unit_buffs (A, u) {
     if u.amplify {
         set u.amplify_area_dmg_m = passives.lv(u.amplify, 1.2, 1.35, 1.5)
     }
+    ;; The characters that launch projectiles (`launches_projectiles`).
+    pin PROJECTILE_CHARACTERS = &[:vagrant, :archer, :scout, :outlaw, :blade, :wizard, :cannoneer,
+        :dual_gunner, :hunter, :spellblade, :engineer, :corruptor, :beastmaster, :jester, :assassin,
+        :barrager, :arcanist, :illusionist, :artificer, :miner, :thief, :sentry]
     if u.ballista && is.in(u.character, PROJECTILE_CHARACTERS) {
         set u.ballista_dmg_m = passives.lv(u.ballista, 1.2, 1.35, 1.5)
     }

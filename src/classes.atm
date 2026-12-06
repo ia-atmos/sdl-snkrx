@@ -7,7 +7,7 @@ import math, iter, is
 val data = import "data.atm"
 
 ;; The thresholds of each set: (first, second, third or nil).
-val SETS = &[
+pin SETS = &[
     ranger=[3, 6], warrior=[3, 6], mage=[3, 6], nuker=[3, 6], rogue=[3, 6],
     healer=[2, 4], conjurer=[2, 4], enchanter=[2, 4], psyker=[2, 4], curser=[2, 4],
     forcer=[2, 4], swarmer=[2, 4], voider=[2, 4], mercenary=[2, 4],

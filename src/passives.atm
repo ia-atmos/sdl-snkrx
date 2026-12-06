@@ -10,7 +10,7 @@ import to
 val eng = import "../eng/eng.atm"
 
 ;; The passives of a new run, in the order of the original.
-val POOL = &[
+pin POOL = &[
     :centipede, :ouroboros_technique_r, :ouroboros_technique_l, :amplify, :resonance, :ballista,
     :call_of_the_void, :crucio, :speed_3, :damage_4, :shoot_5, :death_6, :lasting_7,
     :defensive_stance, :offensive_stance, :kinetic_bomb, :porcupine_technique, :last_stand, :seeping,

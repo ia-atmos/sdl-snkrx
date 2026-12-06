@@ -31,22 +31,6 @@ val choose = import "choose.atm"
 val options = import "options.atm"
 val H, W = eng.H, eng.W
 
-;; The number of waves and the chance of distributed enemies, by level.
-val LEVEL_MAX_WAVES = &[
-    2, 3, 4,
-    3, 4, 4, 5,
-    5, 5, 5, 5, 7,
-    6, 6, 7, 7, 8, 10,
-    8, 8, 10, 12, 14, 16, 25,
-]
-val LEVEL_DISTRIBUTED = &[
-    0, 5, 10,
-    10, 15, 15, 20,
-    20, 20, 20, 20, 25,
-    25, 25, 25, 25, 25, 30,
-    20, 25, 30, 35, 40, 45, 50,
-]
-
 ;; The index of a level in the tables of 25 levels, which repeat.
 func level_index (level) {
     val n = level % 25
@@ -98,6 +82,14 @@ task WaveDistributed (A, n, foes, fx, shots) {
 ;; The countdown and the waves of a level, until the last wave is gone.
 task Waves (A, foes, spawns, fx, shots) {
     pin fxs = tasks()           ;; the flashes of the HUD
+    ;; The number of waves, by level.
+    pin LEVEL_MAX_WAVES = &[
+        2, 3, 4,
+        3, 4, 4, 5,
+        5, 5, 5, 5, 7,
+        6, 6, 7, 7, 8, 10,
+        8, 8, 10, 12, 14, 16, 25,
+    ]
     set A.max_waves = LEVEL_MAX_WAVES@(level_index(A.level))
     set A.wave = 0
     set A.start_time = 3
@@ -121,6 +113,14 @@ task Waves (A, foes, spawns, fx, shots) {
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
         anim.spring_pull(A.cond2.s, 0.0625)
         await 500ms
+        ;; The chance of distributed enemies, by level.
+        pin LEVEL_DISTRIBUTED = &[
+            0, 5, 10,
+            10, 15, 15, 20,
+            20, 20, 20, 20, 25,
+            25, 25, 25, 25, 25, 30,
+            20, 25, 30, 35, 40, 45, 50,
+        ]
         if random.bool(LEVEL_DISTRIBUTED@(level_index(A.level))) {
             val n = math.ceil((8 + (A.wave + math.min(A.loop*6, 60) - 1)*2)/7)
             spawn @spawns WaveDistributed(A, n, foes, fx, shots)
