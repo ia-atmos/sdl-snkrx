@@ -826,7 +826,7 @@ task ShopMain (run, shop) {
             (e ?? :key.dn) && X.in(e.key, ["1", "2", "3"]) => tonumber(e.key) - 1
             else => nil
         }
-        val but = (e ?? :Button.click) && e.but || 1
+        val but = (e ?? :Button.click) && e.but || :left     ;; a key acts as the left button
         ifs {
             buy && run.cards@buy => {
                 val c = run.cards@buy

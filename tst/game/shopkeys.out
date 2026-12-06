@@ -1,0 +1,4 @@
+key	1	gold	3	units	1
+key	R	gold	1	units	1
+goto	arena
+key	Return	gold	1	units	1

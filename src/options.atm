@@ -113,7 +113,8 @@ task Options (kind, host) {
             do {
                 pin bs = tasks()
                 loop _, p in places {
-                    spawn @bs button.Button(me, p@0, p@1, p@2, label(p@0), p@3 && [ w=p@3 ])
+                    spawn @bs button.Button(me, p@0, p@1, p@2, label(p@0),
+                        [ w=p@3, right=(p@0 == :sfx) || (p@0 == :music) ])
                 }
                 await :Options.changed
             }

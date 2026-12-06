@@ -3,12 +3,13 @@
 ;; and lights up while the mouse is over it.
 ;;
 ;; A click is not an action of the button: the button emits
-;; `:Button.click [id]` to the task `owner` (and lends its spring
+;; `:Button.click [id, but]` to the task `owner` (and lends its spring
 ;; as the task to `owner.pub.springs@id`, if the owner keeps one), which decides what
 ;; follows. The button lives until its owner aborts it. With `opts.info`,
 ;; a text shows under it while the mouse is over it. `opts.pull` and
 ;; `opts.dy` change the pull of its spring on hover (0.2) and the height
-;; of its text (1 pixel down).
+;; of its text (1 pixel down). The left button clicks it; the right one
+;; too, with `opts.right` (`but=:right`, as `action_2` of the original).
 
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
@@ -69,8 +70,11 @@ task Button (owner, id, x, y, label, opts) {
         par :any {
             await :mouse.motion until !inside()
         } with {
-            loop on :mouse.button.dn until it.button == :left {
-                emit @owner :Button.click [ id=id ]
+            ;; the right button only with `opts.right` (`action_2` of the original)
+            loop e on :mouse.button.dn {
+                if (e.button == :left) || ((e.button == :right) && opts && opts.right) {
+                    emit @owner :Button.click [ id=id, but=e.button ]
+                }
             }
         } with {
             ;; its text under the mouse, if any (`mouse_enter` of the

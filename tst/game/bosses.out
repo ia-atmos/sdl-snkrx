@@ -53,14 +53,18 @@
 424	add	EnemyCritter 259.7 147.8
 424	add	EnemyCritter 259.7 147.8
 424	add	EnemyCritter 259.7 147.8
-489	unit.hit	squire 57.3
-544	add	EnemyCritter 196.2 151.2
-544	add	EnemyCritter 196.2 151.2
-544	add	EnemyCritter 196.2 151.2
-544	add	EnemyCritter 196.2 151.2
-544	enemy.die	seeker
-600	unit.hit	squire 47.3
-606	unit.hit	squire 38.3
-609	unit.hit	squire -47.5
-609	unit.die	squire
-609	died	12
+493	unit.hit	squire 57.3
+544	enemy.die	tank
+544	add	EnemyCritter 225.1 104.7
+544	add	EnemyCritter 225.1 104.7
+544	add	EnemyCritter 225.1 104.7
+544	add	EnemyCritter 225.1 104.7
+544	add	EnemyCritter 225.1 104.7
+544	add	EnemyCritter 225.1 104.7
+581	unit.hit	squire 48.3
+596	unit.hit	squire 39.4
+619	unit.hit	squire 14.6
+653	unit.hit	squire 5.6
+659	unit.hit	squire -4.4
+659	unit.die	squire
+659	died	12

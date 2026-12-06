@@ -1,0 +1,7 @@
+;; The two buttons of the menu that open a page, as `system.open_url`: a
+;; click on "buy the soundtrack!" and on "join the community discord!"
+;; (in the tests, the page is only traced).
+
+val screens = import "../../src/screens.atm"
+
+await screens.Screens()
