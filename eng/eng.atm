@@ -227,7 +227,7 @@ func rgba (r, g, b, a) {
 
 ;; A color from "#rrggbb".
 func hex (s) {
-    val n = to.number("0x" ++ s@(1, +))
+    val n = to.number("0x" ++ s@(1, #))
     (n << 8) | 0xFF
 }
 

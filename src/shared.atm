@@ -107,7 +107,7 @@ func dark_text (s) {
     }
     val i, j = vector.find(s, ", bg]")
     if i {
-        s@(0, i) ++ ", fg]" ++ s@(j, +)
+        s@(0, i) ++ ", fg]" ++ s@(j, #)
     } else {
         s
     }
