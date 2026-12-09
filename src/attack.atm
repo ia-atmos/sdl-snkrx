@@ -365,7 +365,7 @@ task Projectile (A, p, fx) {
         if c == :sage {
             await false
         }
-        loop e on :trigger.enter until (it.b == p.b) && (it.other.kind == :enemy) {
+        loop e on :trigger.enter -> filter \{ (it.b == p.b) && (it.other.kind == :enemy) } {
             val o = e.other
             val last = (p.pierce <= 0) && (p.chain <= 0)
             if !last {
@@ -407,7 +407,7 @@ task Projectile (A, p, fx) {
         }
     } with {
         ;; dies on a wall, or bounces
-        loop e on :collision.enter until (it.b == p.b) && (it.other.kind == :wall) {
+        loop e on :collision.enter -> filter \{ (it.b == p.b) && (it.other.kind == :wall) } {
             ifs {
                 is.in(c, [:archer, :hunter, :barrage, :barrager, :sentry]) => {
                     eng.play(random.table([snd.arrow_hit_wall1, snd.arrow_hit_wall2]), [pitch=random.float(0.9, 1.1), volume=0.2])
@@ -569,7 +569,7 @@ task Pet (A, x, y, r, v, parent, fx) {
             phys.body_set(o.b, :velocity, o.v*math.cos(o.r), o.v*math.sin(o.r))
         }
     } with {
-        loop c on :collision.enter until (it.b == o.b) && (it.other.kind == :wall) {
+        loop c on :collision.enter -> filter \{ (it.b == o.b) && (it.other.kind == :wall) } {
             loop in random.int(3, 4) {
                 spawn @fx vfx.HitParticle(c.x, c.y, [r=random.float(0, 2*math.pi), color=o.color])
             }
@@ -580,7 +580,7 @@ task Pet (A, x, y, r, v, parent, fx) {
             set o.ricochet -= 1
         }
     } with {
-        loop c on :trigger.enter until (it.b == o.b) && (it.other.kind == :enemy) {
+        loop c on :trigger.enter -> filter \{ (it.b == o.b) && (it.other.kind == :enemy) } {
             val e = c.other
             vfx.shake(2, 0.5)
             act.hit(e, parent.dmg*(parent.conjurer_buff_m || 1))

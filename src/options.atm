@@ -195,7 +195,7 @@ task Pause (kind, run) {
 ;; the run passes.
 task PauseKey (run) {
     par :any {
-        await :key.dn until it.key == :Escape
+        await :key.dn -> filter \{ it.key == :Escape }
     } with {
         await :Pause.open
     } with {

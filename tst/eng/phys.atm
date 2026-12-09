@@ -28,15 +28,15 @@ task Ball (name, x, y, vx, group, rest) {
         print(to.string(name, true), f(px), f(py), f(vx2), f(vy2))
     }
     par {
-        loop ev on :collision.enter until it.b == body {
+        loop ev on :collision.enter -> filter \{ it.b == body } {
             print(eng.tick(), to.string(name, true), "collision with", to.string(ev.other.name, true))
         }
     } with {
-        loop ev on :trigger.enter until it.b == body {
+        loop ev on :trigger.enter -> filter \{ it.b == body } {
             print(eng.tick(), to.string(name, true), "trigger with", to.string(ev.other.name, true))
         }
     } with {
-        loop ev on :trigger.exit until it.b == body {
+        loop ev on :trigger.exit -> filter \{ it.b == body } {
             print(eng.tick(), to.string(name, true), "trigger exit", to.string(ev.other.name, true))
         }
     }

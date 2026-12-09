@@ -20,10 +20,10 @@ pin A = arena.new_arena(1)
 set A.run = run
 spawn arena.Arena(A)
 spawn {
-    await :key.dn until it.key == :Escape
+    await :key.dn -> filter \{ it.key == :Escape }
     val t0 = A.time
-    await(60, :frame)
+    await :frame -> drop(59)
     print("paused: game time in 1s of real time", string.format("%.3f", A.time - t0))
 }
-await(240, :frame)
+await :frame -> drop(239)
 print("sfx", STATE.volume.sfx, "dark", STATE.dark_transitions)

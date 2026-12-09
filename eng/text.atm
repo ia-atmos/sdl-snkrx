@@ -13,7 +13,7 @@
 ;; timers of the original (`cbyc`, `nudge_down`) are tasks that set them
 ;; (see `Cbyc`, `NudgeDown`).
 
-import math, string, vector, iter, to, is, data
+import math, vector, iter, to, is, data
 val eng = import "eng.atm"
 val colors = import "color.atm"
 val anim = import "anim.atm"
@@ -42,8 +42,8 @@ func parse (s) {
         if s@i == '[' {
             val j = vector.find(s, "]", i) --> assert
             set tags = []
-            loop _, name in iter.split(s@(i+1, j), ",") {
-                pin t = string.words(name)
+            loop name in iter.slices(s@(i+1, j), ",") {
+                pin t = iter.v(vector.slices(name, " ")) -> filter \{ #it > 0 } -> to.vector
                 if #t > 0 {
                     set tags@+ = to.tag(t@0, true)
                 }

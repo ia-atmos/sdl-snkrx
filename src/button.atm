@@ -56,7 +56,7 @@ task Button (owner, id, x, y, label, opts) {
         ;; out
         if !inside() {
             par :any {
-                await :mouse.motion until inside()
+                await :mouse.motion -> filter \{ inside() }
             } with {
                 loop on :draw {
                     draw(bg_color@0, t_out)
@@ -68,7 +68,7 @@ task Button (owner, id, x, y, label, opts) {
         eng.play(snd.pop2, [pitch=random.float(0.95, 1.05), volume=0.5])
         anim.spring_pull(s, opts && opts.pull || 0.2, 200, 10)
         par :any {
-            await :mouse.motion until !inside()
+            await :mouse.motion -> filter \{ !inside() }
         } with {
             ;; the right button only with `opts.right` (`action_2` of the original)
             loop e on :mouse.button.dn {

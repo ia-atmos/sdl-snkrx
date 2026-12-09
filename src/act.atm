@@ -60,14 +60,14 @@ func stun (to, d) {
 ;; and a new slow restarts it, as the tagged timer of the original.
 task SeekerSlows (e) {
     loop {
-        var s = await :Slowed until it.to == e
+        var s = await :Slowed -> filter \{ it.to == e }
         loop {
             set e.slowed = s.amount
             set s = par :any {
                 await(s.duration)
                 nil
             } with {
-                await :Slowed until it.to == e
+                await :Slowed -> filter \{ it.to == e }
             }
             until !s
         }

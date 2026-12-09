@@ -63,14 +63,14 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
         set invulnerable = false
     }
     spawn {
-        loop w on :collision.enter until (it.b == c.b) && (it.other.kind == :wall) {
+        loop w on :collision.enter -> filter \{ (it.b == c.b) && (it.other.kind == :wall) } {
             spawn @fxs vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
             act.bounce(c, w.nx, w.ny)
         }
     }
     par :any {
         ;; its hits: one per bite (the original's `Critter:hit`)
-        loop h on :Hit until it.to == c {
+        loop h on :Hit -> filter \{ it.to == c } {
             if !invulnerable {
                 spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
                 set c.hp -= 1
@@ -81,7 +81,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
             until c.hp <= 0
         }
     } with {
-        loop t on :trigger.enter until (it.b == c.b) && (it.other.kind == :enemy) {
+        loop t on :trigger.enter -> filter \{ (it.b == c.b) && (it.other.kind == :enemy) } {
             eng.play(snd.critter2, [pitch=random.float(0.65, 0.85), volume=0.1])
             act.hit(c, 1)
             act.hit(t.other, c.dmg, [critter=c])
@@ -106,7 +106,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
                     }
                     nil
                 } with {
-                    await :Push until it.to == c
+                    await :Push -> filter \{ it.to == c }
                 }
                 until !push
                 set p.f = push.f
@@ -132,7 +132,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
                     steer.separate(st, 8, A.critters)
                 }
             } with {
-                await :Push until it.to == c
+                await :Push -> filter \{ it.to == c }
             }
             set p.f = e.f
             set p.r = e.r
@@ -300,7 +300,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
             set o.r = phys.body_angle(o.b)
         }
     } with {
-        await :collision.enter until (it.b == o.b) && (it.other.kind == :enemy)
+        await :collision.enter -> filter \{ (it.b == o.b) && (it.other.kind == :enemy) }
     }
     vfx.shake(4, 0.5)
     spawn @fx attack.Area(A, [x=o.x, y=o.y, r=o.r, w=(if crit => 1.5 => 1)*o.area_size_m*64, color=o.color,
@@ -333,7 +333,7 @@ task Bomb (A, x, y, parent, fx) {
     par :any {
         await 8s
     } with {
-        await :collision.enter until (it.b == o.b) && (it.other.kind == :enemy)
+        await :collision.enter -> filter \{ (it.b == o.b) && (it.other.kind == :enemy) }
     }
     vfx.shake(4, 0.5)
     spawn @fx attack.Area(A, [x=o.x, y=o.y, r=o.r, w=parent.area_size_m*64*k, color=o.color,
@@ -380,7 +380,7 @@ task Turret (A, x, y, parent, fx, shots) {
         }
     }
     spawn {
-        loop on :Upgrade until it.to == o {
+        loop on :Upgrade -> filter \{ it.to == o } {
             set o.upgrade_dmg_m += 0.5
             set o.upgrade_aspd_m += 0.5
             loop in 6 {
@@ -471,7 +471,7 @@ task HealingOrb (A, x, y, fx, extra) {
     }
     ;; it cannot be taken in its first 0.5s
     await 500ms
-    await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
+    await :trigger.enter -> filter \{ (it.b == o.b) && (it.other.kind == :player) }
     spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])
     loop in 2 {
         spawn @fx vfx.HitParticle(o.x, o.y, [color=colors.green@0])
@@ -675,7 +675,7 @@ task ForceField (A, u, fx) {
             phys.body_set(o.b, :position, u.x, u.y)
         }
     } with {
-        loop c on :collision.enter until (it.b == o.b) && (it.other.kind == :enemy) {
+        loop c on :collision.enter -> filter \{ (it.b == o.b) && (it.other.kind == :enemy) } {
             val e = c.other
             act.push(e, random.float(15, 20)*(u.knockback_m || 1), act.angle_to(u, e.x, e.y), nil, true)
             act.hit(e, 0)
@@ -758,7 +758,7 @@ task Gold (A, x, y, fx, shots) {
         }
     }
     await 500ms
-    await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
+    await :trigger.enter -> filter \{ (it.b == o.b) && (it.other.kind == :player) }
     set A.gold_picked_up += 1
     eng.trace("gold", to.string(A.gold_picked_up))
     spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])

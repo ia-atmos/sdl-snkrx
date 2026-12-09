@@ -42,12 +42,12 @@ task TutorialPart (x, y, character, level, list) {
                                        info.capitalize(character), level)
     loop {
         if !inside() {
-            await :mouse.motion until inside()
+            await :mouse.motion -> filter \{ inside() }
         }
         eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
         anim.spring_pull(s, 0.2, 200, 10)
         par :any {
-            await :mouse.motion until !inside()
+            await :mouse.motion -> filter \{ !inside() }
         } with {
             await info.InfoText(W/2, H/2 + H/4 - 12, lines, false, list)
         }
@@ -97,10 +97,10 @@ task Tutorial () {
         warriors([:swordsman, :barbarian, :juggernaut, :vagrant, :outlaw, :blade]), nil, anim.spring(1), false, list)
     spawn @ps button.Button(task, :close, W - 20, 20, "x")
     par :any {
-        await :Button.click until it.id == :close
+        await :Button.click -> filter \{ it.id == :close }
         :close
     } with {
-        await :key.dn until it.key == :Escape
+        await :key.dn -> filter \{ it.key == :Escape }
         :escape
     }
 }

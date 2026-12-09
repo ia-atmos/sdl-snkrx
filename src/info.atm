@@ -89,7 +89,7 @@ func line (s) {
 ;; itself.
 task Messages (slot, x, y, real) {
     loop {
-        val e = await :Message until it.slot == slot
+        val e = await :Message -> filter \{ it.slot == slot }
         if e.sound {
             ;; a sound only when the text opens (`GoButton`)
             eng.play(e.sound, [pitch=random.float(0.95, 1.05), volume=0.5])
@@ -102,7 +102,7 @@ task Messages (slot, x, y, real) {
                     await 2s
                     false
                 } with {
-                    await :Message until it.slot == slot
+                    await :Message -> filter \{ it.slot == slot }
                     true
                 }
                 until !again
@@ -180,7 +180,7 @@ func of_class (class, units, tut) {
         lv > 0 => data.CLASSES@class.description@lv
         class == :sorcerer => do {
             val d = data.CLASSES@class.description@(3)
-            vector.join(vector.split(d, "[yellow]"), "[light_bg]")
+            vector.join(vector.slices(d, "[yellow]"), "[light_bg]")
         }
         else => data.CLASSES@class.description@(3)
     }
@@ -271,7 +271,7 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
     spawn {
         loop {
             if !inside() {
-                await :mouse.motion until inside()
+                await :mouse.motion -> filter \{ inside() }
             }
             eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
             anim.spring_pull(s, 0.2, 200, 10)
@@ -279,7 +279,7 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
                 emit @:global :Shop.highlight [ class=class, on=true ]
             }
             par :any {
-                await :mouse.motion until !inside()
+                await :mouse.motion -> filter \{ !inside() }
             } with {
                 if tut {
                     await InfoText(W/2 - 25, H/2 + 25, of_class(class, units, true), false, tut)

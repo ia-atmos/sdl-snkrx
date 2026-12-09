@@ -100,13 +100,13 @@ task Seeker (A, e, fx, shots) {
     spawn act.SeekerSlows(e)
     pin dots = tasks()
     spawn {
-        loop d on :Dot until it.to == e {
+        loop d on :Dot -> filter \{ it.to == e } {
             spawn @dots Dot(e, d.dmg, d.duration, d.color, fx)
         }
     }
     pin curses = tasks()
     spawn {
-        loop c on :Curse until it.to == e {
+        loop c on :Curse -> filter \{ it.to == e } {
             eng.play(snd.buff1, [pitch=random.float(0.65, 0.75), volume=0.25])
             match c.kind {
                 :launcher => spawn @curses LauncherCurse(e, c)
@@ -145,12 +145,12 @@ task Seeker (A, e, fx, shots) {
         }
     }
     spawn {
-        loop t on :Taunt until it.to == e {
+        loop t on :Taunt -> filter \{ it.to == e } {
             spawn @curses act.Cursed(e, :taunted, t.by, 4s)
         }
     }
     spawn {
-        loop t on :Stun until it.to == e {
+        loop t on :Stun -> filter \{ it.to == e } {
             spawn @curses TimedField(e, :stunned, true, false, t.d)
         }
     }
@@ -194,7 +194,7 @@ task Seeker (A, e, fx, shots) {
 
     ;; the walls
     spawn {
-        loop c on :collision.enter until (it.b == e.b) && (it.other.kind == :wall) {
+        loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :wall) } {
             spawn @fxs vfx.HfxUse(e.hit, 0.15, 200, 10, 100ms)
             act.bounce(e, c.nx, c.ny)
             ;; thrown by a juggernaut or a launcher, it hurts itself
@@ -212,7 +212,7 @@ task Seeker (A, e, fx, shots) {
     var last = nil              ;; the last hit
     par :any {
         ;; the life of the seeker: until its hp ends
-        loop h on :Hit until it.to == e {
+        loop h on :Hit -> filter \{ it.to == e } {
             set last = h
             spawn @fxs vfx.HfxUse(e.hit, 0.25, 200, 10)
             if !e.push_invulnerable {
@@ -330,7 +330,7 @@ task Seeker (A, e, fx, shots) {
                     }
                 }
             } with {
-                await :Push until it.to == e
+                await :Push -> filter \{ it.to == e }
             }
             ;; pushed: tumbling with no steering, pushed again or not
             loop {
@@ -343,16 +343,16 @@ task Seeker (A, e, fx, shots) {
                     }
                     nil
                 } with {
-                    await :Push until it.to == e
+                    await :Push -> filter \{ it.to == e }
                 } with {
                     ;; thrown against a wall (heavy impact, tremor, fracture)
-                    loop c on :collision.enter until (it.b == e.b) && (it.other.kind == :wall) {
+                    loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :wall) } {
                         spawn @fx PushedOnWall(A, e, fx, shots)
                     }
                 } with {
                     ;; fast, it hits and pushes the enemies it meets, and is
                     ;; hit back (`Seeker:on_collision_enter`, `enemies.lua:414-421`)
-                    loop c on :collision.enter until (it.b == e.b) && (it.other.kind == :enemy) {
+                    loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :enemy) } {
                         val vx, vy = phys.body_vel(e.b)
                         if math.sqrt(vx*vx + vy*vy) > 60 {
                             val o = c.other

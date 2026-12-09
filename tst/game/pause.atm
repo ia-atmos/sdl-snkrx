@@ -22,7 +22,7 @@ spawn {
     }
 }
 spawn {
-    await(90, :frame)
+    await :frame -> drop(89)
     print("end", "gold", run.gold, "units", #run.units)
 }
 await shop.Shop(run)

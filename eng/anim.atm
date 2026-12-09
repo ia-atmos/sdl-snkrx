@@ -149,7 +149,7 @@ task UISprings (...) {
 ;; ends such a wait a tick later for most `s` (it tests `timer > s` on a
 ;; sum of floats); the port no longer copies that (`doc/relaxed.md`).
 task WaitReal (s) {
-    await(math.floor(s*60 + 0.5), :frame)
+    await :frame -> drop(math.floor(s*60 + 0.5) - 1)
 }
 
 ;; A time of `x` seconds, in whole microseconds: a time is a whole number

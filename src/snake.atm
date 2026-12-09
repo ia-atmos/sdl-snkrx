@@ -97,14 +97,14 @@ task Unit (A, u, fx, shots) {
 
     ;; the chain infusion of the stormweaver (`chain_infuse`, a tagged timer)
     spawn {
-        loop i on :Infuse until it.to == u {
+        loop i on :Infuse -> filter \{ it.to == u } {
             spawn @fxs act.Cursed(u, :chain_infused, true, i.d)
         }
     }
 
     ;; heals, as `Player:heal`
     spawn {
-        loop e on :Heal until it.to == u {
+        loop e on :Heal -> filter \{ it.to == u } {
             spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
             spawn @fxs act.ShowHp(u, 1500ms)
             set u.hp = math.min(u.hp + e.amount, u.max_hp)
@@ -154,7 +154,7 @@ task Unit (A, u, fx, shots) {
 
     ;; the enemies: both push and hit
     spawn {
-        loop e on :collision.enter until (it.b == u.b) && (it.other.kind == :enemy) {
+        loop e on :collision.enter -> filter \{ (it.b == u.b) && (it.other.kind == :enemy) } {
             val o = e.other
             act.push(o, random.float(25, 35)*(u.knockback_m || 1), act.angle_to(u, o.x, o.y), nil, true)
             act.hit(o, if (u.character == :vagrant) || (u.character == :psykeeper) => 2*u.dmg => u.dmg)
@@ -176,7 +176,7 @@ task Unit (A, u, fx, shots) {
 
     par :any {
         ;; the life of the unit: until its hp ends
-        loop e on :Hit until it.to == u {
+        loop e on :Hit -> filter \{ it.to == u } {
           ;; undead (lasting 7), only its own end hits it
           if !u.undead || e.from_undead {
             spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
@@ -277,7 +277,7 @@ task Unit (A, u, fx, shots) {
                     }
                 }
             } with {
-                await :Snake.lead until it.u == u
+                await :Snake.lead -> filter \{ it.u == u }
             }
         }
         ;; the leader
@@ -336,7 +336,7 @@ task Unit (A, u, fx, shots) {
             }
         } with {
             ;; the walls: it bounces, and the followers feel it in turn
-            loop e on :collision.enter until (it.b == u.b) && (it.other.kind == :wall) {
+            loop e on :collision.enter -> filter \{ (it.b == u.b) && (it.other.kind == :wall) } {
                 spawn @fxs vfx.HfxUse(u.hit, 0.5, 200, 10, 100ms)
                 vfx.spring_shake(2, math.pi - u.r)
                 act.bounce(u, e.nx, e.ny)

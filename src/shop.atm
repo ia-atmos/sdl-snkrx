@@ -78,7 +78,7 @@ task ShopButton (owner, id, x, y, look, lines) {
     loop {
         if !inside() {
             par :any {
-                await :mouse.motion until inside()
+                await :mouse.motion -> filter \{ inside() }
             } with {
                 loop on :draw {
                     draw(false)
@@ -89,7 +89,7 @@ task ShopButton (owner, id, x, y, look, lines) {
         eng.play(snd.pop2, [pitch=random.float(0.95, 1.05), volume=0.5])
         anim.spring_pull(s, 0.2, 200, 10)
         par :any {
-            await :mouse.motion until !inside()
+            await :mouse.motion -> filter \{ !inside() }
         } with {
             loop e on :mouse.button.dn {
                 emit @owner :Button.click [ id=id, but=e.button ]
@@ -102,7 +102,7 @@ task ShopButton (owner, id, x, y, look, lines) {
                     par :any {
                         await info.InfoText(W/2, H/2 - 45, lines())
                     } with {
-                        await :mouse.button.dn until lines()@(0).text !? k
+                        await :mouse.button.dn -> filter \{ lines()@(0).text !? k }
                     }
                 }
             } else {
@@ -197,7 +197,7 @@ task ShopCard (shop, i, x, y, character, units) {
         spawn @icons info.ClassIcon(ci@1, ci@2, ci@0, units, character, sp)
     }
     spawn {
-        loop on :Shop.denied until it.i == i {
+        loop on :Shop.denied -> filter \{ it.i == i } {
             anim.spring_pull(s, 0.2, 200, 10)
             anim.spring_pull(si, 0.2, 200, 10)
             loop _, sp in cs {
@@ -217,26 +217,26 @@ task ShopCard (shop, i, x, y, character, units) {
     spawn {
         loop {
             if !inside_icon() {
-                await :mouse.motion until inside_icon()
+                await :mouse.motion -> filter \{ inside_icon() }
             }
             eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
             anim.spring_pull(si, 0.2, 200, 10)
             par :any {
-                await :mouse.motion until !inside_icon()
+                await :mouse.motion -> filter \{ !inside_icon() }
             } with {
                 await info.InfoText(W/2, H/2 + 10, info.of_character(character, 1, nil, cost))
             }
         }
     }
     par :any {
-        await :Shop.bought until it.i == i
+        await :Shop.bought -> filter \{ it.i == i }
     } with {
         loop {
             if !inside() {
                 ;; out: back to its size, unless the mouse comes back first
                 ;; (the original cancels the tween by its tag, `pulse`)
                 par :any {
-                    await :mouse.motion until inside()
+                    await :mouse.motion -> filter \{ inside() }
                 } with {
                     await anim.Tween(0.1, p, [sx=1], anim.linear)
                     await false
@@ -251,9 +251,9 @@ task ShopCard (shop, i, x, y, character, units) {
                 anim.spring_pull(sp, 0.1, 200, 10)
             }
             par :any {
-                await :mouse.motion until !inside()
+                await :mouse.motion -> filter \{ !inside() }
             } with {
-                loop on :mouse.button.dn until it.button == :left {
+                loop on :mouse.button.dn -> filter \{ it.button == :left } {
                     emit @shop :Shop.buy [ i=i ]
                 }
             } with {
@@ -347,10 +347,10 @@ task CharacterPart (shop, row, x, u, copy, sc) {
         ;; the drag, of the square of a unit in the shop
         if shop && !copy {
             loop {
-                await :mouse.button.dn until (it.button == :left) && inside()
+                await :mouse.button.dn -> filter \{ (it.button == :left) && inside() }
                 set row.grabbed = true
                 par :any {
-                    await :mouse.button.up until it.button == :left
+                    await :mouse.button.up -> filter \{ it.button == :left }
                 } with {
                     loop on :frame {
                         val _, my = eng.mouse()
@@ -394,7 +394,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
             await info.InfoText(W/2, H/2 + 10, info.of_character(c, level, price), !shop)
         } with {
             if shop {
-                loop on :mouse.button.dn until (it.button == :right) && !created {
+                loop on :mouse.button.dn -> filter \{ (it.button == :right) && !created } {
                     emit @shop :Shop.sell [ i=row.i, copy=copy ]
                 }
             } else {
@@ -491,13 +491,13 @@ task ItemCard (shop, i, x, y, p, sc) {
     }
     loop {
         if !inside() {
-            await :mouse.motion until inside()
+            await :mouse.motion -> filter \{ inside() }
         }
         set selected = true
         eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
         anim.spring_pull(s, 0.2, 200, 10)
         par :any {
-            await :mouse.motion until !inside()
+            await :mouse.motion -> filter \{ !inside() }
         } with {
             if shop {
                 loop e on :mouse.button.dn {
@@ -519,7 +519,7 @@ task ItemCard (shop, i, x, y, p, sc) {
                 par :any {
                     await info.InfoText(W/2, H/2 + 10, info.of_item(p, fixed), true)
                 } with {
-                    await :mouse.button.dn until (p.level != lv) || (p.xp != xp)
+                    await :mouse.button.dn -> filter \{ (p.level != lv) || (p.xp != xp) }
                 }
             }
         }
