@@ -9,6 +9,7 @@ val vfx = import "../../src/fx.atm"
 val input = import "../../src/input.atm"
 val snake = import "../../src/snake.atm"
 val arena = import "../../src/arena.atm"
+val anim = import "../../eng/anim.atm"
 
 spawn shared.Background()
 spawn vfx.Camera()
@@ -22,8 +23,8 @@ spawn arena.Arena(A)
 spawn {
     await :key.dn -> filter \{ it.key == :Escape }
     val t0 = A.time
-    await :frame -> drop(59)
+    await anim.WaitReal(1)
     print("paused: game time in 1s of real time", string.format("%.3f", A.time - t0))
 }
-await :frame -> drop(239)
+await anim.WaitReal(4)
 print("sfx", STATE.volume.sfx, "dark", STATE.dark_transitions)

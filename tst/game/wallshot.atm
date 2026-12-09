@@ -9,6 +9,7 @@ val input = import "../../src/input.atm"
 val arena = import "../../src/arena.atm"
 val elite = import "../../src/elite.atm"
 val colors = import "../../eng/color.atm"
+val anim = import "../../eng/anim.atm"
 
 spawn shared.Background()
 spawn vfx.Camera()
@@ -18,7 +19,7 @@ pin run = [ level=1, loop=0, gold=3, units=[ [:vagrant, 1] ], passives=[], pool=
 pin A = arena.new_arena(1)
 set A.run = run
 spawn arena.Arena(A, [[440, 240, 1]])
-await :frame -> drop(29)
+await anim.WaitReal(0.5)
 pin fx = tasks()
 pin shots = tasks()
 spawn @shots elite.EnemyProjectile(A, [x=60, y=150, color=colors.blue@0, r=-math.pi/2, v=200, dmg=1], fx)
