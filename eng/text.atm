@@ -43,7 +43,7 @@ func parse (s) {
             val j = vector.find(s, "]", i) --> assert
             set tags = []
             loop name in iter.slices(s@(i+1, j), ",") {
-                pin t = iter.v(vector.slices(name, " ")) -> filter \{ #it > 0 } -> to.vector
+                pin t = name -> iter.slices(" ") -> filter \{ #it > 0 } -> to.vector
                 if #t > 0 {
                     set tags@+ = to.tag(t@0, true)
                 }

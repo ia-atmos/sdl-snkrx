@@ -65,11 +65,11 @@ func run_save (run) {
         level = run.level, loop = run.loop, gold = run.gold, time = run.time || 0,
         shop_level = run.shop_level, shop_xp = run.shop_xp,
         locked = run.locked && run.cards && true, cards = run.locked && run.cards,
-        units = iter.v(run.units) -> map \(u) {
+        units = run.units -> iter.v -> map \(u) {
             [ character=classes.unit_character(u), level=classes.unit_level(u),
               reserve=[u.reserve && u.reserve@0 || 0, u.reserve && u.reserve@1 || 0] ]
         } -> to.vector,
-        passives = iter.v(run.passives) -> map \(p) { [ passive=p.passive, level=p.level, xp=p.xp ] } -> to.vector,
+        passives = run.passives -> iter.v -> map \{ [ passive=it.passive, level=it.level, xp=it.xp ] } -> to.vector,
         pool = run.pool || [],
     ])
 }
