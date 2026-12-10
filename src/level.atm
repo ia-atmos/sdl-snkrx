@@ -462,7 +462,7 @@ task Died (A, ui) {
     par :any {
         await :Button.click -> filter \{ it.id == :restart }
     } with {
-        await :key.dn -> filter \{ it.key == :R }
+        await :key.dn -> filter \{ it.char == 'r' }
     }
     eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
     eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])

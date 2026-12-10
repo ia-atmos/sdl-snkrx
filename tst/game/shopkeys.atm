@@ -12,7 +12,7 @@ spawn input.Input()
 pin run = [ level=1, loop=0, gold=5, units=[], passives=[], shop_level=1, shop_xp=0 ]
 spawn {
     loop e on :key.up {
-        print("key", to.string(e.key), "gold", run.gold, "units", #run.units)
+        print("key", to.string(e.key || e.char), "gold", run.gold, "units", #run.units)
     }
 }
 spawn {

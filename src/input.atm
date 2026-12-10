@@ -49,18 +49,26 @@ func held_for (a, s) {
     since && ((eng.tick()/60 - since) > s)
 }
 
+;; The action of a key, by its char or its tag (`e.key || e.char`), as
+;; env-sdl sends it.
+func key_action (e) {
+    match e.key || e.char {
+        'a' => :left ; :Arrow.Left => :left
+        'd' => :right ; 'e' => :right ; 's' => :right ; :Arrow.Right => :right
+        else => nil
+    }
+}
+
 task Input () {
-    ;; by the names of the keys, tags as env-sdl sends them
-    pin KEY_ACTION = &[ A=:left, Left=:left, D=:right, E=:right, S=:right, Right=:right ]
     pin BUT_ACTION = &[ left=:left, right=:right ]
     par {
         loop e on :key.dn {
-            val a = KEY_ACTION@(e.key)
+            val a = key_action(e)
             if a { held_press(a) }
         }
     } with {
         loop e on :key.up {
-            val a = KEY_ACTION@(e.key)
+            val a = key_action(e)
             if a { held_release(a) }
         }
     } with {
