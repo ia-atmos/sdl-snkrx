@@ -825,7 +825,7 @@ task ShopMain (run, shop) {
         }
         val buy = ifs {
             e ?? :Shop.buy => e.i
-            e ?? :key.dn => match e.key { :"1" => 0 ; :"2" => 1 ; :"3" => 2 ; else => nil }
+            e ?? :key.dn => match e.key { :1 => 0 ; :2 => 1 ; :3 => 2 ; else => nil }
             else => nil
         }
         val but = (e ?? :Button.click) && e.but || :left     ;; a key acts as the left button

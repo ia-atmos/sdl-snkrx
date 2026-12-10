@@ -30,7 +30,7 @@ mkdir -p ext
 # blocks (56abc1b, atmos-lang#178/#179); the main of lang and of env-sdl
 # are their lang-next since atmos#205
 ATMOS_REV=efb8766    # branch main of ia-atmos/lang
-ENVSDL_REV=a137a0f   # branch main of ia-atmos/env-sdl
+ENVSDL_REV=2bb9850   # branch main of ia-atmos/env-sdl
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
 
