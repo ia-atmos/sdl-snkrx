@@ -27,9 +27,10 @@ mkdir -p ext
 # (`val x = import "x.atm"`, lang 8507724, atmos-lang#169/#172), as
 # those of env-sdl on its branch `import-mod` (6592ee8, not yet merged
 # on its main); a name is declared once in a block and its inner
-# blocks (56abc1b, atmos-lang#178/#179)
-ATMOS_REV=4c1455d    # branch lang-next of ia-atmos/lang
-ENVSDL_REV=dd368eb   # branch lang-next of ia-atmos/env-sdl
+# blocks (56abc1b, atmos-lang#178/#179); the main of lang and of env-sdl
+# are their lang-next since atmos#205
+ATMOS_REV=6600af3    # branch main of ia-atmos/lang
+ENVSDL_REV=a3eae45   # branch main of ia-atmos/env-sdl
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
 
