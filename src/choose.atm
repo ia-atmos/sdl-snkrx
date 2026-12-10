@@ -58,7 +58,7 @@ task PassiveCard (screen, i, x, y, passive) {
         }
     } with {
         ;; the keys 1, 2, 3, which pick the passives in order
-        pin DIGITS = &[:"1", :"2", :"3"]
+        pin DIGITS = &[:1, :2, :3]
         loop on :key.dn -> filter \{ it.key == DIGITS@i } {
             emit @screen :Passive.pick [ i=i ]
         }

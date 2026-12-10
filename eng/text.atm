@@ -45,7 +45,7 @@ func parse (s) {
             loop name in iter.slices(s@(i+1, j), ",") {
                 pin t = name -> iter.slices(" ") -> filter \{ #it > 0 } -> to.vector
                 if #t > 0 {
-                    set tags@+ = to.tag(t@0, true)
+                    set tags@+ = to.tag(t@0, :name)
                 }
             }
             set i = j + 1

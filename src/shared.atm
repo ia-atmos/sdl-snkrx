@@ -217,10 +217,10 @@ task Modal () {
 }
 
 ;; A text, made once for each string (by its contents: a string is a
-;; key by identity, a tag by its name).
+;; key by identity, a tag by its hash: the text is not a plain name).
 pin SHOP_TEXTS = []
 func shop_text (s) {
-    val k = to.tag(s, true)
+    val k = to.tag(s, :hash)
     if !SHOP_TEXTS@k {
         set SHOP_TEXTS@k = text.new([ [text=s, font=pixul_font, alignment=:center] ])
     }

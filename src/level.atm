@@ -436,7 +436,7 @@ func win_achievements (A) {
             }
         }
         if all {
-            saves.achieve(to.tag("level_" ++ to.string(lv) ++ "_win", true))
+            saves.achieve(to.tag("level_" ++ to.string(lv) ++ "_win", :name))
         }
     }
 }
