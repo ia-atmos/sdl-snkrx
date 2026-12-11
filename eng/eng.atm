@@ -104,7 +104,7 @@ pin eng = [
     target = func (c) {
         `eg_canvas_set(eg_int($c));`
     },
-    ;; eng.on(c): a context (`in eng.on(c), ...`) that draws in the canvas `c`
+    ;; eng.on(c): a context (`context eng.on(c), ...`) that draws in the canvas `c`
     on = func (c) {
         :Context [
             enter = func () {
