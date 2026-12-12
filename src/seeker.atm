@@ -67,10 +67,10 @@ task Seeker (A, e, fx, shots) {
         set e.h = 6
     }
     ;; The colors of the elites and bosses.
-    pin ELITE_COLORS = &[
+    pin ELITE_COLORS = &([
         speed_booster=colors.green@0, exploder=colors.blue@0, shooter=colors.fg@0, headbutter=colors.orange@0,
         tank=colors.yellow@0, spawner=colors.purple@0, swarmer=colors.purple@0, forcer=colors.yellow@0,
-    ]
+    ])
     set e.color = ELITE_COLORS@(e.boss || e.elite) || colors.red@0
     ;; the passives against the enemies (`enemies.lua:242-254`)
     set e.vulnerable = passives.lv(passives.level(A, :vulnerability), 1.1, 1.2, 1.3)
