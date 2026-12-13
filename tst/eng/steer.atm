@@ -5,7 +5,7 @@
 ;; pixels at most (145.8 against 145.2 at tick 30), and both arrive at
 ;; the point by tick 150.
 
-import math, string
+import math, string, to
 val eng = import "../../eng/eng.atm"
 val phys = import "../../eng/phys.atm"
 val steer = import "../../eng/steer.atm"
@@ -14,7 +14,7 @@ pin w = phys.world(32, [:enemy])
 pin rec = []
 val b = phys.body(w, rec, :dynamic, 100, 100, :enemy, [:rect, 14, 6]).b
 pin st = steer.steerable(b, 100, 2000, 2*math.pi, 2)
-pin f = \(v) { string.format("%.1f", v) }
+pin f = \(v) { to.stringf("%.1f", v) }
 
 loop st_ on :step {
     val us = st_.us

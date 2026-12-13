@@ -3,7 +3,7 @@
 ;; characters ported so far: with the pets that the projectiles of the
 ;; hunter release (`Pet`), and the barrages of projectiles (`Barrage`).
 
-import math, string, is
+import math, string, is, to
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -544,7 +544,7 @@ task Bombard (A, p, fx) {
 ;; and hitting each, and dies on a wall (at level 3 of its hunter, it
 ;; bounces once).
 task Pet (A, x, y, r, v, parent, fx) {
-    eng.trace("add", string.format("Pet %.1f %.1f", x, y))
+    eng.trace("add", to.stringf("Pet %.1f %.1f", x, y))
     val o = phys.body(A.w, [ kind=:pet, w=8, h=8, x=x, y=y, r=r, v=v, pierce=6, ricochet=1, hit=vfx.hfx(1),
               color=data.CHARACTERS.hunter.color ], :dynamic, x, y, :projectile, [:rect, 8, 8])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
@@ -1022,8 +1022,8 @@ task DotArea (A, a, fx) {
 }
 
 ;; A tween of a size, and a pull of a spring at its end.
-task Grow (st, to, s) {
-    await anim.Tween(0.05, st, to, anim.cubic_in_out)
+task Grow (st, dst, s) {
+    await anim.Tween(0.05, st, dst, anim.cubic_in_out)
     anim.spring_pull(s, 0.15)
 }
 

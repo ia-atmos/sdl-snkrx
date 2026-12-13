@@ -1,10 +1,10 @@
 ;; Springs and tweens, tick by tick.
 
-import string
+import string, to
 val eng = import "../../eng/eng.atm"
 val anim = import "../../eng/anim.atm"
 
-pin f = \(x) { string.format("%.4f", x) }
+pin f = \(x) { to.stringf("%.4f", x) }
 
 ;; a spring pulled by 0.2 (the bounce of a button), for 12 ticks
 pin s = anim.spring(1, 200, 10)

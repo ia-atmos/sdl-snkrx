@@ -2,7 +2,7 @@
 ;; raises the volume of the sounds, another turns dark transitions on, and
 ;; Escape closes them.
 
-import string
+import string, to
 val STATE = import "../../src/state.atm"
 val shared = import "../../src/shared.atm"
 val vfx = import "../../src/fx.atm"
@@ -24,7 +24,7 @@ spawn {
     await :key.dn -> filter \{ it.key == :Escape }
     val t0 = A.time
     await anim.WaitReal(1)
-    print("paused: game time in 1s of real time", string.format("%.3f", A.time - t0))
+    print("paused: game time in 1s of real time", to.stringf("%.3f", A.time - t0))
 }
 await anim.WaitReal(4)
 print("sfx", STATE.volume.sfx, "dark", STATE.dark_transitions)

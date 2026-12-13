@@ -7,7 +7,7 @@
 ;; original keeps `being_pushed` and `steering_enabled` for that; here
 ;; they are the two phases of a loop.
 
-import math, string
+import math, string, to
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -48,7 +48,7 @@ func seeker_push (e, f, r, contact) {
 ;; A seeker. `e` has `x`, `y`, and `level`, and maybe `elite` or `boss`
 ;; (a name of the original).
 task Seeker (A, e, fx, shots) {
-    eng.trace("add", string.format("Seeker %.1f %.1f", e.x, e.y))
+    eng.trace("add", to.stringf("Seeker %.1f %.1f", e.x, e.y))
     set e.kind    = :enemy
     set e.hit     = vfx.hfx(1)
     set e.hp_shown = 0

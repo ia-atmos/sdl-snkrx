@@ -4,11 +4,11 @@
 ;; turn per step (47 rad/s), three times as fast as the original, and a
 ;; pushed seeker lost its bounce on a wall by its corners.
 
-import math, string
+import math, string, to
 val phys = import "../../eng/phys.atm"
 
 pin w = phys.world(32, [:enemy])
 val b = phys.body(w, [ name=:s ], :dynamic, 240, 135, :enemy, [:rect, 14, 6]).b
 phys.body_set(b, :angular_impulse, 8*math.pi)
 phys.step(w, 1/60)
-print("omega", string.format("%.2f", phys.body_angle(b)*60))
+print("omega", to.stringf("%.2f", phys.body_angle(b)*60))

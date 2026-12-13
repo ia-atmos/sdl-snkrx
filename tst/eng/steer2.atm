@@ -8,7 +8,7 @@ val steer = import "../../eng/steer.atm"
 
 pin w = phys.world(32, [:enemy])
 phys.disable(w, :enemy, :enemy)
-pin f = \(v) { string.format("%.1f", v) }
+pin f = \(v) { to.stringf("%.1f", v) }
 
 pin rs = []
 pin ss = []

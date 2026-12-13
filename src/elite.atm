@@ -8,7 +8,7 @@
 ;; seeker aims (`e.aiming`, a count of the attacks that aim) instead of
 ;; chasing.
 
-import math, string, vector
+import math, string, vector, to
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -464,7 +464,7 @@ task ForcerPull (A, e, fx) {
 ;; leader and bites a unit once (and dies). The projectile that killed its
 ;; seeker does not hit it in its first 0.5s.
 task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
-    eng.trace("add", string.format("EnemyCritter %.1f %.1f", x, y))
+    eng.trace("add", to.stringf("EnemyCritter %.1f %.1f", x, y))
     val c = vector.insert(A.enemies, [ kind=:enemy_critter, w=7, h=4, x=x, y=y, r=r, stats=:critter, classes=[:enemy_critter],
               color=colors.purple@0, hit=vfx.hfx(1), hp_shown=0 ])
     unit.stats(c, true, A.ng)

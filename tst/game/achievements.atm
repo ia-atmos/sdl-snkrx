@@ -31,7 +31,7 @@ await :goto
 val saved = saves.load("state.atm")
 loop _, a in data.ACHIEVEMENTS {
     if saved.achievements@a {
-        print(string.format("achievement_%s", a), true)
+        print(to.stringf("achievement_%s", a), true)
     }
 }
 set STATE.achievements = []

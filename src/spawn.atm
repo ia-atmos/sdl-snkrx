@@ -6,7 +6,7 @@
 ;; the arena is "spawning enemies" while that pool is not empty, which is
 ;; the flag `spawning_enemies` of the original.
 
-import math, string
+import math, string, to
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -19,7 +19,7 @@ val W, H = eng.W, eng.H
 
 ;; As `SpawnMarker`: a red cross that blinks faster and faster for 1.125s.
 task SpawnMarker (x, y) {
-    eng.trace("add", string.format("SpawnMarker %.1f %.1f", x, y))
+    eng.trace("add", to.stringf("SpawnMarker %.1f %.1f", x, y))
     val r = random.float(0, 2*math.pi)
     pin s = anim.spring(1)
     anim.spring_pull(s, random.float(0.4, 0.6), 200, 10)

@@ -3,7 +3,7 @@
 ;; it smaller again. Then the leader turns toward the mouse, and the run
 ;; timer, the cooldowns, and the arrow on the snake show.
 
-import math, string
+import math, string, to
 val STATE = import "../../src/state.atm"
 val eng = import "../../eng/eng.atm"
 val shared = import "../../src/shared.atm"
@@ -41,8 +41,8 @@ spawn {
     await 3s
     loop in 6 {
         val l = A.units@0
-        print("tick", eng.tick(), "r", string.format("%.2f", l.r), "time", math.floor(run.time + 0.5),
-              "cam", string.format("%.1f %.1f", vfx.CAM.x, vfx.CAM.y))
+        print("tick", eng.tick(), "r", to.stringf("%.2f", l.r), "time", math.floor(run.time + 0.5),
+              "cam", to.stringf("%.1f %.1f", vfx.CAM.x, vfx.CAM.y))
         await 500ms
     }
 }

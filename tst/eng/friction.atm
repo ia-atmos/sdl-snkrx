@@ -6,11 +6,11 @@
 ;; the restitution after the friction: the friction works against the
 ;; impulse that stops the box (m*200), not against the whole (m*300).
 
-import string
+import string, to
 val phys = import "../../eng/phys.atm"
 
 pin w = phys.world(32, [:player])
-pin f = \(v) { string.format("%.1f", v) }
+pin f = \(v) { to.stringf("%.1f", v) }
 
 val wall = phys.body(w, [ name=:wall ], :static, 200, 100, :solid, [:rect, 10, 200]).b
 val box = phys.body(w, [ name=:box ], :dynamic, 150, 100, :player, [:rect, 14, 6]).b

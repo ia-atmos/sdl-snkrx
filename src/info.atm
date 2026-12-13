@@ -126,8 +126,8 @@ func capitalize (name) {
 func of_character (c, level, price, cost) {
     val lv3 = level == 3
     val head = if cost
-        => string.format("[%s]%s[fg] - cost: [yellow]%s", data.CHARACTERS@c.color_string, capitalize(c), cost)
-        => string.format("[%s]%s[fg] - [yellow]Lv.%s[fg], tier [yellow]%s[fg] - sells for [yellow]%s",
+        => to.stringf("[%s]%s[fg] - cost: [yellow]%s", data.CHARACTERS@c.color_string, capitalize(c), cost)
+        => to.stringf("[%s]%s[fg] - [yellow]Lv.%s[fg], tier [yellow]%s[fg] - sells for [yellow]%s",
                          data.CHARACTERS@c.color_string, capitalize(c), level, data.CHARACTERS@c.tier, price)
     [
         [text=head, font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
@@ -185,7 +185,7 @@ func of_class (class, units, tut) {
         else => data.CLASSES@class.description@(3)
     }
     [
-        [text=string.format("[%s]%s[fg] - owned: [yellow]%s", data.CLASSES@class.color_string, name, classes.counts(units)@class),
+        [text=to.stringf("[%s]%s[fg] - owned: [yellow]%s", data.CLASSES@class.color_string, name, classes.counts(units)@class),
          font=shared.pixul_font, alignment=:center, height_multiplier=1.25],
         [text=desc, font=shared.pixul_font, alignment=:center],
     ]
