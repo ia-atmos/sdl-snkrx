@@ -4,7 +4,7 @@
 ;; seeded through splitmix32, which scrambles a small seed. The seed comes
 ;; from SNX_SEED, or else from the clock (the test mode seeds 1).
 
-import math, vector, os, to
+import math, vector, os, to, bit
 val eng = import "eng.atm"
 
 val M32 = 0xFFFFFFFF
@@ -14,24 +14,24 @@ val G = [ s=1 ]          ;; the state (never 0), in a table as functions
 ;; The product of two 32-bit integers, modulo 2^32, in halves so as not to
 ;; overflow the 64 bits of an integer.
 func mul32 (a, b) {
-    ((((a * (b >> 16)) & 0xFFFF) << 16) + a * (b & 0xFFFF)) & M32
+    bit.and(bit.shl(bit.and(a * bit.shr(b, 16), 0xFFFF), 16) + a * bit.and(b, 0xFFFF), M32)
 }
 
 ;; Seeds the generator with an integer.
 func seed (n) {
-    var z = (n + 0x9E3779B9) & M32
-    set z = mul32(z ^ (z >> 16), 0x85EBCA6B)
-    set z = mul32(z ^ (z >> 13), 0xC2B2AE35)
-    set z = z ^ (z >> 16)
+    var z = bit.and(n + 0x9E3779B9, M32)
+    set z = mul32(bit.xor(z, bit.shr(z, 16)), 0x85EBCA6B)
+    set z = mul32(bit.xor(z, bit.shr(z, 13)), 0xC2B2AE35)
+    set z = bit.xor(z, bit.shr(z, 16))
     set G.s = if z == 0 => 1 => z
 }
 
 ;; A real in [0,1).
 func unit () {
     var x = G.s
-    set x = x ^ ((x << 13) & M32)
-    set x = x ^ (x >> 17)
-    set x = x ^ ((x << 5) & M32)
+    set x = bit.xor(x, bit.and(bit.shl(x, 13), M32))
+    set x = bit.xor(x, bit.shr(x, 17))
+    set x = bit.xor(x, bit.and(bit.shl(x, 5), M32))
     set G.s = x
     x / 4294967296.0
 }

@@ -22,6 +22,8 @@
 ;; with `until it.b == b`, since its subtree may hold the tasks of other
 ;; bodies (`doc/compiler.md`, 2).
 
+import bit
+
 ```:prelude.c
 #include "eng/phys.h"
 ```
@@ -34,7 +36,7 @@ func world (meter, tags) {
     var i = 0
     loop _, t in tags ++ [:solid] {
         if !w.tags@t {
-            set w.tags@t = [ cat=(1 << i), masks=0, triggers=false ]
+            set w.tags@t = [ cat=bit.shl(1, i), masks=0, triggers=false ]
             set i += 1
         }
     }
@@ -48,7 +50,7 @@ func world_free () {
 ;; As `disable_collision_between(t1, t2)`: bodies of t1 do not collide
 ;; with bodies of t2 (and so neither the other way, as in Box2D).
 func disable (w, t1, t2) {
-    set w.tags@t1.masks = w.tags@t1.masks | w.tags@t2.cat
+    set w.tags@t1.masks = bit.or(w.tags@t1.masks, w.tags@t2.cat)
 }
 
 ;; As `enable_trigger_between(t1, t2)`: bodies of t1 get a sensor.
@@ -69,7 +71,7 @@ func body (w, rec, kind, x, y, group, shape) {
     val k = match kind { :static => 0 ; :kinematic => 1 ; else => 2 }
     val b = `:number pw_body(eg_int($k), eg_dbl($x), eg_dbl($y))`
     val cat  = t.cat
-    val mask = ~t.masks
+    val mask = bit.not(t.masks)
     val sen  = t.triggers
     match shape@0 {
         :circle => do {

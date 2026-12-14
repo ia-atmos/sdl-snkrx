@@ -2,7 +2,7 @@
 ;; has a ramp from -10 to 10, lighter or darker by 0.025 of lightness
 ;; (in HSL) per step. Colors are integers 0xRRGGBBAA (see `rgba`).
 
-import math
+import math, bit
 val eng = import "eng.atm"
 
 func clamp (v, lo, hi) {
@@ -60,7 +60,7 @@ func lighten (c, v) {
 
 ;; A color with alpha a.
 func alpha (c, a) {
-    (c & ~0xFF) | math.floor(clamp(a, 0, 1)*255 + 0.5)
+    bit.or(bit.and(c, bit.not(0xFF)), math.floor(clamp(a, 0, 1)*255 + 0.5))
 }
 
 ;; The ramp of a color, as `ColorRamp(color, 0.025)`.

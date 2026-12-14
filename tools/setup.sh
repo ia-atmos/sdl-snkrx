@@ -29,7 +29,7 @@ mkdir -p ext
 # on its main); a name is declared once in a block and its inner
 # blocks (56abc1b, atmos-lang#178/#179); the main of lang and of env-sdl
 # are their lang-next since atmos#205
-ATMOS_REV=6f70ff8    # branch main of ia-atmos/lang
+ATMOS_REV=c10a3a1    # branch main of ia-atmos/lang
 ENVSDL_REV=f667cb0   # branch main of ia-atmos/env-sdl
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
