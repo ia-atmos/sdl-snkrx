@@ -102,7 +102,7 @@ task DivinePunishment (A, fx) {
         await 5s
         val n = #mages(A)
         if #A.enemies > 0 {
-            eng.play(snd.thunder1, [volume=0.3])
+            eng.play(snd.thunder1) <- &[volume=0.3]
             vfx.shake(4, 0.5)
         }
         loop _, e in A.enemies {

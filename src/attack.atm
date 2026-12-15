@@ -188,7 +188,7 @@ task Projectile (A, p, fx) {
     set p.infused_hit = []
     val c = p.character
     pin hit_list = []
-    phys.body(A.w, p, :dynamic, p.x, p.y, :projectile, [:rect, 10, 4])
+    phys.body(A.w, p, :dynamic, p.x, p.y, :projectile) <- &[:rect, 10, 4]
     set :out A.w.objs@(p.b).task = task   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, p.b)
@@ -409,7 +409,7 @@ task Projectile (A, p, fx) {
         ;; dies on a wall, or bounces
         loop e on :collision.enter -> filter \{ (it.b == p.b) && (it.other.kind == :wall) } {
             ifs {
-                is.in(c, [:archer, :hunter, :barrage, :barrager, :sentry]) => {
+                is.in(c) <- &[:archer, :hunter, :barrage, :barrager, :sentry] => {
                     eng.play(random.table([snd.arrow_hit_wall1, snd.arrow_hit_wall2]), [pitch=random.float(0.9, 1.1), volume=0.2])
                     if p.ricochet <= 0 {
                         spawn @fx WallArrow(e.x, e.y, p.r, p.color)
@@ -418,7 +418,7 @@ task Projectile (A, p, fx) {
                     act.bounce(p, e.nx, e.ny)
                     set p.ricochet -= 1
                 }
-                is.in(c, [:scout, :outlaw, :blade, :spellblade, :jester, :beastmaster, :witch, :thief]) => {
+                is.in(c) <- &[:scout, :outlaw, :blade, :spellblade, :jester, :beastmaster, :witch, :thief] => {
                     eng.play(snd.knife_hit_wall1, [pitch=random.float(0.9, 1.1), volume=0.2])
                     act.bounce(p, e.nx, e.ny)
                     spawn @fx WallKnife(A, e.x, e.y, p.r, p.v*0.1, p.color, fx)
@@ -435,7 +435,7 @@ task Projectile (A, p, fx) {
                     act.bounce(p, e.nx, e.ny)
                     set p.ricochet -= 1
                 }
-                is.in(c, [:wizard, :lich, :arcanist, :arcanist_projectile, :witch]) => {
+                is.in(c) <- &[:wizard, :lich, :arcanist, :arcanist_projectile, :witch] => {
                     eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
                     break (e.x, e.y, random.int(2, 3))
                 }
@@ -443,7 +443,7 @@ task Projectile (A, p, fx) {
                     eng.play(snd.cannon_hit_wall1, [pitch=random.float(0.95, 1.05), volume=0.1])
                     break (e.x, e.y, random.int(2, 3))
                 }
-                is.in(c, [:engineer, :dual_gunner, :miner]) => {
+                is.in(c) <- &[:engineer, :dual_gunner, :miner] => {
                     eng.play(random.table([snd.turret_hit_wall1, snd.turret_hit_wall2]), [pitch=random.float(0.9, 1.1), volume=0.2])
                     break (e.x, e.y, random.int(2, 3))
                 }
@@ -459,7 +459,7 @@ task Projectile (A, p, fx) {
     loop in n {
         spawn @fx vfx.HitParticle(dx, dy, [r=random.float(0, 2*math.pi), color=p.color])
     }
-    spawn @fx vfx.HitCircle(dx, dy, [scale_down=true])
+    spawn @fx vfx.HitCircle(dx, dy) <- &[scale_down=true]
     val owner = p.parent
     match c {
         :wizard => spawn @fx Area(A, [x=p.x, y=p.y, r=p.r, w=owner.area_size_m*24, color=p.color,
@@ -573,7 +573,7 @@ task Pet (A, x, y, r, v, parent, fx) {
             loop in random.int(3, 4) {
                 spawn @fx vfx.HitParticle(c.x, c.y, [r=random.float(0, 2*math.pi), color=o.color])
             }
-            spawn @fx vfx.HitCircle(c.x, c.y, [scale_down=true])
+            spawn @fx vfx.HitCircle(c.x, c.y) <- &[scale_down=true]
             eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
             until (parent.level != 3) || (o.ricochet <= 0)
             act.bounce(o, c.nx, c.ny)
@@ -592,7 +592,7 @@ task Pet (A, x, y, r, v, parent, fx) {
         loop in random.int(3, 4) {
             spawn @fx vfx.HitParticle(o.x, o.y, [r=random.float(0, 2*math.pi), color=o.color])
         }
-        spawn @fx vfx.HitCircle(o.x, o.y, [scale_down=true])
+        spawn @fx vfx.HitCircle(o.x, o.y) <- &[scale_down=true]
     }
 }
 
@@ -718,7 +718,8 @@ task WallArrow (x, y, r, color) {
 ;; As `WallKnife`: a knife that bounces off the wall, spinning, slows down
 ;; in 0.8 to 1.6s, and blinks away.
 task WallKnife (A, x, y, r, v, color, fx) {
-    val k = phys.body(A.w, [ kind=:knife, w=10, h=4, x=x, y=y, r=r, v=v, vr=r ], :dynamic, x, y, :projectile, [:rect, 10, 4])
+    val k = phys.body(A.w, [ kind=:knife, w=10, h=4, x=x, y=y, r=r, v=v, vr=r ], :dynamic, x, y, :projectile) <-
+        &[:rect, 10, 4]
     set :out A.w.objs@(k.b).task = task   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, k.b)
@@ -761,11 +762,11 @@ func projectile_sound (c) {
         is.in(c, [:archer, :scout, :outlaw, :blade, :hunter, :spellblade, :engineer, :jester, :assassin,
                   :barrager, :beastmaster, :witch, :miner, :thief, :psyker, :sentry]) => {
             eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
-            if is.in(c, [:spellblade, :psyker]) {
+            if is.in(c) <- &[:spellblade, :psyker] {
                 eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.15])
             }
         }
-        is.in(c, [:wizard, :lich, :arcanist]) =>
+        is.in(c) <- &[:wizard, :lich, :arcanist] =>
             eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.15])
         c == :arcanist_projectile =>
             eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
@@ -815,15 +816,15 @@ task Area (A, a, fx) {
         spawn @fx vfx.HitParticle(e.x, e.y, [color=a.color])
         spawn @fx vfx.HitParticle(e.x, e.y, [color=e.color])
         ifs {
-            is.in(c, [:wizard, :magician, :elementor, :psychic]) =>
+            is.in(c) <- &[:wizard, :magician, :elementor, :psychic] =>
                 eng.play(snd.magic_hit1, [pitch=random.float(0.95, 1.05), volume=0.5])
-            is.in(c, [:swordsman, :barbarian, :juggernaut, :highlander]) =>
+            is.in(c) <- &[:swordsman, :barbarian, :juggernaut, :highlander] =>
                 eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
             c == :blade => {
                 eng.play(snd.blade_hit1, [pitch=random.float(0.9, 1.1), volume=0.35])
                 eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.2])
             }
-            is.in(c, [:saboteur, :pyromancer, :bomber]) => {
+            is.in(c) <- &[:saboteur, :pyromancer, :bomber] => {
                 if c == :pyromancer {
                     eng.play(snd.pyro2, [pitch=random.float(0.95, 1.05), volume=0.4])
                 }
@@ -967,7 +968,8 @@ task DotArea (A, a, fx) {
         }
     }
     val cryo = c == :cryomancer
-    val dots = cryo || a.void_rift || is.in(c, [:plague_doctor, :pyromancer, :witch, :burning_field])
+    val dots = cryo || a.void_rift || is.in(c) <-
+        &[:plague_doctor, :pyromancer, :witch, :burning_field]
     par :any {
         if !dots {
             await false
@@ -1034,7 +1036,7 @@ task WitchShots (A, a, fx) {
         pin es = enemies_in_circle(A, a.x, a.y, 128)
         if #es > 0 {
             val r = act.angle_to(a, (es@0).x, (es@0).y)
-            spawn @fx vfx.HitCircle(a.x, a.y, [rs=6])
+            spawn @fx vfx.HitCircle(a.x, a.y) <- &[rs=6]
             spawn @fx Projectile(A, [x=a.x, y=a.y, v=250, r=r, color=a.parent.color, dmg=a.parent.dmg,
                 character=:witch, parent=a.parent, level=a.parent.level], fx)
             eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
@@ -1114,16 +1116,16 @@ func shoot_args (u, r, mods) {
 ;; The sound of a shot.
 func shoot_sound (c) {
     ifs {
-        is.in(c, [:vagrant, :artificer]) => eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.2])
+        is.in(c) <- &[:vagrant, :artificer] => eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.2])
         c == :dual_gunner => {
             eng.play(snd.dual_gunner1, [pitch=random.float(0.95, 1.05), volume=0.3])
             eng.play(snd.dual_gunner2, [pitch=random.float(0.95, 1.05), volume=0.3])
         }
-        is.in(c, [:archer, :hunter, :barrager, :corruptor]) =>
+        is.in(c) <- &[:archer, :hunter, :barrager, :corruptor] =>
             eng.play(snd.archer1, [pitch=random.float(0.95, 1.05), volume=0.35])
-        is.in(c, [:wizard, :lich, :arcanist]) =>
+        is.in(c) <- &[:wizard, :lich, :arcanist] =>
             eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.15])
-        is.in(c, [:scout, :outlaw, :blade, :spellblade, :jester, :assassin, :beastmaster, :thief]) => {
+        is.in(c) <- &[:scout, :outlaw, :blade, :spellblade, :jester, :assassin, :beastmaster, :thief] => {
             eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
             if c == :spellblade {
                 eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.15])

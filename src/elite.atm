@@ -29,7 +29,7 @@ task EnemyProjectile (A, p, fx) {
     set p.kind = :enemy_projectile
     set p.w = 10
     set p.h = 4
-    phys.body(A.w, p, :dynamic, p.x, p.y, :enemy_projectile, [:rect, 10, 4])
+    phys.body(A.w, p, :dynamic, p.x, p.y, :enemy_projectile) <- &[:rect, 10, 4]
     set :out A.w.objs@(p.b).task = task   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, p.b)
@@ -63,7 +63,7 @@ task EnemyProjectile (A, p, fx) {
                     break (p.x, p.y)
                 }
                 (o.kind == :enemy) && (p.source == :shooter) => {
-                    act.hit(o, 0.5*p.dmg, [from_enemy=true])
+                    act.hit(o, 0.5*p.dmg) <- &[from_enemy=true]
                     break (p.x, p.y)
                 }
             }
@@ -72,7 +72,7 @@ task EnemyProjectile (A, p, fx) {
     loop in random.int(2, 3) {
         spawn @fx vfx.HitParticle(dx, dy, [r=random.float(0, 2*math.pi), color=p.color])
     }
-    spawn @fx vfx.HitCircle(dx, dy, [scale_down=true])
+    spawn @fx vfx.HitCircle(dx, dy) <- &[scale_down=true]
     eng.play(snd.proj_hit_wall1, [pitch=random.float(0.9, 1.1), volume=0.05])
 }
 
@@ -296,7 +296,7 @@ task BossAttack (A, e, fx, shots) {
             until t > d
         }
         if !(e.silenced || e.stunned) {
-            val k = if e.boss == :randomizer => random.table([:explode, :swarm, :force, :speed_boost]) => e.boss
+            val k = if e.boss == :randomizer => random.table &[:explode, :swarm, :force, :speed_boost] => e.boss
             val near = attack.enemies_in_circle(A, e.x, e.y, 128)    ;; given to `Sacrifice`, in the outer pool `fxs`
             match k {
                 :speed_booster => spawn @fxs BoostAround(A, e, 4, 3 + e.level*0.015 + (A.ng || 0)*0.1, fx)
@@ -469,7 +469,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
               color=colors.purple@0, hit=vfx.hfx(1), hp_shown=0 ])
     unit.stats(c, true, A.ng)
     set c.dmg = dmg
-    phys.body(A.w, c, :dynamic, x, y, :enemy_projectile, [:rect, 7, 4])
+    phys.body(A.w, c, :dynamic, x, y, :enemy_projectile) <- &[:rect, 7, 4]
     set :out A.w.objs@(c.b).task = task   ;; its contacts come to this task
     phys.body_restitution(c.b, 0.5)
     set c.st = steer.steerable(c.b, c.v, 400, math.pi, 1)
@@ -519,7 +519,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         }
     } with {
         val t = await :trigger.enter -> filter \{ (it.b == c.b) && (it.other.kind == :player) }
-        act.hit(t.other, c.dmg, [from_enemy=true])
+        act.hit(t.other, c.dmg) <- &[from_enemy=true]
     } with {
         pin p = [ f=v, r=r ]
         loop {
@@ -572,7 +572,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
     loop in random.int(2, 3) {
         spawn @fx vfx.HitParticle(c.x, c.y, [r=random.float(0, 2*math.pi), color=c.color])
     }
-    spawn @fx vfx.HitCircle(c.x, c.y, [scale_down=true])
+    spawn @fx vfx.HitCircle(c.x, c.y) <- &[scale_down=true]
     eng.play(random.table([snd.enemy_die1, snd.enemy_die2]), [pitch=random.float(0.9, 1.1), volume=0.5])
     eng.play(snd.critter2, [pitch=random.float(0.95, 1.05), volume=0.2])
 }

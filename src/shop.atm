@@ -50,8 +50,8 @@ func max_xp (level) {
 ;; With `lines`, a text shows while the mouse is over it, made again when
 ;; a click changes it (`LevelButton:create_info_text`).
 task ShopButton (owner, id, x, y, look, lines) {
-    set pub = [ spring = anim.spring(1) ]
-    val s = pub.spring
+    set pub = anim.spring(1)               ;; its spring, which the owner pulls
+    val s = pub
     if owner.pub && owner.pub.springs {
         set :out owner.pub.springs@id = task  ;; the owner pulls its spring on a click
     }
@@ -453,8 +453,8 @@ task Party (shop, run, fx) {
 ;; experience change. Out of the shop (`shop` is nil), it is smaller (`sc`,
 ;; in a card of 30x45), with no experience, and it is not clicked.
 task ItemCard (shop, i, x, y, p, sc) {
-    set pub = [ spring = anim.spring(1) ]
-    val s = pub.spring
+    set pub = anim.spring(1)               ;; its spring, which the owner pulls
+    val s = pub
     if shop && shop.pub && shop.pub.items {
         set :out shop.pub.items@i = task      ;; the shop pulls its spring on `:Shop.item_up`
     }
@@ -866,11 +866,12 @@ task ShopMain (run, shop) {
                         set p.xp = 0
                         set p.level += 1
                         if p.level == 2 {
-                            eng.play(snd.spawn_mark1, [pitch=1, volume=0.6])
+                            eng.play(snd.spawn_mark1) <- &[pitch=1, volume=0.6]
                         }
                         if p.level == 3 {
-                            eng.play(snd.spawn_mark1, [pitch=1.2, volume=0.6])
-                            eng.play(snd.level_up1, [pitch=1, volume=0.5])
+                            eng.play(snd.spawn_mark1) <-
+                                &[pitch=1.2, volume=0.6]
+                            eng.play(snd.level_up1) <- &[pitch=1, volume=0.5]
                         }
                     }
                     anim.spring_pull(button.spring_of(items@(e.i)), 0.2, 200, 10)

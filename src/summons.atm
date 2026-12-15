@@ -32,7 +32,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     unit.stats(c, true, 0)
     set c.dmg = dmg || parent.dmg
     set c.hp = 1 + (match A.cl.swarmer { 2 => 3 ; 1 => 1 ; else => 0 }) + (parent.hive || 0)
-    phys.body(A.w, c, :dynamic, x, y, :player, [:rect, 7, 4])
+    phys.body(A.w, c, :dynamic, x, y, :player) <- &[:rect, 7, 4]
     set :out A.w.objs@(c.b).task = task   ;; its contacts come to this task
     phys.body_restitution(c.b, 0.5)
     pin st = steer.steerable(c.b, c.v, 400, math.pi, 1)
@@ -142,7 +142,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     loop in random.int(2, 3) {
         spawn @fx vfx.HitParticle(c.x, c.y, [r=random.float(0, 2*math.pi), color=c.color])
     }
-    spawn @fx vfx.HitCircle(c.x, c.y, [scale_down=true])
+    spawn @fx vfx.HitCircle(c.x, c.y) <- &[scale_down=true]
     eng.play(random.table([snd.enemy_die1, snd.enemy_die2]), [pitch=random.float(0.9, 1.1), volume=0.5])
     eng.play(snd.critter2, [pitch=random.float(0.95, 1.05), volume=0.2])
     val bb = passives.level(A, :baneling_burst)
@@ -226,7 +226,7 @@ task Automaton (A, x, y, parent, fx, shots) {
     loop in random.int(3, 4) {
         spawn @fx vfx.HitParticle(a.x, a.y, [r=random.float(0, 2*math.pi), color=a.color])
     }
-    spawn @fx vfx.HitCircle(a.x, a.y, [scale_down=true])
+    spawn @fx vfx.HitCircle(a.x, a.y) <- &[scale_down=true]
     if parent.level == 3 {
         eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.2])
         loop i in 12 {
@@ -353,7 +353,7 @@ task Bomb (A, x, y, parent, fx) {
 task Turret (A, x, y, parent, fx, shots) {
     eng.trace("add", to.stringf("Turret %.1f %.1f", x, y))
     val o = vector.insert(A.turrets, [ kind=:turret, w=14, h=6, x=x, y=y, r=0, color=colors.orange@0, hit=vfx.hfx(1), upgrade_dmg_m=1, upgrade_aspd_m=1, alive=true ])
-    phys.body(A.w, o, :static, x, y, :player, [:rect, 14, 6])
+    phys.body(A.w, o, :static, x, y, :player) <- &[:rect, 14, 6]
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
@@ -369,7 +369,7 @@ task Turret (A, x, y, parent, fx, shots) {
             ts
         }
     }
-    eng.play(snd.turret_deploy, [pitch=1.2, volume=0.2])
+    eng.play(snd.turret_deploy) <- &[pitch=1.2, volume=0.2]
     spawn anim.Springs(o.hit.s)
     pin fxs = tasks()
     spawn {
@@ -386,7 +386,7 @@ task Turret (A, x, y, parent, fx, shots) {
             loop in 6 {
                 spawn @fx vfx.HitParticle(o.x, o.y, [r=random.float(0, 2*math.pi), color=o.color])
             }
-            spawn @fx vfx.HitCircle(o.x, o.y, [scale_down=true])
+            spawn @fx vfx.HitCircle(o.x, o.y) <- &[scale_down=true]
         }
     }
     par :any {
@@ -424,7 +424,7 @@ task Turret (A, x, y, parent, fx, shots) {
     loop in random.int(3, 4) {
         spawn @fx vfx.HitParticle(o.x, o.y, [r=random.float(0, 2*math.pi), color=o.color])
     }
-    spawn @fx vfx.HitCircle(o.x, o.y, [scale_down=true])
+    spawn @fx vfx.HitCircle(o.x, o.y) <- &[scale_down=true]
     spawn @fx Unstable(A, o, parent, 1, fx)
 }
 
@@ -774,7 +774,7 @@ task Gold (A, x, y, fx, shots) {
     }
     if th {
         eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
-        spawn @fx vfx.HitCircle(o.x, o.y, [rs=6])
+        spawn @fx vfx.HitCircle(o.x, o.y) <- &[rs=6]
         var a = random.float(0, 2*math.pi)
         val n = if th.level == 3 => 8 => 4
         loop in n {

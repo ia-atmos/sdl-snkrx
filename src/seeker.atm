@@ -388,7 +388,7 @@ task Seeker (A, e, fx, shots) {
     if e.jester {
         val j = e.jester.v
         eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
-        spawn @fx vfx.HitCircle(e.x, e.y, [rs=6])
+        spawn @fx vfx.HitCircle(e.x, e.y) <- &[rs=6]
         var r = random.float(0, 2*math.pi)
         loop in 4 {
             spawn @shots attack.Projectile(A, [x=e.x + 8*math.cos(r), y=e.y + 8*math.sin(r), v=250, r=r, color=colors.red@0,
@@ -455,7 +455,7 @@ task Dot (e, dmg, duration, color, fx) {
     loop in math.floor(duration/0.2) {
         await 250ms
         eng.play(snd.hit2, [pitch=random.float(0.8, 1.2), volume=0.2])
-        act.hit(e, dmg/4, [dot=true])
+        act.hit(e, dmg/4) <- &[dot=true]
         spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg@0, duration=0.1])
         spawn @fx vfx.HitParticle(e.x, e.y, [color=e.color])
         spawn @fx vfx.HitParticle(e.x, e.y, [color=color || colors.purple@0])
@@ -523,7 +523,7 @@ task Strikes (A, e, h, fx) {
 ;; A pushed enemy against a wall (`Seeker:on_collision_enter`).
 task PushedOnWall (A, e, fx, shots) {
     if passives.level(A, :heavy_impact) {
-        act.hit(e, e.push_force, [from_enemy=true])
+        act.hit(e, e.push_force) <- &[from_enemy=true]
     }
     if passives.level(A, :tremor) {
         vfx.shake(2, 0.5)
@@ -547,7 +547,7 @@ task DeathPassives (A, e, fx, shots) {
     val l = A.units@0
     if passives.level(A, :ceremonial_dagger) && l {
         eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
-        spawn @fx vfx.HitCircle(e.x, e.y, [rs=6])
+        spawn @fx vfx.HitCircle(e.x, e.y) <- &[rs=6]
         val r = random.float(0, 2*math.pi)
         spawn @shots attack.Projectile(A, [x=e.x + 8*math.cos(r), y=e.y + 8*math.sin(r), v=250, r=r, color=colors.red@0,
             dmg=e.max_hp, homing=true, character=:jester, parent=l], fx)

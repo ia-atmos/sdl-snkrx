@@ -134,7 +134,7 @@ task Attack (A, u, size, mods, fx) {
                        stun=m.stun, juggernaut_push=m.juggernaut_push], fx)
     val c = u.character
     ifs {
-        is.in(c, [:swordsman, :barbarian, :juggernaut, :highlander]) =>
+        is.in(c) <- &[:swordsman, :barbarian, :juggernaut, :highlander] =>
             eng.play(random.table([snd.swordsman1, snd.swordsman2]), [pitch=random.float(0.9, 1.1), volume=0.75])
         c == :elementor => eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=0.5])
         c == :psychic => eng.play(snd.psychic1, [pitch=random.float(0.9, 1.1), volume=0.4])
@@ -231,7 +231,7 @@ task Sentry (A, u, fx, shots) {
     loop in random.int(3, 4) {
         spawn @fx vfx.HitParticle(s.x, s.y, [r=random.float(0, 2*math.pi), color=s.color])
     }
-    spawn @fx vfx.HitCircle(s.x, s.y, [scale_down=true])
+    spawn @fx vfx.HitCircle(s.x, s.y) <- &[scale_down=true]
 }
 
 ;; The behavior of a unit by its character, while the unit lives.

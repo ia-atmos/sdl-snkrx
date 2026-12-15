@@ -24,7 +24,7 @@ task SpawnMarker (x, y) {
     pin s = anim.spring(1)
     anim.spring_pull(s, random.float(0.4, 0.6), 200, 10)
     spawn anim.Springs(s)
-    eng.play(snd.pop3, [pitch=1, volume=0.15])
+    eng.play(snd.pop3) <- &[pitch=1, volume=0.15]
     par :any {
         await 1125ms
     } with {
@@ -144,7 +144,7 @@ task MarkLater (A, ps, n, pass, foes, fx, shots) {
 ;; points, which lasts as the original's flag `spawning_enemies`.
 task SpawnDistributed (A, foes, fx, shots) {
     pin kinds = ["4", "4+4", "4+4+4", "2x4", "3x4", "4x2"]
-    val kind = kinds@(random.weighted([20, 20, 10, 15, 10, 15]))
+    val kind = kinds@(random.weighted &[20, 20, 10, 15, 10, 15])
     pin ps = spawn_points(A)
     match kind {
         ("4") => par :all {

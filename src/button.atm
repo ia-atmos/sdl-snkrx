@@ -21,9 +21,9 @@ val shared = import "shared.atm"
 val info = import "info.atm"
 
 ;; The spring that a widget (`t`, set with `set :out` in a table of its
-;; owner) keeps in its `pub`, or nil.
+;; owner) has as its `pub`, or nil.
 func spring_of (t) {
-    t && t.pub.spring
+    t && t.pub
 }
 
 task Button (owner, id, x, y, label, opts) {
@@ -31,8 +31,8 @@ task Button (owner, id, x, y, label, opts) {
     val bg_color = opts && opts.bg_color || colors.bg
     val w = opts && opts.w || (eng.text_width(shared.pixul_font, label) + 8)
     val h = shared.pixul_font.h + 4
-    set pub = [ spring = anim.spring(1) ]
-    val s = pub.spring
+    set pub = anim.spring(1)               ;; its spring, which the owner pulls
+    val s = pub
     if owner.pub && owner.pub.springs {
         set :out owner.pub.springs@id = task  ;; the owner pulls its spring on a click
     }

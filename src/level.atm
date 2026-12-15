@@ -97,12 +97,12 @@ task Waves (A, foes, spawns, fx, shots) {
     loop in 3 {
         await 1s
         if A.start_time > 1 {
-            eng.play(snd.alert1, [volume=0.5])
+            eng.play(snd.alert1) <- &[volume=0.5]
         }
         set A.start_time -= 1
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
     }
-    eng.play(snd.alert1, [pitch=1.2, volume=0.5])
+    eng.play(snd.alert1) <- &[pitch=1.2, volume=0.5]
     vfx.shake(4, 0.25)
     spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red@0, fx)
     loop {
@@ -143,12 +143,12 @@ task BossWaves (A, foes, spawns, fx, shots) {
     loop in 3 {
         await 1s
         if A.start_time > 1 {
-            eng.play(snd.alert1, [volume=0.5])
+            eng.play(snd.alert1) <- &[volume=0.5]
         }
         set A.start_time -= 1
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
     }
-    eng.play(snd.alert1, [pitch=1.2, volume=0.5])
+    eng.play(snd.alert1) <- &[pitch=1.2, volume=0.5]
     vfx.shake(4, 0.25)
     spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red@0, fx)
     await vfx.SpawnEffect(W/2, H/2, nil, fx)

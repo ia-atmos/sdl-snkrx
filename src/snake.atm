@@ -78,7 +78,7 @@ task Unit (A, u, fx, shots) {
     set u.y = u.y || 0
     set u.r = u.r || 0
     unit.stats(u, true, A.ng)
-    phys.body(A.w, u, :dynamic, u.x, u.y, :player, [:rect, 9, 9])
+    phys.body(A.w, u, :dynamic, u.x, u.y, :player) <- &[:rect, 9, 9]
     set :out A.w.objs@(u.b).task = task   ;; its contacts come to this task
     phys.body_set(u.b, :angle, u.r)
     defer {
@@ -482,7 +482,7 @@ func snake_remove (A, u) {
 ;; The end of an undead unit (lasting 7), 10s later.
 task Undead (u) {
     await 10s
-    act.hit(u, 10000, [from_undead=true])
+    act.hit(u, 10000) <- &[from_undead=true]
 }
 
 [
