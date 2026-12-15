@@ -869,8 +869,8 @@ task ShopMain (run, shop) {
                             eng.play(snd.spawn_mark1) <- &[pitch=1, volume=0.6]
                         }
                         if p.level == 3 {
-                            eng.play(snd.spawn_mark1) <-
-                                &[pitch=1.2, volume=0.6]
+                            eng.play(snd.spawn_mark1)
+                                <- &[pitch=1.2, volume=0.6]
                             eng.play(snd.level_up1) <- &[pitch=1, volume=0.5]
                         }
                     }
