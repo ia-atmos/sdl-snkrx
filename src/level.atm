@@ -9,7 +9,7 @@
 ;; is going on. Here a level is a sequence: the countdown, then the waves,
 ;; then the end.
 
-import math, to, is
+import math, to, is, iter
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
@@ -271,12 +271,7 @@ task CharacterHP (A, u, x, y) {
 func gain_gold (A) {
     val r = data.LEVELS@(A.level).gold
     set A.gold_gained = random.int(r@0, r@1)
-    var merchant = false
-    loop _, u in A.run.units {
-        if classes.unit_character(u) == :merchant {
-            set merchant = true
-        }
-    }
+    val merchant = A.run.units -> iter.v -> any \{ classes.unit_character(it) == :merchant } -> run
     set A.interest = math.min(math.floor(A.run.gold/5), 5) + math.min(if merchant => math.floor(A.run.gold/10) => 0, 10)
     set A.run.gold = A.run.gold + A.gold_gained + A.gold_picked_up + A.interest
 }
