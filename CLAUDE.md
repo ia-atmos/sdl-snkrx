@@ -11,3 +11,20 @@ Rules for the sessions that work on this port.
 - Tables only for facts that are a list; no long explanations unless he
   asks ("explique").
 - Reply in Portuguese; documents, commits and code in English.
+- No button prompts. A question goes in plain text, with its options
+  always enumerated (1, 2 or A, B), so that he answers with the number
+  or the letter and may add to it (the author, 2026-12-16, in doom:
+  "nao gosto destes prompts de botao. prefiro somente texto. com opcoes
+  sempre enumeradas").
+
+## State variables (the author, 2026-12-16, PORTS.md of lang)
+
+> **State variables must go!!!**
+> Question the ones that remain. Ask. But do not leave them there.
+
+A `var`, a field of a table or a C static that is only read by an `if`
+or a `match` to decide what to do next is a state variable. Remove it;
+if one seems impossible to remove, or its removal would change the
+game, ask the author, one at a time, with a recommendation. A comment
+that justifies it is not a way to keep it. The list of what remains is
+`doc/state.md`.
