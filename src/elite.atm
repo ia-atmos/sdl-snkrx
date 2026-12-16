@@ -408,12 +408,11 @@ task ForcerPull (A, e, fx) {
     pin st = [ prs=0, vr=0 ]
     val dvr = random.float(-math.pi/4, math.pi/4)
     val faint = colors.alpha(colors.yellow@0, 0.08)
-    var shown = true
     pin ps = tasks()
     spawn @ps anim.Tween(0.05, st, [prs=4], anim.cubic_in_out)
     spawn {
-        loop on :draw {
-            if shown {
+        mute <:draw> on :Blink {
+            loop on :draw {
                 eng.circle(px, py, st.prs + random.float(-1, 1), colors.yellow@0)
                 attack.round_area(px, py, 160, st.vr, 1, colors.yellow@0, faint)
             }
@@ -427,12 +426,7 @@ task ForcerPull (A, e, fx) {
     }
     spawn {
         await 1650ms
-        loop i in 7 {
-            if i > 0 {
-                await 50ms
-            }
-            set shown = !shown
-        }
+        await vfx.Blink(task)
     }
     eng.play(snd.force1, [pitch=random.float(0.95, 1.05), volume=0.5])
     par :any {

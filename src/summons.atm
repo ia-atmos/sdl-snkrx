@@ -539,7 +539,6 @@ task Tree (A, x, y, parent, fx) {
     }
     val dvr = random.float(-math.pi/4, math.pi/4)
     var vr = 0
-    var shown = true
     spawn {
         loop st_ on :step {
             val us = st_.us
@@ -547,8 +546,8 @@ task Tree (A, x, y, parent, fx) {
         }
     }
     spawn {
-        loop on :draw {
-            if shown {
+        mute <:draw> on :Blink {
+            loop on :draw {
                 eng.push(o.x, o.y, math.pi/4, s.x)
                 eng.rect(o.x, o.y, 1.5*9, 4, 2, 2, if o.hit.f > 0 => colors.fg@0 => o.color)
                 eng.rect(o.x, o.y, 4, 1.5*9, 2, 2, if o.hit.f > 0 => colors.fg@0 => o.color)
@@ -571,12 +570,7 @@ task Tree (A, x, y, parent, fx) {
         }
     }
     set o.alive = false
-    loop i in 7 {
-        if i > 0 {
-            await 50ms
-        }
-        set shown = !shown
-    }
+    await vfx.Blink(task)
     spawn @fx Unstable(A, o, parent, 1, fx)
 }
 
@@ -599,7 +593,6 @@ task Volcano (A, x, y, parent, fx) {
     }
     val dvr = random.float(-math.pi/4, math.pi/4)
     var vr = 0
-    var shown = true
     spawn {
         loop st_ on :step {
             val us = st_.us
@@ -607,8 +600,8 @@ task Volcano (A, x, y, parent, fx) {
         }
     }
     spawn {
-        loop on :draw {
-            if shown {
+        mute <:draw> on :Blink {
+            loop on :draw {
                 eng.push(o.x, o.y, -math.pi/2, s.x)
                 eng.triangle_equilateral(o.x, o.y, 1.5*9, if o.hit.f > 0 => colors.fg@0 => o.color, 3)
                 eng.pop()
@@ -630,12 +623,7 @@ task Volcano (A, x, y, parent, fx) {
         }
     }
     await 4s
-    loop i in 7 {
-        if i > 0 {
-            await 50ms
-        }
-        set shown = !shown
-    }
+    await vfx.Blink(task)
 }
 
 ;; As `ForceField`: a yellow circle of the warden around a unit for 6s,
@@ -656,10 +644,9 @@ task ForceField (A, u, fx) {
         await 200ms
         set o.color = colors.yellow@0
     }
-    var shown = true
     spawn {
-        loop on :draw {
-            if shown {
+        mute <:draw> on :Blink {
+            loop on :draw {
                 eng.push(o.x, o.y, 0, s.x*o.hit.s.x)
                 eng.circle(o.x, o.y, rs, if o.hit.f > 0 => colors.fg@0 => o.color, 2)
                 eng.circle(o.x, o.y, rs, if o.hit.f > 0 => colors.alpha(colors.fg@0, 0.08) => faint)
@@ -692,12 +679,7 @@ task ForceField (A, u, fx) {
     } with {
         await 6s
         eng.play(snd.dot1, [pitch=random.float(0.95, 1.05), volume=0.5])
-        loop i in 7 {
-            if i > 0 {
-                await 50ms
-            }
-            set shown = !shown
-        }
+        await vfx.Blink(task)
     }
 }
 

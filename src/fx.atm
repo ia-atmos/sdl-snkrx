@@ -129,6 +129,18 @@ task HfxUse (h, x, k, d, dur) {
     await(dur || 150ms)
 }
 
+;; The blinks at the end of an effect (`every_immediate(0.05, ..., 7)`):
+;; the drawing of `t` is under `mute <:draw> on :Blink`, and the 7 toggles,
+;; 50ms apart, hide it, show it, ..., and leave it hidden.
+task Blink (t) {
+    loop i in 7 {
+        if i > 0 {
+            await 50ms
+        }
+        emit @t :Blink [(i % 2) == 0]
+    }
+}
+
 ;; As `HitCircle`: a circle that lasts a moment. Options: `rs`, `color`,
 ;; `duration`, `scale_down` (it shrinks instead of vanishing), and
 ;; `change_color` ([m, color]: it changes color at m of its duration).
@@ -284,7 +296,7 @@ task SpawnEffect (x, y, color, fx) {
 
 [
     CAM=CAM, shake=shake, spring_shake=spring_shake, Camera=Camera,
-    cam_mouse=cam_mouse, cam_push=cam_push, hfx=hfx, HfxUse=HfxUse,
+    cam_mouse=cam_mouse, cam_push=cam_push, hfx=hfx, HfxUse=HfxUse, Blink=Blink,
     HitCircle=HitCircle, HitParticle=HitParticle, Cbyc=Cbyc,
     LightningLine=LightningLine, SpawnCircle=SpawnCircle,
     SpawnEffect=SpawnEffect,
