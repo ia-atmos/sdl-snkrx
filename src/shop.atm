@@ -171,13 +171,20 @@ task ShopCard (shop, i, x, y, character, units) {
     val color = data.CHARACTERS@character.color
     pin cs = []
     pin p = [ sx=1 ]            ;; the pulse while selected
-    var selected = false
+    ;; the background, drawn only in the phase *over* (muted out of it)
+    spawn {
+        mute <:draw> on :Card.out {
+            loop on :draw {
+                eng.push(x, y, 0, p.sx*s.x)
+                eng.rect(x, y, 80, 90, 6, 6, colors.bg@(-1))
+                eng.pop()
+            }
+        }
+    }
+    emit @:task :Card.out [true]
     spawn {
         loop on :draw {
             eng.push(x, y, 0, p.sx*s.x)
-            if selected {
-                eng.rect(x, y, 80, 90, 6, 6, colors.bg@(-1))
-            }
             loop _, q in owned_marks(character, units) {
                 eng.rect(x + 16 + q@0, y - 33, q@1, q@1, nil, nil, color)
             }
@@ -244,7 +251,7 @@ task ShopCard (shop, i, x, y, character, units) {
             }
             eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
             eng.play(snd.pop2, [pitch=random.float(0.95, 1.05), volume=0.5])
-            set selected = true
+            emit @:task :Card.out [false]
             anim.spring_pull(s, 0.1)
             anim.spring_pull(si, 0.1, 200, 10)
             loop _, sp in cs {
@@ -263,7 +270,7 @@ task ShopCard (shop, i, x, y, character, units) {
                     await anim.Tween(0.7, p, [sx=1.03], anim.linear)
                 }
             }
-            set selected = false
+            emit @:task :Card.out [true]
         }
     }
 }
@@ -308,32 +315,42 @@ task CharacterPart (shop, row, x, u, copy, sc) {
     spawn anim.UISprings(s)
     val level = copy || classes.unit_level(u)
     val ramp = colors.RAMPS@(data.CHARACTERS@c.color_string)
-    var lit = false
+    ;; the colors of the square and of its digit, lit while the icon of
+    ;; one of its classes is under the mouse
+    pin look = [ fill=data.CHARACTERS@c.color, digit=ramp@(-5) ]
     pin y = func () {
         40 + row.i*19
     }
     spawn {
-        loop on :draw {
-            if row.grabbed {
-                ;; the ghost, at the height of the mouse, between the rows
-                val _, my = eng.mouse()
-                val gy = math.max(40, math.min(my, 40 + (row.n - 1)*19))
-                eng.push(x, gy, 0, if copy => (sc || 1)*s.x => 1)
-                eng.rect(x, gy, 14, 14, 3, 3, colors.bg@5)
-                eng.print_centered(shared.pixul_font, to.string(level), x + 0.5, gy + 2, 0, 1, 1, colors.bg@10)
-                eng.pop()
-            } else {
-                eng.push(x, y(), 0, (sc || 1)*s.x)
-                eng.rect(x, y(), 14, 14, 3, 3, if lit => colors.bg@10 => data.CHARACTERS@c.color)
-                eng.print_centered(shared.pixul_font, to.string(level), x + 0.5, y() + 2, 0, 1, 1, if lit => colors.bg@5 => ramp@(-5))
-                eng.pop()
+        loop {
+            ;; in its row
+            watching :Shop.grab -> filter \{ it.i == row.i } {
+                loop on :draw {
+                    eng.push(x, y(), 0, (sc || 1)*s.x)
+                    eng.rect(x, y(), 14, 14, 3, 3, look.fill)
+                    eng.print_centered(shared.pixul_font, to.string(level), x + 0.5, y() + 2, 0, 1, 1, look.digit)
+                    eng.pop()
+                }
+            }
+            ;; while its unit is dragged: the ghost, at the height of the
+            ;; mouse, between the rows
+            watching :Shop.drop -> filter \{ it.i == row.i } {
+                loop on :draw {
+                    val _, my = eng.mouse()
+                    val gy = math.max(40, math.min(my, 40 + (row.n - 1)*19))
+                    eng.push(x, gy, 0, if copy => (sc || 1)*s.x => 1)
+                    eng.rect(x, gy, 14, 14, 3, 3, colors.bg@5)
+                    eng.print_centered(shared.pixul_font, to.string(level), x + 0.5, gy + 2, 0, 1, 1, colors.bg@10)
+                    eng.pop()
+                }
             }
         }
     }
     spawn {
         loop e on :Shop.highlight {
             if is.in(e.class, data.CHARACTERS@c.classes) {
-                set lit = e.on
+                set look.fill = if e.on => colors.bg@10 => data.CHARACTERS@c.color
+                set look.digit = if e.on => colors.bg@5 => ramp@(-5)
                 anim.spring_pull(s, if e.on => 0.2 => 0.05, 200, 10)
             }
         }
@@ -348,7 +365,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
         if shop && !copy {
             loop {
                 await :mouse.button.dn -> filter \{ (it.button == :left) && inside() }
-                set row.grabbed = true
+                emit @shop :Shop.grab [ i=row.i ]
                 par :any {
                     await :mouse.button.up -> filter \{ it.button == :left }
                 } with {
@@ -365,7 +382,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
                         }
                     }
                 }
-                set row.grabbed = false
+                emit @shop :Shop.drop [ i=row.i ]
                 anim.spring_pull(s, 0.2, 200, 10)
             }
         }
@@ -408,7 +425,7 @@ task Party (shop, run, fx, leveled) {
     pin ps = tasks()
     pin rows = []
     loop i, u in run.units {
-        val row = vector.insert(rows, [ i=i, n=#run.units, grabbed=false ])
+        val row = vector.insert(rows, [ i=i, n=#run.units ])
         val y = 40 + i*19
         val x = W - 30
         spawn @ps CharacterPart(shop, row, x, u)
@@ -458,13 +475,20 @@ task ItemCard (shop, i, x, y, p, sc) {
     val w = if shop => 40 => 30
     val h = if shop => 50 => 45
     val fixed = is.in(p.passive, data.UNLEVELLABLE_ITEMS)
-    var selected = false
+    ;; the background, drawn only in the phase *over* (muted out of it)
+    spawn {
+        mute <:draw> on :Card.out {
+            loop on :draw {
+                eng.push(x, y, 0, (sc || 1)*s.x)
+                eng.rect(x, y, w, h, 6, 6, colors.bg@(-1))
+                eng.pop()
+            }
+        }
+    }
+    emit @:task :Card.out [true]
     spawn {
         loop on :draw {
             eng.push(x, y, 0, (sc || 1)*s.x)
-            if selected {
-                eng.rect(x, y, w, h, 6, 6, colors.bg@(-1))
-            }
             eng.draw_image(passives.IMAGES@(p.passive), x, y, 0, 0.8, 0.7, colors.fg@0)
             if shop && !fixed {
                 val px, py = x + w/2.5, y - h/2.5
@@ -489,7 +513,7 @@ task ItemCard (shop, i, x, y, p, sc) {
         if !inside() {
             await :mouse.motion -> filter \{ inside() }
         }
-        set selected = true
+        emit @:task :Card.out [false]
         eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
         anim.spring_pull(s, 0.2, 200, 10)
         par :any {
@@ -519,7 +543,7 @@ task ItemCard (shop, i, x, y, p, sc) {
                 }
             }
         }
-        set selected = false
+        emit @:task :Card.out [true]
     }
 }
 
