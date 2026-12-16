@@ -19,6 +19,9 @@
 //
 // Colors cross as integers 0xRRGGBBAA. Images and fonts cross as
 // indexes in tables of this file, which live until the program ends.
+//
+// Each section below names its class of C (lang PORTS.md, section 6);
+// the count by class is in `doc/loc.md`.
 
 #include <unistd.h>
 #include <sys/wait.h>
@@ -59,6 +62,8 @@ static SDL_Color eg_color (AVal v) {
 ///////////////////////////////////////////////////////////////////////////////
 // TRANSFORMS
 ///////////////////////////////////////////////////////////////////////////////
+// Class of C (PORTS.md, 6): drawing that env-sdl does not offer (a stack of affine transforms
+// applied to every vertex).
 
 // An affine transform: (x,y) -> (a*x + c*y + e, b*x + d*y + f).
 typedef struct {
@@ -124,6 +129,8 @@ static SDL_FPoint eg_xy (double x, double y) {
 ///////////////////////////////////////////////////////////////////////////////
 // CANVASES
 ///////////////////////////////////////////////////////////////////////////////
+// Class of C (PORTS.md, 6): drawing that env-sdl does not offer (render targets, triangle lists,
+// premultiplied alpha, the shadow, composition on the CPU).
 
 // A run of vertices of a list with the same texture.
 typedef struct {
@@ -476,6 +483,8 @@ static void eg_canvas_draw_outside (int i, double x1, double y1, double x2, doub
 ///////////////////////////////////////////////////////////////////////////////
 // SHAPES
 ///////////////////////////////////////////////////////////////////////////////
+// Class of C (PORTS.md, 6): drawing that env-sdl does not offer (the shapes of LÖVE 11 as
+// triangles, into the list of a canvas).
 
 // The number of segments of an ellipse, as LÖVE 11.
 static int eg_points (double rx, double ry) {
@@ -655,6 +664,8 @@ static void eg_gradient (double x, double y, double w, double h, SDL_Color c1, S
 ///////////////////////////////////////////////////////////////////////////////
 // FONTS
 ///////////////////////////////////////////////////////////////////////////////
+// Class of C (PORTS.md, 6): binding of a C library (SDL_ttf), and drawing that env-sdl does not
+// offer (rotated and scaled text into the list of a canvas).
 
 // A font: the printable ASCII glyphs in one texture, as rendered by
 // FreeType (through SDL_ttf). As LÖVE 11, the height of the font is the
@@ -825,6 +836,8 @@ static void eg_print (int fi, const char* s, double x, double y, double r,
 ///////////////////////////////////////////////////////////////////////////////
 // IMAGES
 ///////////////////////////////////////////////////////////////////////////////
+// Class of C (PORTS.md, 6): binding of a C library (SDL_image), and drawing that env-sdl does
+// not offer (rotated, scaled and tinted images into the list of a canvas).
 
 typedef struct {
     char*        path;
@@ -890,6 +903,8 @@ static void eg_img_draw (int i, double x, double y, double r, double sx, double 
 ///////////////////////////////////////////////////////////////////////////////
 // SOUNDS
 ///////////////////////////////////////////////////////////////////////////////
+// Class of C (PORTS.md, 6): binding of a C library (SDL_mixer: pitch, volume per instance,
+// length), which env-sdl does not offer.
 
 // A sound is loaded once by path, whole, as the `static` sources of the
 // original. An instance plays in a channel of SDL_mixer, with a volume
@@ -1059,6 +1074,8 @@ static double eg_snd_len (int i) {
 ///////////////////////////////////////////////////////////////////////////////
 // DRIVER
 ///////////////////////////////////////////////////////////////////////////////
+// Class of C (PORTS.md, 6): binding of the platform (the window, the cursor, xdg-open, the
+// setup and the end of the frame of env-sdl).
 
 // The size of the window: `s` window pixels per game pixel, or with
 // `s <= 0` the size of the desktop (as the buttons "fullscreen" and

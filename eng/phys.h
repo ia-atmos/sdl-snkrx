@@ -13,6 +13,8 @@
 // After each step, the events that start or end a contact, or a sensor
 // overlap, are kept in a list, which Atmos reads to deliver them to the
 // tasks of the two bodies.
+//
+// Class of C (PORTS.md, 6): binding of a C library (Box2D).
 
 #include <box2d/box2d.h>
 #include "eng/val.h"                    // eg_int, eg_dbl
