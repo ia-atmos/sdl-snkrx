@@ -57,11 +57,6 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
             eng.pop()
         }
     }
-    var invulnerable = true
-    spawn {
-        await 500ms
-        set invulnerable = false
-    }
     spawn {
         loop w on :collision.enter -> filter \{ (it.b == c.b) && (it.other.kind == :wall) } {
             spawn @fxs vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
@@ -69,14 +64,14 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
         }
     }
     par :any {
-        ;; its hits: one per bite (the original's `Critter:hit`)
+        ;; its hits: one per bite (the original's `Critter:hit`), and none
+        ;; in its first 0.5s
+        await 500ms
         loop h on :Hit -> filter \{ it.to == c } {
-            if !invulnerable {
-                spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
-                set c.hp -= 1
-                if passives.level(A, :baneling_burst) {
-                    set c.hp = 0            ;; it bursts at once
-                }
+            spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
+            set c.hp -= 1
+            if passives.level(A, :baneling_burst) {
+                set c.hp = 0            ;; it bursts at once
             }
             until c.hp <= 0
         }
