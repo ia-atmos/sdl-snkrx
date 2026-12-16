@@ -271,7 +271,7 @@ task CharacterHP (A, u, x, y) {
 func gain_gold (A) {
     val r = data.LEVELS@(A.level).gold
     set A.gold_gained = random.int(r@0, r@1)
-    val merchant = A.run.units -> iter.v -> any \{ classes.unit_character(it) == :merchant } -> run
+    val merchant = A.run.units -> iter.v -> any \{ classes.unit_character(it) == :merchant } -> iter.run
     set A.interest = math.min(math.floor(A.run.gold/5), 5) + math.min(if merchant => math.floor(A.run.gold/10) => 0, 10)
     set A.run.gold = A.run.gold + A.gold_gained + A.gold_picked_up + A.interest
 }
@@ -424,13 +424,7 @@ func win_achievements (A) {
         saves.achieve(:sorcerers_win)
     }
     loop _, lv in [2, 3] {
-        var all = true
-        loop _, u in A.run.units {
-            if classes.unit_level(u) != lv {
-                set all = false
-            }
-        }
-        if all {
+        if A.run.units -> iter.v -> all \{ classes.unit_level(it) == lv } -> iter.run {
             saves.achieve(to.tag("level_" ++ to.string(lv) ++ "_win", :name))
         }
     }

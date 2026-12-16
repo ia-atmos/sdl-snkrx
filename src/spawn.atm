@@ -6,7 +6,7 @@
 ;; the arena is "spawning enemies" while that pool is not empty, which is
 ;; the flag `spawning_enemies` of the original.
 
-import math, string, to
+import math, string, to, iter
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -66,13 +66,7 @@ func spawn_blocked (A, x, y) {
         val ly = math.abs(s*dx + c*dy)
         (lx <= (o.w/2 + 2)) && (ly <= (o.h/2 + 2))
     }
-    var blocked = false
-    loop _, o in A.units ++ A.enemies {
-        if hit(o) {
-            set blocked = true
-        }
-    }
-    blocked
+    (A.units ++ A.enemies) -> iter.v -> any \{ hit(it) } -> iter.run
 }
 
 ;; As `spawn_n_enemies(p, j, n, pass)`: `n` enemies around `p`, one every

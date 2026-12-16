@@ -13,7 +13,7 @@
 ;; (`InfoText`), the dragging of a unit to another place in the party, the
 ;; tutorial and its button "?".
 
-import math, string, vector, to, is
+import math, string, vector, to, is, iter
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
@@ -585,13 +585,7 @@ func roll_cards (run) {
             val tier = random.weighted(odds) + 1
             set cs@+ = random.table(data.TIER_CHARACTERS@tier)
         }
-        var all_idle = true
-        loop _, c in cs {
-            if data.CHARACTERS@c.attacks {
-                set all_idle = false
-            }
-        }
-        until !all_idle
+        until cs -> iter.v -> any \{ data.CHARACTERS@it.attacks } -> iter.run
     }
     cs
 }

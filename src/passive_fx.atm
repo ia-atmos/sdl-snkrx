@@ -42,11 +42,9 @@ task Passives (A, fx, shots) {
         pin ms = mages(A)
         if #ms > 0 {
             var m = random.table(ms)
-            var runs = 0
-            loop {
-                while !data.CHARACTERS@(m.character).attacks && (runs < 1000)
+            loop in 1000 {
+                while !data.CHARACTERS@(m.character).attacks
                 set m = random.table(ms)
-                set runs += 1
             }
             set m.awakening_aspd_m = passives.lv(awakening, 1.5, 1.75, 2)
             set m.awakening_dmg_m = passives.lv(awakening, 1.5, 1.75, 2)

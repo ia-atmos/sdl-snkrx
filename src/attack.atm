@@ -33,7 +33,6 @@ func rect_corners (x, y, w, h, r) {
 ;; Whether two convex polygons (vectors of [x,y]) overlap: no separating
 ;; axis among the normals of their edges.
 func polys_overlap (a, b) {
-    var sep = false
     loop _, poly in [a, b] {
         val n = #poly
         loop i in n {
@@ -58,11 +57,11 @@ func polys_overlap (a, b) {
                 set bmax = math.max(bmax, d)
             }
             if (amax < bmin) || (bmax < amin) {
-                set sep = true
+                return false
             }
         }
     }
-    !sep
+    true
 }
 
 ;; Whether a circle touches the rectangle of a record (x, y, w, h, r).
@@ -113,11 +112,9 @@ func random_enemy (A, x, y, rs, exclude) {
         return nil
     }
     var e = random.table(es)
-    var tries = 0
-    loop {
-        while exclude && is.in(e, exclude) && (tries < 20)
+    loop in 20 {
+        while exclude && is.in(e, exclude)
         set e = random.table(es)
-        set tries += 1
     }
     e
 }

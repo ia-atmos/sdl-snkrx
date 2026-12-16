@@ -10,7 +10,7 @@
 ;; Each attack of the original is `t:cooldown(d, condition, action)`:
 ;; here, a loop that awaits the cooldown, then a target, then acts.
 
-import math, is
+import math, is, iter
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -724,15 +724,14 @@ task Silence (A, u, d, fx) {
 
 ;; Whether nothing is at a place (a unit, an enemy, a critter).
 func free_at (A, x, y, rs) {
-    var free = true
     loop _, l in [A.units, A.enemies, A.critters] {
         loop _, o in l {
             if attack.circle_hits(x, y, rs, o) {
-                set free = false
+                return false
             }
         }
     }
-    free
+    true
 }
 
 ;; The vulcanist raises a volcano halfway between itself and the middle
@@ -843,11 +842,9 @@ func attacking_unit (A) {
         return nil
     }
     var u = random.table(A.units)
-    var runs = 0
-    loop {
-        while !data.CHARACTERS@(u.character).attacks && (runs < 1000)
+    loop in 1000 {
+        while !data.CHARACTERS@(u.character).attacks
         set u = random.table(A.units)
-        set runs += 1
     }
     u
 }
@@ -899,15 +896,7 @@ task Ward (A, u, d, fx) {
 
 task WardWhenFree (A, o, fx) {
     loop {
-        val busy = do {
-            var b = false
-            loop _, e in A.enemies {
-                if attack.circle_hits(o.x, o.y, 6, e) {
-                    set b = true
-                }
-            }
-            b
-        }
+        val busy = A.enemies -> iter.v -> any \{ attack.circle_hits(o.x, o.y, 6, it) } -> iter.run
         until !busy
         await 100ms
     }

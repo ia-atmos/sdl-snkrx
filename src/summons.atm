@@ -3,7 +3,7 @@
 ;; the artificer (`Automaton`), ...; and the orbs of healing and the gold
 ;; that the units pick up (`HealingOrb`, `Gold`).
 
-import math, string, vector, to, is
+import math, string, vector, to, is, iter
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -502,13 +502,7 @@ task HealingOrb (A, x, y, fx, extra) {
 ;; A spawn effect in green, and an orb at its peak if nothing is there.
 task HealAt (A, x, y, fx, extra) {
     await vfx.SpawnEffect(x, y, colors.green@0, fx)
-    var free = true
-    loop _, e in A.enemies {
-        if attack.circle_hits(x, y, 2, e) {
-            set free = false
-        }
-    }
-    if free {
+    if !(A.enemies -> iter.v -> any \{ attack.circle_hits(x, y, 2, it) } -> iter.run) {
         pin o = spawn HealingOrb(A, x, y, fx, extra)    ;; owned here, for its `set :out`
         await o
     }
