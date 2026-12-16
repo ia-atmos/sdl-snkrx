@@ -1043,19 +1043,19 @@ task ForceArea (A, a, fx) {
         }
     }
     spawn {
-        var t = 0
         loop st_ on :step {
             val us = st_.us
-            set t += us / 1000000
             set st.vr += sp.dvr*(us / 1000000)
-            ;; as `during(d, ...)`: the elapsed fraction lowers the force
-            if t <= d {
-                loop _, e in enemies_in_circle(A, a.x, a.y, a.rs) {
-                    steer.force(e.st, f*(1 - t/d), act.angle_to(e, a.x, a.y))
-                }
-            }
         }
     }
+    ;; as `during(d, ...)`: the elapsed fraction lowers the force
+    spawn anim.During(d, \(t) {
+        if t <= d {
+            loop _, e in enemies_in_circle(A, a.x, a.y, a.rs) {
+                steer.force(e.st, f*(1 - t/d), act.angle_to(e, a.x, a.y))
+            }
+        }
+    })
     await(d*1s - 350ms)
     if (a.character == :psykino) && (a.level == 3) {
         eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=0.5])

@@ -88,6 +88,19 @@ task Springs (...) {
 
 ;;; TWEENS ;;;
 
+;; As `trigger:during(dur, f)`: calls `f` with the elapsed game time in
+;; every tick, and ends in the first tick past `dur` (where `f` is called
+;; too).
+task During (dur, f) {
+    var timer = 0
+    loop st_ on :step {
+        val us = st_.us
+        set timer += us / 1000000
+        f(timer)
+        until timer > dur
+    }
+}
+
 ;; Changes the fields of `target` to the values in `source`, during `dur`
 ;; seconds of game time, with an easing `method`. As the original, the
 ;; fields change in every tick, and the tween ends in the first tick past
@@ -98,16 +111,12 @@ task Tween (dur, target, source, method) {
         set from@k = target@k
     }
     val f = method || linear
-    var timer = 0
-    loop st_ on :step {
-        val us = st_.us
-        set timer += us / 1000000
+    await During(dur, \(timer) {
         val t = f(timer / dur)
         loop k, v in source {
             set target@k = lerp(t, from@k, v)
         }
-        until timer > dur
-    }
+    })
 }
 
 ;; A tween in real time (as the global `trigger` of the original), for
@@ -168,7 +177,7 @@ func scale (t, m) {
 [
     sign=sign, remap=remap, linear=linear, cubic_in_out=cubic_in_out,
     expo_out=expo_out, spring=spring, spring_update=spring_update,
-    spring_pull=spring_pull, Springs=Springs, Tween=Tween,
+    spring_pull=spring_pull, Springs=Springs, During=During, Tween=Tween,
     TweenReal=TweenReal, UISprings=UISprings, WaitReal=WaitReal, secs=secs,
     scale=scale,
 ]

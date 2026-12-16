@@ -120,13 +120,9 @@ task SpeedBoosts (e) {
             await :SpeedBoost -> filter \{ it.to == e }
         } with {
             val k = 3 + 0.015*e.level
-            var t = 0
-            loop st_ on :step {
-                val us = st_.us
-                set t += us / 1000000
+            await anim.During(b.duration, \(t) {
                 set e.boost = k*anim.remap(t, 0, k, 1, 0.5)
-                until t > b.duration
-            }
+            })
             set e.boost = 1
             await :SpeedBoost -> filter \{ it.to == e }
         }
@@ -288,13 +284,9 @@ task BossAttack (A, e, fx, shots) {
         spawn @fxs Randomize(e)
     }
     loop {
-        var t = 0
-        loop st_ on :step {
-            val us = st_.us
-            set t += us / 1000000
+        await anim.During(d, \(t) {
             set e.attack_ratio = t/d
-            until t > d
-        }
+        })
         if !(e.silenced || e.stunned) {
             val k = if e.boss == :randomizer => random.table &[:explode, :swarm, :force, :speed_boost] => e.boss
             val near = attack.enemies_in_circle(A, e.x, e.y, 128)    ;; given to `Sacrifice`, in the outer pool `fxs`
