@@ -76,16 +76,16 @@ task SeekerSlows (e) {
 }
 
 ;; A curse of a kind, as the tagged timer of the original: the field holds
-;; it for a time `d`, and a new curse of the kind replaces it (the old one
-;; then expires without clearing it).
+;; it for a time `d`, and a new curse of the kind replaces it: the old one
+;; ends at once, without clearing it.
 task Cursed (e, k, v, d) {
-    ;; the token is made in the field, which owns it: one made here could
-    ;; not go to the enemy, which outlives this task
+    emit @:global :Cursed [ e=e, k=k ]
     set e@k = [ v=v ]
-    val token = e@k
-    await(d)
-    if e@k == token {
+    par :any {
+        await(d)
         set e@k = nil
+    } with {
+        await :Cursed -> filter \{ (it.e == e) && (it.k == k) }
     }
 }
 

@@ -481,12 +481,14 @@ task TimedField (e, k, v, back, d) {
 ;; The curse of the launcher: after it, the enemy flies along an axis, and
 ;; hits itself on the wall (`launcher_push`).
 task LauncherCurse (e, c) {
-    set e.launcher_curse = []
-    val token = e.launcher_curse
-    await(c.duration)
-    if e.launcher_curse == token {
+    ;; a new curse replaces it (as `Cursed`)
+    emit @:global :Cursed [ e=e, k=:launcher ]
+    par :any {
+        await(c.duration)
         set e.launcher_push = c.a1
         act.push(e, random.float(50, 75)*(c.a2.knockback_m || 1), random.table([0, math.pi, math.pi/2, -math.pi/2]))
+    } with {
+        await :Cursed -> filter \{ (it.e == e) && (it.k == :launcher) }
     }
 }
 
