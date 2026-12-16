@@ -89,11 +89,7 @@ task Shoot (A, u, r, mods, fx, shots) {
                     x = u.x + 1.6*9*math.cos(r) + 4*math.cos(r + side),
                     y = u.y + 1.6*9*math.sin(r) + 4*math.sin(r + side) ], fx)
             }
-            set u.dg_counter = (u.dg_counter || 0) + 1
-            if (u.dg_counter == 5) && (u.level == 3) {
-                set u.dg_counter = 0
-                spawn @shots GunKata(A, u, r, mods, fx, shots)
-            }
+            emit :Shot [ u=u, r=r, mods=mods ]     ;; counted by `GunKatas`
         }
         else => {
             spawn @fx vfx.HitCircle(u.x + 0.8*9*math.cos(r), u.y + 0.8*9*math.sin(r), [rs=6])
@@ -103,6 +99,20 @@ task Shoot (A, u, r, mods, fx, shots) {
     attack.shoot_sound(u.character)
     if u.chance_to_barrage && random.bool(u.chance_to_barrage) {
         await attack.Barrage(A, u, r, 3, [], fx, shots)
+    }
+}
+
+;; The fifth shots of a dual gunner of level 3 (`dg_counter`), from its
+;; attack and from its barrages, start a gun kata.
+task GunKatas (A, u, fx, shots) {
+    if u.level == 3 {
+        loop {
+            loop in 4 {
+                await :Shot -> filter \{ it.u == u }
+            }
+            val s = await :Shot -> filter \{ it.u == u }
+            spawn @shots GunKata(A, u, s.r, s.mods, fx, shots)
+        }
     }
 }
 
@@ -293,10 +303,13 @@ task Character (A, u, fx, shots) {
             val e = attack.closest_enemy(A, u.x, u.y, 128)
             if e { spawn @acts Shoot(A, u, toward(e), [], fx, shots) }
         }
-        :dual_gunner => loop {
-            await attack.Cooldown(u, 2, \{ near(96) })
-            val e = attack.closest_enemy(A, u.x, u.y, 96)
-            if e { spawn @acts Shoot(A, u, toward(e), [], fx, shots) }
+        :dual_gunner => do {
+            spawn GunKatas(A, u, fx, shots)
+            loop {
+                await attack.Cooldown(u, 2, \{ near(96) })
+                val e = attack.closest_enemy(A, u.x, u.y, 96)
+                if e { spawn @acts Shoot(A, u, toward(e), [], fx, shots) }
+            }
         }
         :hunter => loop {
             await attack.Cooldown(u, 2, \{ near(160) })
@@ -331,15 +344,13 @@ task Character (A, u, fx, shots) {
             val e = attack.closest_enemy(A, u.x, u.y, 64)
             if e { spawn @acts Shoot(A, u, toward(e), [pierce=1000], fx, shots) }
         }
-        :barrager => do {
-            var n = 0
-            loop {
+        :barrager => loop {
+            ;; at level 3, every third volley is of 15 (`barrager_counter`)
+            loop i in 3 {
                 await attack.Cooldown(u, 4, \{ near(128) })
                 val e = attack.closest_enemy(A, u.x, u.y, 128)
                 val r = toward(e)
-                set n += 1
-                if (n == 3) && (u.level == 3) {
-                    set n = 0
+                if (i == 2) && (u.level == 3) {
                     spawn @acts Volley(A, u, r, 15, 50ms, [knockback=14], fx, shots)
                 } else {
                     spawn @acts Volley(A, u, r, 3, 75ms, [knockback=(if u.level == 3 => 14 => 7)], fx, shots)
