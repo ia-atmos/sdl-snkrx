@@ -370,10 +370,15 @@ task CharacterPart (shop, row, x, u, copy, sc) {
             }
         }
     }
-    var created = true          ;; as `just_created`, for 0.1s
     spawn {
-        await 100ms
-        set created = false
+        ;; a right click over it sells it, but not in its first 0.1s
+        ;; (`just_created`)
+        if shop {
+            await 100ms
+            loop on :mouse.button.dn -> filter \{ (it.button == :right) && inside() } {
+                emit @shop :Shop.sell [ i=row.i, copy=copy ]
+            }
+        }
     }
     loop {
         if !inside() {
@@ -392,14 +397,6 @@ task CharacterPart (shop, row, x, u, copy, sc) {
             }
         } with {
             await info.InfoText(W/2, H/2 + 10, info.of_character(c, level, price), !shop)
-        } with {
-            if shop {
-                loop on :mouse.button.dn -> filter \{ (it.button == :right) && !created } {
-                    emit @shop :Shop.sell [ i=row.i, copy=copy ]
-                }
-            } else {
-                await false
-            }
         }
     }
 }
@@ -407,7 +404,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
 ;; The party: the squares of the units and of their copies, and the
 ;; classes (`set_party_and_sets`). A move of a unit swaps two rows, and
 ;; the squares follow, without being made again.
-task Party (shop, run, fx) {
+task Party (shop, run, fx, leveled) {
     pin ps = tasks()
     pin rows = []
     loop i, u in run.units {
@@ -424,9 +421,8 @@ task Party (shop, run, fx) {
             spawn @ps CharacterPart(shop, row, px, u, 1, 0.9)
             set px -= 20
         }
-        if u.spawn_effect {
+        if u.character == leveled {
             spawn @fx vfx.SpawnEffect(x, y, data.CHARACTERS@(u.character).color, fx)
-            set u.spawn_effect = false
         }
     }
     pin cls = classes.classes_of(run.units)
@@ -577,8 +573,9 @@ func roll_cards (run) {
 }
 
 ;; Buys a character, as `BuyScreen:buy`: a copy toward the next level of
-;; the unit of the party, or a new unit. Returns true when it bought, or
-;; why not (:max_level, :max_units; false when the gold is short).
+;; the unit of the party, or a new unit. Returns true when it bought
+;; (:leveled when the unit went up a level), or why not (:max_level,
+;; :max_units; false when the gold is short).
 func shop_buy (run, character) {
     val cost = data.CHARACTERS@character.tier
     var u = nil
@@ -598,13 +595,13 @@ func shop_buy (run, character) {
                     (u.level == 1) && (u.reserve@0 > 1) => {
                         set u.reserve@0 = 0
                         set u.level = 2
-                        set u.spawn_effect = true
+                        return :leveled
                     }
                     (u.level == 2) && (u.reserve@0 > 2) && (u.reserve@1 == 1) => {
                         set u.reserve@1 = 0
                         set u.reserve@0 = 0
                         set u.level = 3
-                        set u.spawn_effect = true
+                        return :leveled
                     }
                     (u.level == 2) && (u.reserve@0 > 2) => {
                         set u.reserve@1 += 1
@@ -757,10 +754,11 @@ task ShopMain (run, shop) {
 
     ;; the party, rebuilt when the units change
     spawn {
+        var e = []
         loop {
-            do {
+            set e = do {
                 pin p = tasks()
-                spawn @p Party(task, run, fx)
+                spawn @p Party(task, run, fx, e.leveled)
                 await :Shop.party
             }
         }
@@ -833,14 +831,14 @@ task ShopMain (run, shop) {
             buy && run.cards@buy => {
                 val c = run.cards@buy
                 val ok = shop_buy(run, c)
-                emit @:task :Shop.party
+                emit @:task :Shop.party [ leveled=(if ok == :leveled => c => nil) ]
                 match ok {
                     :max_level => emit @:task :Message [ slot=:buy,
                         lines=info.line("[fg]this unit has already reached max level") ]
                     :max_units => emit @:task :Message [ slot=:buy,
                         lines=info.line("[fg]maximum number of units [yellow](" ++ to.string(max_units(run)) ++ ") [fg]reached") ]
                 }
-                if ok == true {
+                if (ok == true) || (ok == :leveled) {
                     eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
                     coins()
                     emit @:task :Shop.bought [ i=buy ]
@@ -898,7 +896,7 @@ task ShopMain (run, shop) {
                 coins()
                 shop_sell(run, e.i, e.copy)
                 emit @:task :Shop.gold
-                emit @:task :Shop.party
+                emit @:task :Shop.party []
                 set_party_text()
             }
             (id == :reroll) && (but == :left) => {
