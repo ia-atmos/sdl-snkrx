@@ -253,8 +253,8 @@ task Projectile (A, p, fx) {
     if pp && pp.flying_daggers && classes.has_class(pp, :rogue) {
         set p.chain += passives.lv(pp.flying_daggers, 2, 3, 4)
     }
-    if p.homing {
-        spawn @ps Homing(p)
+    if p.homing && (c != :psyker) {
+        spawn @ps Homing(A, p)
     }
     spawn {
         mute <:draw> on :Blink {
@@ -317,13 +317,6 @@ task Projectile (A, p, fx) {
                 else => {
                     if c == :spellblade {
                         set orbit_r += st.orbit_vr*dt
-                    }
-                    if p.homing_on {
-                        val t = closest_enemy(A, p.x, p.y, 64)
-                        if t {
-                            steer.rotate_towards_point(p.b, t.x, t.y, 0.1)
-                            set p.r = phys.body_angle(p.b)
-                        }
                     }
                     phys.body_set(p.b, :angle, p.r)
                     phys.body_set(p.b, :velocity, p.v*math.cos(p.r + orbit_r), p.v*math.sin(p.r + orbit_r))
@@ -498,9 +491,17 @@ task SpellOrbit (p, st) {
 }
 
 ;; A projectile turns to the closest enemy, after 0.1s.
-task Homing (p) {
+task Homing (A, p) {
     await 100ms
-    set p.homing_on = true
+    ;; in each step, before the flight of the projectile (`ps` is before it)
+    loop on :step {
+        val x, y = phys.body_pos(p.b)
+        val t = closest_enemy(A, x, y, 64)
+        if t {
+            steer.rotate_towards_point(p.b, t.x, t.y, 0.1)
+            set p.r = phys.body_angle(p.b)
+        }
+    }
 }
 
 ;; The ball of the arcanist shoots at the enemies around it (one, or two
