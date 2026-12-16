@@ -257,11 +257,16 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
     spawn anim.UISprings(s)
     val sets = classes.SETS@class
     pin pips = class_pips(sets)
-    var flash = false
+    val c = data.CLASSES@class.color
+    val ramp = colors.RAMPS@(data.CLASSES@class.color_string)
+    ;; the color of the pip that blinks, every 0.5s
+    pin blink = [ color=colors.bg@10 ]
     spawn {
         loop {
             await 500ms
-            set flash = !flash
+            set blink.color = c
+            await 500ms
+            set blink.color = colors.bg@10
         }
     }
     pin inside = func () {
@@ -292,8 +297,6 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
             }
         }
     }
-    val c = data.CLASSES@class.color
-    val ramp = colors.RAMPS@(data.CLASSES@class.color_string)
     loop on :draw {
         val n = classes.counts(units)@class
         var next_n = nil
@@ -315,7 +318,7 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
         eng.rect(x, y + 26, 16, 16, 3, 3, colors.bg@3)
         loop i, p in pips {
             val col = ifs {
-                next_n == (i + 1) => if flash => c => colors.bg@10
+                next_n == (i + 1) => blink.color
                 n >= (i + 1) => c
                 else => colors.bg@10
             }
