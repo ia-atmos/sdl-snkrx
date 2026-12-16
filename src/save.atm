@@ -6,7 +6,7 @@
 ;; `run.atm` the run without its live objects. An empty `run.atm` means
 ;; no run to continue.
 
-import iter, os, to, data
+import iter, os, to, data, io
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val classes = import "classes.atm"
@@ -17,13 +17,19 @@ val SAVE_DIR = os.getenv("SNX_SAVE") ||
 ;; Writes `v` as data in the file `name` (nothing for nil).
 func save (name, v) {
     if SAVE_DIR {
-        eng.write_file(SAVE_DIR ++ "/" ++ name, if v == nil => "" => data.dump(v))
+        val p = SAVE_DIR ++ "/" ++ name
+        eng.mkdirs(p)
+        pin f = io.open(p, "w")
+        if f {
+            io.write(f, if v == nil => "" => data.dump(v))
+        }
     }
 }
 
 ;; The value written in the file `name`, or nil.
 func load (name) {
-    val s = SAVE_DIR && eng.read_file(SAVE_DIR ++ "/" ++ name)
+    pin f = SAVE_DIR && io.open(SAVE_DIR ++ "/" ++ name)
+    val s = f && io.read(f, :all)
     if s && (#s > 0) => data.load(s) => nil
 }
 

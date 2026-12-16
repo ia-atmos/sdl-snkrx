@@ -201,12 +201,9 @@ pin eng = [
         `:boolean SDL_TESTING`
     },
 
-    ;; files: the contents of a file (or nil), and a string written to one
-    read_file = func (p) {
-        `:value eg_read_file($p:text)`
-    },
-    write_file = func (p, s) {
-        `:boolean eg_write_file($p:text, $s:text)`
+    ;; the directories of a path, before a file is written in it
+    mkdirs = func (p) {
+        `eg_mkdirs($p:text);`
     },
     ;; the window: eng.window(s) gives it s window pixels per game pixel
     ;; (or the size of the desktop, with s <= 0) and returns s;

@@ -1128,29 +1128,13 @@ static void eg_cursor (int on) {
     SDL_ShowCursor(on ? SDL_ENABLE : SDL_DISABLE);
 }
 
-// Files: the contents of a file as a string (or nil), and a string
-// written to a file, after its directories (as `love.filesystem`).
+// The directories of a path, made as `love.filesystem` makes them before
+// it writes a file (`mkdir -p` of all but the last name). The files
+// themselves are read and written by `io` of Atmos (`src/save.atm`).
+// Class of C (PORTS.md, 6): a function missing in the standard library.
 #include <sys/stat.h>
-#include <errno.h>
 
-static AVal eg_read_file (const char* path) {
-    FILE* f = fopen(path, "rb");
-    if (f == NULL) {
-        return a_nil();
-    }
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    char* buf = malloc(n + 1);
-    size_t got = fread(buf, 1, n, f);
-    buf[got] = '\0';
-    fclose(f);
-    AVal v = a_bytes(buf, got);
-    free(buf);
-    return v;
-}
-
-static int eg_write_file (const char* path, const char* s) {
+static void eg_mkdirs (const char* path) {
     char dir[1024];
     snprintf(dir, sizeof(dir), "%s", path);
     for (char* p = dir + 1; *p; p++) {
@@ -1160,13 +1144,6 @@ static int eg_write_file (const char* path, const char* s) {
             *p = '/';
         }
     }
-    FILE* f = fopen(path, "wb");
-    if (f == NULL) {
-        return 0;
-    }
-    fputs(s, f);
-    fclose(f);
-    return 1;
 }
 
 // The setup, around `sdl.window` of env-sdl (see `eng/eng.atm`):
