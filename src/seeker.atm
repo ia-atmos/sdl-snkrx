@@ -114,32 +114,42 @@ task Seeker (A, e, fx, shots) {
                 :bane => spawn @curses act.Cursed(e, :bane, [ lvl3=c.a1, ref=c.a2 ], c.duration)
                 :infestor => spawn @curses act.Cursed(e, :infested, [ n=c.a1, dmg=c.a2, ref=c.a3 ], c.duration)
                 :silencer => spawn @curses act.Cursed(e, :silenced, true, c.duration)
-                :usurer => {
-                    if c.a1 {
-                        set e.usurer_count = (e.usurer_count || 0) + 1
-                        if e.usurer_count == 3 {
-                            eng.play(snd.usurer1, [pitch=random.float(0.95, 1.05), volume=1])
-                            eng.play(snd.rogue_crit1, [pitch=random.float(0.95, 1.05), volume=1])
-                            vfx.shake(4, 0.4)
-                            set e.usurer_count = 0
-                            act.hit(e, 50*c.a2.dmg)
-                        }
-                    }
-                }
+                :usurer => nil        ;; counted below
             }
-            ;; the passives on a curse
-            val wd = passives.level(A, :whispers_of_doom)
-            if wd {
-                set e.doom = (e.doom || 0) + 1
-                if e.doom == passives.lv(wd, 4, 3, 2) {
-                    set e.doom = 0
-                    act.hit(e, passives.lv(wd, 100, 150, 200))
-                    eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                    eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                }
+        }
+    }
+    ;; the curses of the usurer of level 3: a big hit at each third
+    spawn {
+        loop {
+            loop in 2 {
+                await :Curse -> filter \{ (it.to == e) && (it.kind == :usurer) && it.a1 }
             }
-            val hx = passives.level(A, :hextouch)
-            if hx {
+            val c = await :Curse -> filter \{ (it.to == e) && (it.kind == :usurer) && it.a1 }
+            eng.play(snd.usurer1, [pitch=random.float(0.95, 1.05), volume=1])
+            eng.play(snd.rogue_crit1, [pitch=random.float(0.95, 1.05), volume=1])
+            vfx.shake(4, 0.4)
+            act.hit(e, 50*c.a2.dmg)
+        }
+    }
+    ;; the passives on a curse, after the curse itself: a big hit at each
+    ;; few curses (whispers of doom), and a dot (hextouch)
+    val wd = passives.level(A, :whispers_of_doom)
+    spawn {
+        if wd {
+            loop {
+                loop in passives.lv(wd, 4, 3, 2) {
+                    await :Curse -> filter \{ it.to == e }
+                }
+                act.hit(e, passives.lv(wd, 100, 150, 200))
+                eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
+                eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
+            }
+        }
+    }
+    val hx = passives.level(A, :hextouch)
+    spawn {
+        if hx {
+            loop on :Curse -> filter \{ it.to == e } {
                 act.dot(e, passives.lv(hx, 10, 15, 20)*leader_dot(A)*(A.chronomancer_dot || 1), 3)
             }
         }
@@ -209,11 +219,10 @@ task Seeker (A, e, fx, shots) {
         }
     }
 
-    var last = nil              ;; the last hit
-    par :any {
+    ;; the last hit, which kills it, is the end of its life
+    val last = par :any {
         ;; the life of the seeker: until its hp ends
         loop h on :Hit -> filter \{ it.to == e } {
-            set last = h
             spawn @fxs vfx.HfxUse(e.hit, 0.25, 200, 10)
             if !e.push_invulnerable {
                 spawn @fxs act.ShowHp(e)
@@ -259,7 +268,7 @@ task Seeker (A, e, fx, shots) {
                     }
                 }
             }
-            until e.hp <= 0
+            until e.hp <= 0, h
         }
     } with {
         ;; the position and the speed, in every tick
@@ -380,7 +389,7 @@ task Seeker (A, e, fx, shots) {
     ;; death, as the end of `Seeker:hit`
     eng.trace("enemy.die", e.boss || e.elite || :seeker)
     ;; the curses act on death
-    if last && last.pyrod {
+    if last.pyrod {
         val d = last.pyrod
         spawn @fx attack.Area(A, [x=e.x, y=e.y, color=colors.red@0, w=32*d.parent.area_size_m, r=random.float(0, 2*math.pi),
             dmg=d.parent.area_dmg_m*d.dmg, character=d.character, level=d.level, parent=d.parent], fx)
@@ -408,7 +417,7 @@ task Seeker (A, e, fx, shots) {
             spawn @shots summons.Critter(A, e.x, e.y, random.float(0, 2*math.pi), 10, f.dmg, f.ref, fx)
         }
     }
-    if !(last && last.from_enemy) {
+    if !last.from_enemy {
         spawn @fx DeathPassives(A, e, fx, shots)
     }
     if (A.cl && A.cl.mercenary || 0) > 0 {
@@ -416,7 +425,7 @@ task Seeker (A, e, fx, shots) {
             spawn @shots summons.Gold(A, e.x, e.y, fx, shots)
         }
     }
-    val pj = last && last.projectile
+    val pj = last.projectile
     if pj && pj.spawn_critters_on_kill {
         eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
         loop in pj.spawn_critters_on_kill {
@@ -435,7 +444,7 @@ task Seeker (A, e, fx, shots) {
         eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.35])
         loop in random.int(5, 8) {
             spawn @shots elite.EnemyCritter(A, e.x, e.y, random.float(0, 2*math.pi), 10 + 0.1*e.level, 2*e.dmg,
-                last && last.projectile, fx)
+                last.projectile, fx)
         }
     }
     if (e.elite == :exploder) && !quiet {
