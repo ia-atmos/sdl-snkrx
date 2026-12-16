@@ -41,16 +41,12 @@ func steerable (b, max_v, max_f, max_turn_rate, turn_multiplier) {
         wx = 40*math.cos(r), wy = 40*math.sin(r),   ;; wander target
         ax = 0, ay = 0,                 ;; applied force (apply_steering_force)
         ix = 0, iy = 0,                 ;; applied impulse (apply_steering_impulse)
-        enabled = true,
     ]
 }
 
 ;; As `steering_update`: applies the forces, limits the velocity, and
 ;; updates the heading. The mass of the steering is 1, as the original.
 func update (st) {
-    if !st.enabled {
-        return nil
-    }
     val fx, fy = vtruncate(st.fx, st.fy, st.max_f)
     phys.body_set(st.b, :force, fx + st.ax, fy + st.ay)
     val vx, vy = phys.body_vel(st.b)
