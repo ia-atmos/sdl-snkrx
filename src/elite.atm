@@ -222,9 +222,7 @@ task EliteAttack (A, e, fx, shots) {
                     par :any {
                         await 750ms
                     } with {
-                        loop on :step {
-                            until !e.headbutting
-                        }
+                        await :Headbutted -> filter \{ it.e == e }
                     } with {
                         val hit = await :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :enemy) }
                         val vx, vy = phys.body_vel(e.b)

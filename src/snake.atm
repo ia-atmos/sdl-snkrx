@@ -171,6 +171,7 @@ task Unit (A, u, fx, shots) {
             if o.headbutting {
                 act.hit(u, (4 + math.floor(o.level/3))*o.dmg)
                 set o.headbutting = false
+                emit @:global :Headbutted [ e=o ]
             } else {
                 act.hit(u, o.dmg)
             }
