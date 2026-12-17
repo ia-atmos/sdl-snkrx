@@ -168,7 +168,7 @@ task EliteAttack (A, e, fx, shots) {
                 ;; as `set_every_multiplier('shooter', ...)` of the update
                 await(anim.scale(random.int(4s, 6s), 1 - math.min(e.level*0.02, 0.25)))
                 ;; not while silenced or stunned
-                loop i in (if e.silenced || e.stunned => 0 => 3) {
+                loop i in (if e.curses.silenced || e.stunned => 0 => 3) {
                     if i > 0 {
                         await(anim.scale(150ms, math.max(1 - e.level*0.01, 0.25)))
                     }
@@ -196,7 +196,7 @@ task EliteAttack (A, e, fx, shots) {
                 loop on :step {
                     val lead = A.units@0
                     until lead && (math.sqrt((e.x - lead.x)*(e.x - lead.x) + (e.y - lead.y)*(e.y - lead.y)) < 76) &&
-                          !e.silenced && !e.stunned
+                          !e.curses.silenced && !e.stunned
                 }
                 ;; charges for 2s, turning white
                 set e.aiming += 1
@@ -240,7 +240,7 @@ task EliteAttack (A, e, fx, shots) {
         :tank => loop {
             ;; it pushes the closest enemy toward the leader
             await(anim.scale(random.int(3s, 5s), anim.remap(A.ng || 0, 0, 5, 1, 0.75)))
-            if !(e.silenced || e.stunned) {
+            if !(e.curses.silenced || e.stunned) {
                 val o = attack.closest_enemy(A, e.x, e.y, 64, [e])
                 val l = A.units@0
                 if o && l {
@@ -285,7 +285,7 @@ task BossAttack (A, e, fx, shots) {
         await anim.During(d, \(t) {
             set e.attack_ratio = t/d
         })
-        if !(e.silenced || e.stunned) {
+        if !(e.curses.silenced || e.stunned) {
             val k = if e.boss == :randomizer => random.table &[:explode, :swarm, :force, :speed_boost] => e.boss
             val near = attack.enemies_in_circle(A, e.x, e.y, 128)    ;; given to `Sacrifice`, in the outer pool `fxs`
             match k {
