@@ -61,6 +61,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #50 | The curses on an enemy (jester, bane, infested, silenced): one table `e.curses`, walked at death in the original's order (infested, jester, bane; `enemies.lua:613-643`) | decision | closed (2026-12-17): done by the author's decision; `tst/game/chars3.out` and its two shots updated with his approval (the only test with the three curses); 47 identical |
 | #51 | `e.juggernaut_push`, `e.launcher_push`: the damage on a wall while thrown | decision | closed (2026-12-17): the author chose the damage in the `:Push` (`thrown`), hit by the wall branch of the push phase; done, 47 identical |
 | #52 | `e.taunted`: the target of the chase | decision | closed (2026-12-17): the author chose a pool of taunts per enemy (`Taunted` keeps the body of the construct in its `pub`); done, 47 identical, and an ad hoc run with forced taunts (4524 taunted steps) identical before and after |
+| #53 | `e.push_invulnerable`: a hit only flashes while pushed by some elites | decision | closed (2026-12-17): the author chose a hit loop with two phases, switched by `:Invulnerable` from the push phase; done, 47 identical |
 
 ## Items
 
