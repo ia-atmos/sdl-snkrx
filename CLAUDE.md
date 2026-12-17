@@ -28,3 +28,7 @@ if one seems impossible to remove, or its removal would change the
 game, ask the author, one at a time, with a recommendation. A comment
 that justifies it is not a way to keep it. The list of what remains is
 `doc/state.md`.
+
+Follow the recommendation of the session on each of them; stop and ask
+only when unsure (the author, 2026-12-17: "siga sempre a sua
+recomendacao. so pare se nao souber").

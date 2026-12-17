@@ -363,7 +363,7 @@ task Character (A, u, fx, shots) {
             if e {
                 val r = toward(e)
                 spawn @acts Shoot(A, u, r, [pierce=10000, v=40], fx, shots)
-                if attack.sorcerer_due(A, u) {
+                if attack.sorcerer_due(u) {
                     spawn @acts SorcererRepeat(A, u, fx)
                     spawn @acts Later(250ms, \{ toward(e) }, A, u, [pierce=10000, v=40], fx, shots)
                 }
@@ -372,7 +372,7 @@ task Character (A, u, fx, shots) {
         :artificer => loop {
             await 6s
             spawn @acts Construct(A, u, 0, fx, shots)
-            if attack.sorcerer_due(A, u) {
+            if attack.sorcerer_due(u) {
                 spawn @acts SorcererRepeat(A, u, fx)
                 spawn @acts Construct(A, u, 250ms, fx, shots)
             }
@@ -387,7 +387,7 @@ task Character (A, u, fx, shots) {
             loop {
                 await attack.Cooldown(u, 3, \{ near(rs) })
                 spawn @acts PsychicStrike(A, u, rs, 0, fx)
-                if attack.sorcerer_due(A, u) {
+                if attack.sorcerer_due(u) {
                     spawn @acts SorcererRepeat(A, u, fx)
                     spawn @acts PsychicStrike(A, u, rs, 100ms, fx)
                 }
@@ -460,7 +460,7 @@ task Character (A, u, fx, shots) {
         :silencer => loop {
             await attack.Cooldown(u, 6, \{ near(96) })
             spawn @acts Silence(A, u, 0, fx)
-            if attack.sorcerer_due(A, u) {
+            if attack.sorcerer_due(u) {
                 spawn @acts SorcererRepeat(A, u, fx)
                 spawn @acts Silence(A, u, 500ms, fx)
             }
@@ -470,7 +470,7 @@ task Character (A, u, fx, shots) {
             loop {
                 await attack.Every(u, 4, tk)
                 spawn @acts DotAttack(A, u, 42, [duration=random.int(12s, 16s)], fx, 0)
-                if attack.sorcerer_due(A, u) {
+                if attack.sorcerer_due(u) {
                     spawn @acts SorcererRepeat(A, u, fx)
                     spawn @acts DotAttack(A, u, 42, [duration=random.int(12s, 16s)], fx, 250ms)
                 }
@@ -513,7 +513,7 @@ task Character (A, u, fx, shots) {
             loop {
                 await attack.Every(u, 12, tk)
                 spawn @acts Erupt(A, u, 0, fx)
-                if attack.sorcerer_due(A, u) {
+                if attack.sorcerer_due(u) {
                     spawn @acts SorcererRepeat(A, u, fx)
                     spawn @acts Erupt(A, u, 500ms, fx)
                 }
@@ -574,7 +574,7 @@ task Character (A, u, fx, shots) {
         :warden => loop {
             await 12s
             spawn @acts Ward(A, u, 0, fx)
-            if attack.sorcerer_due(A, u) {
+            if attack.sorcerer_due(u) {
                 spawn @acts SorcererRepeat(A, u, fx)
                 spawn @acts Ward(A, u, 500ms, fx)
             }
@@ -829,7 +829,7 @@ task Cast (A, u, pitch, d, fx) {
     if #A.enemies > 0 {
         eng.play(snd.gambler1, [pitch=pitch, volume=vol])
         act.hit(random.table(A.enemies), 2*gold)
-        if attack.sorcerer_due(A, u) {
+        if attack.sorcerer_due(u) {
             spawn @fx SorcererRepeat(A, u, fx)
             await 250ms
             if #A.enemies > 0 {

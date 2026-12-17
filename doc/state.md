@@ -51,7 +51,7 @@ a time, in the parts that the port covers, with what became of each one.
 | `Player.divined`, `Player.undead` | `player.lua:813-818, 1600-1611` | a second life, ten more seconds | `divined` gone: a task `Divined` in the pool `divines` of the unit, sent by the priest, which saves the unit on `:Unit.lethal` (the author's decision, 2026-12-17); `undead` gone: a phase of 10 s after the loop of the life, and the drawing turns to an outline on `:Unit.undead` |
 | `Player.fairyd` | `player.lua:693-727, 1454` | the halo of the fairy | gone: the halo reads the speed it gives |
 | `Player.hasted` (a timestamp, with a tagged timer) | `player.lua:3853, 1329-1332` | the speed of haste, by the time since the orb | kept as a token holding the time |
-| `sorcerer_count`, `dg_counter`, `barrager_counter` | `player.lua:58-73, 376, 644` | the repeats of the sorcerers, the gun kata, the volley | `sorcerer_count` kept; `dg_counter` gone (`Shoot` emits `:Shot`, counted by `GunKatas`); `barrager_counter` gone (`loop i in 3`) |
+| `sorcerer_count`, `dg_counter`, `barrager_counter` | `player.lua:58-73, 376, 644` | the repeats of the sorcerers, the gun kata, the volley | `sorcerer_count` gone (a task `Sorcery` per unit, a loop of awaits on `:Sorcery.cast`; the author's decision, 2026-12-17); `dg_counter` gone (`Shoot` emits `:Shot`, counted by `GunKatas`); `barrager_counter` gone (`loop i in 3`) |
 | `Player.stored_heal` | `player.lua:1568-1570` | the healing of the psykeeper | kept as a field |
 | `Critter.invulnerable` | `player.lua:3887-3888, 3933` | no hit in the first 0.5s | gone: `await 500ms` before its loop of hits |
 | `HealingOrb.cant_be_picked_up`, `Gold.cant_be_picked_up` | `player.lua:3670-3671, 3777-3778` | no pickup in the first 0.5s | gone: `await 500ms` before awaiting a unit |
@@ -64,9 +64,9 @@ a time, in the parts that the port covers, with what became of each one.
 | `BuyScreen.in_tutorial` | `buy_screen.lua:84, 185-209, 222-233` | the shop stops (its groups are not updated) and Escape closes the tutorial instead of opening the options | gone: the shop is toggled off but for `:draw` while the tutorial runs beside it (`toggle on :Shop.on`) |
 | `Arena.in_credits` | `arena.lua:361, 395-404, 811, 896-907`, `SteamFollowButton` | the buttons of the win stop, the screen darkens, Escape closes the credits | gone: the buttons are toggled off while the credits run (`WinButtons`) |
 
-In the port, 55 of the 71 are gone. Of the other 16, five are data now:
+In the port, 56 of the 71 are gone. Of the other 15, five are data now:
 the factors `slowed` and `boost`, the cards of the shop (`run.cards`),
-and the numbers that the HUD shows (`start_time`, `wave`). The other 11
+and the numbers that the HUD shows (`start_time`, `wave`). The other 10
 are in the list below.
 
 ## What remains
@@ -84,7 +84,6 @@ not removed yet.
 | `run.locked` | `src/shop.atm`, saved in the run | | it outlives the shop and is saved |
 | `timer` of `Cooldown`, `tk.t` of `Every` | `src/attack.atm` | `await` of the period | the period changes in every tick (`aspd_m`), the timer is drawn, and `Every` carries the remainder |
 | `pp.chain_infused` | `src/snake.atm`, read by `ProjectileHit` | stamped on the projectile at the shot | projectiles in flight would change |
-| `u.sorcerer_count` | `src/attack.atm` (`sorcerer_due`) | a `loop in k` in each attack loop | the casts of the gambler count it from concurrent tasks |
 | `u.hasted` | `src/summons.atm`, read by `unit_buffs` in every step | a task per unit that computes the factor | the factor would be one step late |
 | `A.spawns_prevented` | `src/spawn.atm`, `src/level.atm` | | a quantity, produced by spawns and consumed every 8 s: data |
 | `HELD.*.n`, `HELD.*.since` | `src/input.atm` | events of turning | polled in every step by the leader, the camera and the ouroboros |

@@ -65,6 +65,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #54 | `e.aiming`, `e.headbutting`: the chase aims or dashes | decision | closed (2026-12-17): the author chose pools on the enemy (`e.aims`, `e.dashes`); the dash is a task `Dash`, ended by `:Headbutted`; done, 47 identical |
 | #55 | `u.divined`: the blessing of a priest of level 3 | decision | closed (2026-12-17): the author chose a pool of blessings per unit (`Divined`, sent as `:Divined`, ends on `:Unit.lethal`); done, 47 identical |
 | #56 | The priest of level 3 blesses at once, among the units created before it; the original waits 0.01s (`player.lua:808`), among all | fidelity | closed (2026-12-17): the priest waits 10ms, as the original; `tst/game/chars3.out` and its two shots updated with the author's approval |
+| #57 | `u.sorcerer_count`: the attacks counted for the sorcerers | decision | closed (2026-12-17): the author chose a counter task per unit (`Sorcery`, a loop of awaits on `:Sorcery.cast`, which answers in the event); done, 47 identical (10 repeats in the suite) |
 
 ## Items
 

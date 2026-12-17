@@ -149,18 +149,29 @@ task Every (u, d, tk) {
     set tk.t -= d*u.aspd_m
 }
 
-;; Whether an attack of a sorcerer is repeated: every 4, 3, or 2 attacks
-;; with the sorcerers of level 1, 2, or 3 (`sorcerer_count`).
-func sorcerer_due (A, u) {
+;; Counts the attacks of a unit for the sorcerers (`sorcerer_count`): of
+;; every 4, 3, or 2 attacks with the sorcerers of level 1, 2, or 3, the
+;; last is repeated. An attack asks with `:Sorcery.cast`, and the answer
+;; comes back in the event (`due`).
+task Sorcery (A) {
     val l = A.cl && A.cl.sorcerer || 0
     if l > 0 {
-        set u.sorcerer_count = (u.sorcerer_count || 0) + 1
-        if u.sorcerer_count >= (match l { 3 => 2 ; 2 => 3 ; else => 4 }) {
-            set u.sorcerer_count = 0
-            return true
+        val k = match l { 3 => 2 ; 2 => 3 ; else => 4 }
+        loop {
+            loop in k - 1 {
+                await :Sorcery.cast
+            }
+            val c = await :Sorcery.cast
+            set c.due = true
         }
     }
-    false
+}
+
+;; Whether this attack of `u` is repeated (see `Sorcery`).
+func sorcerer_due (u) {
+    val c = :Sorcery.cast [ due=false ]
+    act.send(u, c)
+    c.due
 }
 
 ;;; PROJECTILES ;;;
@@ -1123,7 +1134,7 @@ task Barrage (A, u, r, n, o, fx, shots) {
 [
     circle_hits=circle_hits, enemies_in_circle=enemies_in_circle,
     closest_enemy=closest_enemy, random_enemy=random_enemy, Cooldown=Cooldown,
-    Every=Every, sorcerer_due=sorcerer_due, Projectile=Projectile, Area=Area,
+    Every=Every, Sorcery=Sorcery, sorcerer_due=sorcerer_due, Projectile=Projectile, Area=Area,
     round_area=round_area, DotArea=DotArea, ForceArea=ForceArea,
     shoot_args=shoot_args, shoot_sound=shoot_sound, Barrage=Barrage,
 ]
