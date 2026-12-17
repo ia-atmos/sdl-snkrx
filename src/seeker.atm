@@ -51,7 +51,6 @@ task Seeker (A, e, fx, shots) {
     eng.trace("add", to.stringf("Seeker %.1f %.1f", e.x, e.y))
     set e.kind    = :enemy
     set e.hit     = vfx.hfx(1)
-    set e.hp_shown = 0
     set e.r = 0
     set e.aiming = 0
     set e.boost = 1
@@ -187,6 +186,7 @@ task Seeker (A, e, fx, shots) {
     spawn anim.Springs(e.hit.s)
     ;; the effects of the seeker (a flash, its bar of hp), which live with it
     pin fxs = tasks()
+    pin shows = tasks()      ;; the bar of hp shows while one runs
 
     spawn {
         loop on :draw {
@@ -198,7 +198,7 @@ task Seeker (A, e, fx, shots) {
                 eng.line(e.x - e.w/2, e.y + 8, e.x + e.w/2, e.y + 8, colors.bg@(-3), 2)
                 eng.line(e.x - e.w/2, e.y + 8, e.x - e.w/2 + e.w*(e.attack_ratio || 0), e.y + 8, e.color, 2)
             }
-            act.draw_hp_bar(e, e.w, e.h, colors.red@0)
+            act.draw_hp_bar(e, shows, e.w, e.h, colors.red@0)
         }
     }
 
@@ -225,7 +225,7 @@ task Seeker (A, e, fx, shots) {
         loop h on :Hit -> filter \{ it.to == e } {
             spawn @fxs vfx.HfxUse(e.hit, 0.25, 200, 10)
             if !e.push_invulnerable {
-                spawn @fxs act.ShowHp(e)
+                spawn @shows act.ShowHp()
                 val strike = !h.dot && !h.from_enemy
                 var crit = 1
                 if strike {

@@ -90,18 +90,16 @@ task Cursed (e, k, v, d) {
 }
 
 ;; Shows the bar of hp for a time `n`, as `Unit:show_hp`: every call
-;; restarts it (the bar shows while any is on).
-task ShowHp (u, n) {
-    set u.hp_shown += 1
-    defer {
-        set u.hp_shown -= 1
-    }
+;; restarts it. Spawned in a pool of the unit (`shows`), whose bar shows
+;; while the pool is not empty.
+task ShowHp (n) {
     await(n || 2s)
 }
 
-;; The bar of hp of a unit, as `HPBar:draw`.
-func draw_hp_bar (u, w, h, color) {
-    if u.hp_shown > 0 {
+;; The bar of hp of a unit, as `HPBar:draw`, while a `ShowHp` of its
+;; pool `shows` runs.
+func draw_hp_bar (u, shows, w, h, color) {
+    if #shows > 0 {
         eng.push(u.x, u.y, 0, u.hit.s.x)
         eng.line(u.x - 0.5*w, u.y - h, u.x + 0.5*w, u.y - h, colors.bg@(-3), 2)
         val n = anim.remap(u.hp, 0, u.max_hp, 0, 1)

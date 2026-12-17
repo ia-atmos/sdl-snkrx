@@ -71,7 +71,6 @@ task Unit (A, u, fx, shots) {
     set u.color   = data.CHARACTERS@(u.character).color
     set u.hit     = vfx.hfx(1)
     set u.shoot   = vfx.hfx(1)
-    set u.hp_shown = 0
     set u.w = 9
     set u.h = 9
     set u.x = u.x || 0
@@ -88,6 +87,7 @@ task Unit (A, u, fx, shots) {
     ;; the effects of the unit (a flash, its bar of hp): they live with the
     ;; unit, not with the reaction that starts them
     pin fxs = tasks()
+    pin shows = tasks()      ;; the bar of hp shows while one runs
     spawn {
         if !A.menu {
             await characters.Character(A, u, fx, shots)
@@ -106,7 +106,7 @@ task Unit (A, u, fx, shots) {
     spawn {
         loop e on :Heal -> filter \{ it.to == u } {
             spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
-            spawn @fxs act.ShowHp(u, 1500ms)
+            spawn @shows act.ShowHp(1500ms)
             set u.hp = math.min(u.hp + e.amount, u.max_hp)
             if u.chp {
                 spawn @fxs vfx.HfxUse(u.chp, 0.5)
@@ -158,7 +158,7 @@ task Unit (A, u, fx, shots) {
                 eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.blue@0, 0.5))
             }
             eng.pop()
-            act.draw_hp_bar(u, 9, 9, colors.green@0)
+            act.draw_hp_bar(u, shows, 9, 9, colors.green@0)
         }
     }
 
@@ -188,7 +188,7 @@ task Unit (A, u, fx, shots) {
     ;; a hit (`Player:hit`)
     pin hurt = func (e) {
         spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
-        spawn @fxs act.ShowHp(u)
+        spawn @shows act.ShowHp()
         if u.chp {
             spawn @fxs vfx.HfxUse(u.chp, 0.5)
         }

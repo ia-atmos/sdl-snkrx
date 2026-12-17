@@ -21,7 +21,7 @@ a time, in the parts that the port covers, with what became of each one.
 | `Physics.steering_enabled` | `enemies.lua:298, 710` | no steering while pushed | gone: the phase of the push does not steer |
 | `seeking`, `wandering`, `separating` (and six others) | `engine/game/steering.lua` | which forces of the tick count | gone: the forces add up in one vector, consumed by `steer_update` |
 | `Flashes.f` (with a tagged timer) | `engine/game/flashes.lua` | a white flash after a hit | a counter of `HfxUse` tasks running (`src/fx.atm`) |
-| `HPBar.hidden` (with a tagged timer) | `objects.lua:198-203` | the bar of hp, shown for 2 s after a hit | a counter of `ShowHp` tasks running (`src/snake.atm`) |
+| `HPBar.hidden` (with a tagged timer) | `objects.lua:198-203` | the bar of hp, shown for 2 s after a hit | gone: the bar shows while the pool `shows` of the unit has a `ShowHp` |
 | `Arena.spawning_enemies` (with tagged timers) | `arena.lua:230-231, 298, 320, 1034-1078` | the next wave and the end wait while enemies spawn | gone: the pool `spawns` of tasks that spawn |
 | `Arena.quitting` | `arena.lua:425` | the end of a level happens once | gone: the end is after the loop of waves, in a `par :any` with death |
 | `Arena.died` | `arena.lua:820` | no spawns and no end after death | gone: death aborts the waves (`par :any`) |
@@ -63,9 +63,9 @@ a time, in the parts that the port covers, with what became of each one.
 | `BuyScreen.in_tutorial` | `buy_screen.lua:84, 185-209, 222-233` | the shop stops (its groups are not updated) and Escape closes the tutorial instead of opening the options | gone: the shop is toggled off but for `:draw` while the tutorial runs beside it (`toggle on :Shop.on`) |
 | `Arena.in_credits` | `arena.lua:361, 395-404, 811, 896-907`, `SteamFollowButton` | the buttons of the win stop, the screen darkens, Escape closes the credits | gone: the buttons are toggled off while the credits run (`WinButtons`) |
 
-In the port, 47 of the 70 are gone. Of the other 23, five are data now:
+In the port, 48 of the 70 are gone. Of the other 22, five are data now:
 the factors `slowed` and `boost`, the cards of the shop (`run.cards`),
-and the numbers that the HUD shows (`start_time`, `wave`). The other 18
+and the numbers that the HUD shows (`start_time`, `wave`). The other 17
 are in the list below.
 
 ## What remains
@@ -77,8 +77,7 @@ not removed yet.
 
 | What | Where | What would remove it | Why it stays |
 |------|-------|----------------------|--------------|
-| `u.hp_shown` | `src/act.atm` (`ShowHp`), read by `draw_hp_bar` | the bar drawn by the task that shows it | it counts overlapping `ShowHp` of 1.5 s and 2 s; one restartable task would cut the longer one, and a draw in each would draw the bar twice |
-| `h.f` of a hit effect | `src/fx.atm` (`HfxUse`), read by the drawings | as `hp_shown` | as `hp_shown` |
+| `h.f` of a hit effect | `src/fx.atm` (`HfxUse`), read by the drawings | a pool of the owner, as `shows` for the bar of hp | the flashes are spawned by other tasks (a shot flashes its unit), into their own pools, and a pool cannot live in the record of the effect |
 | `e.stunned`, `e.silenced` | `src/seeker.atm`, read by the attacks of the elites and by the death | events `:Stun.on`/`off` and attack loops that pause on them | read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
 | `e.taunted` | `src/seeker.atm`, read by the chase in every step | the target as a parameter of the chase phase, restarted by `:Taunt` | a push aborts the chase phase, and the taunt must outlive it |
 | `e.jester`, `e.bane`, `e.infested` | `src/seeker.atm` (`Cursed`), read at death | `:Seeker.died`, on which each live curse acts | the order of the death effects would change (random draws) |

@@ -450,7 +450,7 @@ task ForcerPull (A, e, fx) {
 task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
     eng.trace("add", to.stringf("EnemyCritter %.1f %.1f", x, y))
     val c = vector.insert(A.enemies, [ kind=:enemy_critter, w=7, h=4, x=x, y=y, r=r, stats=:critter, classes=[:enemy_critter],
-              color=colors.purple@0, hit=vfx.hfx(1), hp_shown=0 ])
+              color=colors.purple@0, hit=vfx.hfx(1) ])
     unit.stats(c, true, A.ng)
     set c.dmg = dmg
     phys.body(A.w, c, :dynamic, x, y, :enemy_projectile) <- &[:rect, 7, 4]
@@ -472,13 +472,14 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
     }
     spawn anim.Springs(c.hit.s)
     pin fxs = tasks()
+    pin shows = tasks()      ;; the bar of hp shows while one runs
     spawn act.SeekerSlows(c)
     spawn {
         loop on :draw {
             eng.push(c.x, c.y, c.r, c.hit.s.x)
             eng.rect(c.x, c.y, 7, 4, 2, 2, if c.hit.f > 0 => colors.fg@0 => c.color)
             eng.pop()
-            act.draw_hp_bar(c, 7, 4, colors.red@0)
+            act.draw_hp_bar(c, shows, 7, 4, colors.red@0)
         }
     }
     spawn {
@@ -493,7 +494,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         watching 500ms {
             loop h on :Hit -> filter \{ (it.to == c) && !(from && (it.projectile == from)) } {
                 spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
-                spawn @fxs act.ShowHp(c)
+                spawn @shows act.ShowHp()
                 set c.hp -= math.max(h.dmg, 0)
                 until c.hp <= 0
             }
@@ -501,7 +502,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         if c.hp > 0 {
             loop h on :Hit -> filter \{ it.to == c } {
                 spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
-                spawn @fxs act.ShowHp(c)
+                spawn @shows act.ShowHp()
                 set c.hp -= math.max(h.dmg, 0)
                 until c.hp <= 0
             }
