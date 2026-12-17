@@ -580,9 +580,10 @@ task Character (A, u, fx, shots) {
             }
         }
         :priest => do {
-            ;; at level 3, it blesses up to three units (TODO #56: the
-            ;; original waits 0.01s, `t:after`, so that all units exist)
+            ;; at level 3, it blesses up to three units, once all exist
+            ;; (`t:after(0.01, ...)`)
             if u.level == 3 {
+                await 10ms
                 pin us = []
                 loop _, o in A.units {
                     set us@+ = o
