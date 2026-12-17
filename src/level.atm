@@ -108,10 +108,9 @@ task Waves (A, hud, foes, spawns, fx, shots) {
     eng.play(snd.alert1) <- &[pitch=1.2, volume=0.5]
     vfx.shake(4, 0.25)
     spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red@0, fx)
-    loop {
+    loop w in A.max_waves {
         await Quiet(A, foes, spawns)
-        set A.wave += 1
-        until A.wave > A.max_waves
+        set A.wave = w + 1              ;; shown by the HUD
         eng.trace("wave", to.string(A.wave))
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
         anim.spring_pull(A.cond2.s, 0.0625)
@@ -132,6 +131,8 @@ task Waves (A, hud, foes, spawns, fx, shots) {
             spawn @spawns WaveGroup(A, n, foes, fx, shots)
         }
     }
+    ;; the end: quiet after the last wave
+    await Quiet(A, foes, spawns)
 }
 
 ;; The level of a boss (every sixth level), as the branch `boss_level`
