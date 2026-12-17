@@ -275,12 +275,12 @@ task Projectile (A, p, fx) {
                     }
                     c == :arcanist => {
                         eng.push(p.x, p.y, p.r, p.hit.s.x)
-                        eng.circle(p.x, p.y, 4, if p.hit.f > 0 => colors.fg@0 => p.color)
+                        eng.circle(p.x, p.y, 4, if vfx.flashing(p.hit) => colors.fg@0 => p.color)
                         eng.pop()
                     }
                     c == :psyker => {
                         eng.push(p.x, p.y, p.r, p.hit.s.x)
-                        eng.circle(p.x, p.y, 2.5, if p.hit.f > 0 => colors.fg@0 => p.color)
+                        eng.circle(p.x, p.y, 2.5, if vfx.flashing(p.hit) => colors.fg@0 => p.color)
                         eng.pop()
                     }
                     else => {
@@ -511,7 +511,7 @@ task ArcanistShots (A, p, fx) {
         loop i, e in es {
             while i < (if p.level == 3 => 2 => 1)
             eng.play(snd.arcane2, [pitch=random.float(0.7, 1.3), volume=0.15])
-            spawn @fxs vfx.HfxUse(p.hit, 0.5)
+            spawn @(p.hit.fs) vfx.HfxUse(p.hit, 0.5)
             val r = act.angle_to(p, e.x, e.y)
             spawn @fx Projectile(A, [x=p.x + 8*math.cos(r), y=p.y + 8*math.sin(r), v=250, r=r,
                 color=p.parent.color, dmg=p.parent.dmg, pierce=2, character=:arcanist_projectile,
@@ -550,7 +550,7 @@ task Pet (A, x, y, r, v, parent, fx) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -687,12 +687,12 @@ task LightningStrike (A, p, o, fx) {
 task WallArrow (x, y, r, color) {
     pin h = vfx.hfx(1)
     spawn anim.Springs(h.s)
-    spawn vfx.HfxUse(h, 0.25)
+    spawn @(h.fs) vfx.HfxUse(h, 0.25)
     spawn {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(x, y, r, h.s.x)
-                eng.rect(x, y, 10, 4, 2, 2, if h.f > 0 => colors.fg@0 => color)
+                eng.rect(x, y, 10, 4, 2, 2, if vfx.flashing(h) => colors.fg@0 => color)
                 eng.pop()
             }
         }
@@ -712,13 +712,13 @@ task WallKnife (A, x, y, r, v, color, fx) {
     }
     pin h = vfx.hfx(1)
     spawn anim.Springs(h.s)
-    spawn vfx.HfxUse(h, 0.25)
+    spawn @(h.fs) vfx.HfxUse(h, 0.25)
     val dvr = random.table([random.float(-8*math.pi, -4*math.pi), random.float(4*math.pi, 8*math.pi)])
     spawn {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(k.x, k.y, k.vr, h.s.x)
-                eng.rect(k.x, k.y, 10, 4, 2, 2, if h.f > 0 => colors.fg@0 => color)
+                eng.rect(k.x, k.y, 10, 4, 2, 2, if vfx.flashing(h) => colors.fg@0 => color)
                 eng.pop()
             }
         }

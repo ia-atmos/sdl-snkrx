@@ -60,7 +60,7 @@ task SlowMotion () {
 ;; `trigger:after` of `Player:on_collision_enter`): its flash and sound.
 task WallHit (f, delay, p1, p2, fx) {
     await(delay)
-    spawn @fx vfx.HfxUse(f.hit, 0.5, 200, 10, 100ms)
+    spawn @(f.hit.fs) vfx.HfxUse(f.hit, 0.5, 200, 10, 100ms)
     eng.play(snd.player_hit_wall1, [pitch=p1, volume=0.1])
     eng.play(snd.pop1, [pitch=p2, volume=0.2])
 }
@@ -105,11 +105,11 @@ task Unit (A, u, fx, shots) {
     ;; heals, as `Player:heal`
     spawn {
         loop e on :Heal -> filter \{ it.to == u } {
-            spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
+            spawn @(u.hit.fs) vfx.HfxUse(u.hit, 0.25, 200, 10)
             spawn @shows act.ShowHp(1500ms)
             set u.hp = math.min(u.hp + e.amount, u.max_hp)
             if u.chp {
-                spawn @fxs vfx.HfxUse(u.chp, 0.5)
+                spawn @(u.chp.fs) vfx.HfxUse(u.chp, 0.5)
             }
         }
     }
@@ -128,7 +128,7 @@ task Unit (A, u, fx, shots) {
             loop on :draw {
                 eng.push(u.x, u.y, u.r, u.hit.s.x*u.shoot.s.x)
                 eng.rect(u.x, u.y, 9, 9, 3, 3,
-                         if (u.hit.f > 0) || (u.shoot.f > 0) => colors.fg@0 => u.color)
+                         if (vfx.flashing(u.hit)) || (vfx.flashing(u.shoot)) => colors.fg@0 => u.color)
                 eng.pop()
             }
         }
@@ -187,10 +187,10 @@ task Unit (A, u, fx, shots) {
 
     ;; a hit (`Player:hit`)
     pin hurt = func (e) {
-        spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
+        spawn @(u.hit.fs) vfx.HfxUse(u.hit, 0.25, 200, 10)
         spawn @shows act.ShowHp()
         if u.chp {
-            spawn @fxs vfx.HfxUse(u.chp, 0.5)
+            spawn @(u.chp.fs) vfx.HfxUse(u.chp, 0.5)
         }
         val dmg = if unit.STRESS => 0 => math.max(unit.damage(u, e.dmg), 0)
         if (u.character == :beastmaster) && (u.level == 3) {
@@ -359,7 +359,7 @@ task Unit (A, u, fx, shots) {
         } with {
             ;; the walls: it bounces, and the followers feel it in turn
             loop e on :collision.enter -> filter \{ (it.b == u.b) && (it.other.kind == :wall) } {
-                spawn @fxs vfx.HfxUse(u.hit, 0.5, 200, 10, 100ms)
+                spawn @(u.hit.fs) vfx.HfxUse(u.hit, 0.5, 200, 10, 100ms)
                 vfx.spring_shake(2, math.pi - u.r)
                 act.bounce(u, e.nx, e.ny)
                 do {

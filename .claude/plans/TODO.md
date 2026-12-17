@@ -57,6 +57,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #46 | The oracle in this container: `love` is not installed, so the traces of the original (`tst/original/run*.txt`) are of 2026-11-21 | decision | open: installing the package `love` (with `xvfb`, present) is the author's; recommended: install it, and run `run2` again against the port of today (`doc/fidelity.md`) |
 | #47 | The review against PORTS.md of 2026-12-16 (state variables, sections 2, 6, 7, 12) | work | done in part (2026-12-17): ~25 state variables removed in 22 commits, each with 47 tests identical plain and ASAN; `doc/state.md`, `doc/loc.md`, `doc/fidelity.md` current; what remains is in `doc/state.md`, "What remains", and is asked to the author one at a time (#48 on) |
 | #48 | `e.stunned`: a pool of stuns (stunned to the end of the longer) or the original's flag (the end of an older stun frees the enemy early) | decision | closed (2026-12-17): the author keeps it as it is, recorded in `doc/state.md` |
+| #49 | `hit.f`: a pool of flashes per object, or the counter with `defer` | decision | closed (2026-12-17): the author chose the pool; done, 47 tests identical |
 
 ## Items
 

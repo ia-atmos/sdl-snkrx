@@ -111,21 +111,22 @@ func cam_push () {
 
 ;;; HIT EFFECTS ;;;
 
-;; A spring and a flash, as an entry of `HitFX`: `x` is the spring, `f`
-;; counts the flashes on (more than 0 is on).
+;; A spring and a flash, as an entry of `HitFX`: `x` is the spring, and
+;; `fs` the pool of the flashes of its object.
 func hfx (x) {
-    [ s=anim.spring(x || 1), f=0 ]
+    [ s=anim.spring(x || 1), fs=tasks() ]
+}
+
+;; Whether a flash of `h` is on.
+func flashing (h) {
+    #h.fs > 0
 }
 
 ;; As `hfx:use(name, x, k, d, flash_duration)`: pulls the spring and
-;; flashes for a time `dur`, as a task: the caller spawns it, and it ends
-;; with the caller.
+;; flashes for a time `dur`, as a task in the pool of the object
+;; (`spawn @(h.fs) HfxUse(h, ...)`), which ends with the object.
 task HfxUse (h, x, k, d, dur) {
     anim.spring_pull(h.s, x, k, d)
-    set h.f += 1
-    defer {
-        set h.f -= 1
-    }
     await(dur || 150ms)
 }
 
@@ -296,7 +297,7 @@ task SpawnEffect (x, y, color, fx) {
 
 [
     CAM=CAM, shake=shake, spring_shake=spring_shake, Camera=Camera,
-    cam_mouse=cam_mouse, cam_push=cam_push, hfx=hfx, HfxUse=HfxUse, Blink=Blink,
+    cam_mouse=cam_mouse, cam_push=cam_push, hfx=hfx, flashing=flashing, HfxUse=HfxUse, Blink=Blink,
     HitCircle=HitCircle, HitParticle=HitParticle, Cbyc=Cbyc,
     LightningLine=LightningLine, SpawnCircle=SpawnCircle,
     SpawnEffect=SpawnEffect,

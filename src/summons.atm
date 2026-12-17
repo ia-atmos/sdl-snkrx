@@ -53,13 +53,13 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     spawn {
         loop on :draw {
             eng.push(c.x, c.y, c.r, c.hit.s.x)
-            eng.rect(c.x, c.y, 7, 4, 2, 2, if c.hit.f > 0 => colors.fg@0 => c.color)
+            eng.rect(c.x, c.y, 7, 4, 2, 2, if vfx.flashing(c.hit) => colors.fg@0 => c.color)
             eng.pop()
         }
     }
     spawn {
         loop w on :collision.enter -> filter \{ (it.b == c.b) && (it.other.kind == :wall) } {
-            spawn @fxs vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
+            spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
             act.bounce(c, w.nx, w.ny)
         }
     }
@@ -68,7 +68,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
         ;; in its first 0.5s
         await 500ms
         loop h on :Hit -> filter \{ it.to == c } {
-            spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
+            spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.25, 200, 10)
             set c.hp -= 1
             if passives.level(A, :baneling_burst) {
                 set c.hp = 0            ;; it bursts at once
@@ -172,7 +172,7 @@ task Automaton (A, x, y, parent, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(a.x, a.y, a.r, a.hit.s.x)
-            eng.rect(a.x, a.y, 8, 8, 3, 3, if a.hit.f > 0 => colors.fg@0 => a.color)
+            eng.rect(a.x, a.y, 8, 8, 3, 3, if vfx.flashing(a.hit) => colors.fg@0 => a.color)
             eng.pop()
         }
     }
@@ -272,7 +272,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -322,7 +322,7 @@ task Bomb (A, x, y, parent, fx) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -371,7 +371,7 @@ task Turret (A, x, y, parent, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 14, 6, 3, 3, if o.hit.f > 0 => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 14, 6, 3, 3, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -406,7 +406,7 @@ task Turret (A, x, y, parent, fx, shots) {
             }
             loop i in 3 {
                 await(random.int(100ms, 200ms))
-                spawn @fxs vfx.HfxUse(o.hit, 0.25, 200, 10)
+                spawn @(o.hit.fs) vfx.HfxUse(o.hit, 0.25, 200, 10)
                 spawn @fx vfx.HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
                 spawn @shots attack.Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
                     color=o.color, dmg=parent.dmg*(parent.conjurer_buff_m || 1)*o.upgrade_dmg_m,
@@ -455,8 +455,8 @@ task HealingOrb (A, x, y, fx, extra) {
         loop on :draw {
             val sr = random.float(-0.1, 0.1)
             eng.push(o.x, o.y, o.r, o.hit.s.x + sr)
-            eng.circle(o.x, o.y, 1.2*4, if o.hit.f > 0 => colors.fg@0 => colors.alpha(colors.green@0, 0.25))
-            eng.circle(o.x, o.y, 0.5*4, if o.hit.f > 0 => colors.fg@0 => colors.green@0)
+            eng.circle(o.x, o.y, 1.2*4, if vfx.flashing(o.hit) => colors.fg@0 => colors.alpha(colors.green@0, 0.25))
+            eng.circle(o.x, o.y, 0.5*4, if vfx.flashing(o.hit) => colors.fg@0 => colors.green@0)
             eng.pop()
         }
     }
@@ -539,8 +539,8 @@ task Tree (A, x, y, parent, fx) {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(o.x, o.y, math.pi/4, s.x)
-                eng.rect(o.x, o.y, 1.5*9, 4, 2, 2, if o.hit.f > 0 => colors.fg@0 => o.color)
-                eng.rect(o.x, o.y, 4, 1.5*9, 2, 2, if o.hit.f > 0 => colors.fg@0 => o.color)
+                eng.rect(o.x, o.y, 1.5*9, 4, 2, 2, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
+                eng.rect(o.x, o.y, 4, 1.5*9, 2, 2, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
                 eng.pop()
                 attack.round_area(o.x, o.y, 48, vr, s.x, o.color, faint)
             }
@@ -551,7 +551,7 @@ task Tree (A, x, y, parent, fx) {
     } with {
         loop {
             await(if parent.level == 3 => 3s => 6s)
-            spawn @fxs vfx.HfxUse(o.hit, 0.2)
+            spawn @(o.hit.fs) vfx.HfxUse(o.hit, 0.2)
             spawn @fx HealingOrb(A, o.x, o.y, fx)
             taunt(A, o, parent, fx)
             if parent.rearm {
@@ -593,7 +593,7 @@ task Volcano (A, x, y, parent, fx) {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(o.x, o.y, -math.pi/2, s.x)
-                eng.triangle_equilateral(o.x, o.y, 1.5*9, if o.hit.f > 0 => colors.fg@0 => o.color, 3)
+                eng.triangle_equilateral(o.x, o.y, 1.5*9, if vfx.flashing(o.hit) => colors.fg@0 => o.color, 3)
                 eng.pop()
                 attack.round_area(o.x, o.y, 24, vr, s.x, o.color, faint)
             }
@@ -638,8 +638,8 @@ task ForceField (A, u, fx) {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(o.x, o.y, 0, s.x*o.hit.s.x)
-                eng.circle(o.x, o.y, rs, if o.hit.f > 0 => colors.fg@0 => o.color, 2)
-                eng.circle(o.x, o.y, rs, if o.hit.f > 0 => colors.alpha(colors.fg@0, 0.08) => faint)
+                eng.circle(o.x, o.y, rs, if vfx.flashing(o.hit) => colors.fg@0 => o.color, 2)
+                eng.circle(o.x, o.y, rs, if vfx.flashing(o.hit) => colors.alpha(colors.fg@0, 0.08) => faint)
                 eng.pop()
             }
         }
@@ -663,7 +663,7 @@ task ForceField (A, u, fx) {
             loop in 2 {
                 spawn @fx vfx.HitParticle(c.x, c.y, [color=e.color])
             }
-            spawn @fxs vfx.HfxUse(o.hit, 0.2)
+            spawn @(o.hit.fs) vfx.HfxUse(o.hit, 0.2)
             eng.play(snd.dot1, [pitch=random.float(0.95, 1.05), volume=0.3])
         }
     } with {
@@ -720,7 +720,7 @@ task Gold (A, x, y, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 3, 3, 1, 1, if o.hit.f > 0 => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 3, 3, 1, 1, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
             eng.pop()
         }
     }
@@ -787,7 +787,7 @@ task TurretRearm (A, o, parent, fx, shots) {
     pin fxs = tasks()
     loop in 3 {
         await(random.int(100ms, 200ms))
-        spawn @fxs vfx.HfxUse(o.hit, 0.25, 200, 10)
+        spawn @(o.hit.fs) vfx.HfxUse(o.hit, 0.25, 200, 10)
         spawn @fx vfx.HitCircle(o.x + 0.8*14*math.cos(o.r), o.y + 0.8*14*math.sin(o.r), [rs=6])
         spawn @shots attack.Projectile(A, [x=o.x + 1.6*14*math.cos(o.r), y=o.y + 1.6*14*math.sin(o.r), v=200, r=o.r,
             color=o.color, dmg=parent.dmg*(parent.conjurer_buff_m || 1)*o.upgrade_dmg_m,

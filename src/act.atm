@@ -9,6 +9,7 @@ val eng = import "../eng/eng.atm"
 val colors = import "../eng/color.atm"
 val anim = import "../eng/anim.atm"
 val phys = import "../eng/phys.atm"
+val vfx = import "fx.atm"
 
 ;; Emits an event about `to` to the task of `to` (`to.task`, which it
 ;; sets with `set :out` and which goes back to nil when it ends): only that
@@ -104,7 +105,7 @@ func draw_hp_bar (u, shows, w, h, color) {
         eng.line(u.x - 0.5*w, u.y - h, u.x + 0.5*w, u.y - h, colors.bg@(-3), 2)
         val n = anim.remap(u.hp, 0, u.max_hp, 0, 1)
         eng.line(u.x - 0.5*w, u.y - h, u.x - 0.5*w + n*w, u.y - h,
-                 if u.hit.f > 0 => colors.fg@0 => color, 2)
+                 if vfx.flashing(u.hit) => colors.fg@0 => color, 2)
         eng.pop()
     }
 }

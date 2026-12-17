@@ -85,7 +85,7 @@ task ExploderMine (A, x, y, src, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(x, y, 0, s.x)
-            eng.circle(x, y, 2.5, if h.f > 0 => colors.fg@0 => colors.blue@0)
+            eng.circle(x, y, 2.5, if vfx.flashing(h) => colors.fg@0 => colors.blue@0)
             eng.pop()
         }
     }
@@ -96,7 +96,7 @@ task ExploderMine (A, x, y, src, fx, shots) {
         await 800ms
         eng.play(snd.mine1, [pitch=1 + i*0.1, volume=0.5])
         anim.spring_pull(s, 0.5, 200, 10)
-        spawn @fxs vfx.HfxUse(h, 0.5, 200, 10, 200ms)
+        spawn @(h.fs) vfx.HfxUse(h, 0.5, 200, 10, 200ms)
     }
     eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.4])
     eng.play(snd.cannoneer1, [pitch=random.float(0.95, 1.05), volume=0.4])
@@ -173,7 +173,7 @@ task EliteAttack (A, e, fx, shots) {
                         await(anim.scale(150ms, math.max(1 - e.level*0.01, 0.25)))
                     }
                     eng.play(snd.shoot1, [pitch=random.float(0.95, 1.05), volume=0.1])
-                    spawn @fxs vfx.HfxUse(e.hit, 0.25, 200, 10, 100ms)
+                    spawn @(e.hit.fs) vfx.HfxUse(e.hit, 0.25, 200, 10, 100ms)
                     val r = e.r
                     spawn @fx vfx.HitCircle(e.x + 0.8*14*math.cos(r), e.y + 0.8*14*math.sin(r), [rs=6])
                     spawn @shots EnemyProjectile(A, [x=e.x + 1.6*14*math.cos(r), y=e.y + 1.6*14*math.sin(r),
@@ -477,14 +477,14 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
     spawn {
         loop on :draw {
             eng.push(c.x, c.y, c.r, c.hit.s.x)
-            eng.rect(c.x, c.y, 7, 4, 2, 2, if c.hit.f > 0 => colors.fg@0 => c.color)
+            eng.rect(c.x, c.y, 7, 4, 2, 2, if vfx.flashing(c.hit) => colors.fg@0 => c.color)
             eng.pop()
             act.draw_hp_bar(c, shows, 7, 4, colors.red@0)
         }
     }
     spawn {
         loop w on :collision.enter -> filter \{ (it.b == c.b) && (it.other.kind == :wall) } {
-            spawn @fxs vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
+            spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
             act.bounce(c, w.nx, w.ny)
         }
     }
@@ -493,7 +493,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         ;; that made it (`from`)
         watching 500ms {
             loop h on :Hit -> filter \{ (it.to == c) && !(from && (it.projectile == from)) } {
-                spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
+                spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.25, 200, 10)
                 spawn @shows act.ShowHp()
                 set c.hp -= math.max(h.dmg, 0)
                 until c.hp <= 0
@@ -501,7 +501,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         }
         if c.hp > 0 {
             loop h on :Hit -> filter \{ it.to == c } {
-                spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
+                spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.25, 200, 10)
                 spawn @shows act.ShowHp()
                 set c.hp -= math.max(h.dmg, 0)
                 until c.hp <= 0

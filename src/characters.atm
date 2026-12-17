@@ -33,7 +33,7 @@ val W, H = eng.W, eng.H
 ;; the shot. The outlaw throws five, in a fan.
 task Shoot (A, u, r, mods, fx, shots) {
     vfx.spring_shake(2, r)
-    spawn @fx vfx.HfxUse(u.shoot, 0.25)
+    spawn @(u.shoot.fs) vfx.HfxUse(u.shoot, 0.25)
     var dmg_m = 1
     var crit = false
     if u.character == :beastmaster {
@@ -125,7 +125,7 @@ task GunKata (A, u, r, mods, fx, shots) {
         if e {
             eng.play(random.table([snd.gun_kata1, snd.gun_kata2]), [pitch=random.float(0.95, 1.05), volume=0.35])
             vfx.spring_shake(2, r)
-            spawn @fx vfx.HfxUse(u.shoot, 0.25)
+            spawn @(u.shoot.fs) vfx.HfxUse(u.shoot, 0.25)
             val a = act.angle_to(u, e.x, e.y)
             spawn @fx vfx.HitCircle(u.x + 0.8*9*math.cos(a) + 4*math.cos(a - math.pi/2), u.y + 0.8*9*math.sin(a) + 4*math.sin(a - math.pi/2), [rs=6])
             spawn @shots attack.Projectile(A, attack.shoot_args(u, a, [v=300] ++ (mods || [])), fx)
@@ -137,7 +137,7 @@ task GunKata (A, u, r, mods, fx, shots) {
 ;; `mods.y`; `mods` may also stun or push (`stun`, `juggernaut_push`).
 task Attack (A, u, size, mods, fx) {
     vfx.shake(2, 0.5)
-    spawn @fx vfx.HfxUse(u.shoot, 0.25)
+    spawn @(u.shoot.fs) vfx.HfxUse(u.shoot, 0.25)
     val m = mods || []          ;; fresh or owned: a name fits both now
     spawn @fx attack.Area(A, [x=m.x || u.x, y=m.y || u.y, r=u.r, w=u.area_size_m*(size || 64), color=u.color,
                        dmg=u.area_dmg_m*u.dmg, character=u.character, level=u.level, parent=u,
@@ -160,7 +160,7 @@ task Attack (A, u, size, mods, fx) {
 task DotAttack (A, u, size, mods, fx, d) {
     await(d)
     vfx.shake(2, 0.5)
-    spawn @fx vfx.HfxUse(u.shoot, 0.25)
+    spawn @(u.shoot.fs) vfx.HfxUse(u.shoot, 0.25)
     spawn @fx attack.DotArea(A, [x=u.x, y=u.y, r=u.r, rs=u.area_size_m*(size || 64), color=u.color,
         dmg=u.area_dmg_m*u.dmg*(u.dot_dmg_m || 1), character=u.character, level=u.level, parent=u] ++ (mods || []), fx)
     eng.play(snd.dot1, [pitch=random.float(0.9, 1.1), volume=0.5])
@@ -209,8 +209,8 @@ task Sentry (A, u, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(s.x, s.y, s.r, sp.x)
-            eng.rect(s.x, s.y, 12, 4, 2, 2, if s.hit.f > 0 => colors.fg@0 => s.color)
-            eng.rect(s.x, s.y, 4, 12, 2, 2, if s.hit.f > 0 => colors.fg@0 => s.color)
+            eng.rect(s.x, s.y, 12, 4, 2, 2, if vfx.flashing(s.hit) => colors.fg@0 => s.color)
+            eng.rect(s.x, s.y, 4, 12, 2, 2, if vfx.flashing(s.hit) => colors.fg@0 => s.color)
             eng.pop()
         }
     }
@@ -226,7 +226,7 @@ task Sentry (A, u, fx, shots) {
     } with {
         loop {
             await(anim.scale(random.int(2750ms, 3500ms), if u.level == 3 => 0.75 => 1))
-            spawn @fx vfx.HfxUse(s.hit, 0.25, 200, 10)
+            spawn @(s.hit.fs) vfx.HfxUse(s.hit, 0.25, 200, 10)
             var r = s.r
             loop in 4 {
                 eng.play(snd.archer1, [pitch=random.float(0.95, 1.05), volume=0.35])

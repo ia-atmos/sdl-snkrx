@@ -192,7 +192,7 @@ task Seeker (A, e, fx, shots) {
         loop on :draw {
             eng.push(e.x, e.y, e.r, e.hit.s.x)
             eng.rect(e.x, e.y, e.w, e.h, if e.boss => 4 => 3, if e.boss => 4 => 3,
-                     if e.hit.f > 0 => colors.fg@0 => e.color)
+                     if vfx.flashing(e.hit) => colors.fg@0 => e.color)
             eng.pop()
             if e.boss {
                 eng.line(e.x - e.w/2, e.y + 8, e.x + e.w/2, e.y + 8, colors.bg@(-3), 2)
@@ -205,7 +205,7 @@ task Seeker (A, e, fx, shots) {
     ;; the walls
     spawn {
         loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :wall) } {
-            spawn @fxs vfx.HfxUse(e.hit, 0.15, 200, 10, 100ms)
+            spawn @(e.hit.fs) vfx.HfxUse(e.hit, 0.15, 200, 10, 100ms)
             act.bounce(e, c.nx, c.ny)
             ;; thrown by a juggernaut or a launcher, it hurts itself
             if e.juggernaut_push {
@@ -223,7 +223,7 @@ task Seeker (A, e, fx, shots) {
     val last = par :any {
         ;; the life of the seeker: until its hp ends
         loop h on :Hit -> filter \{ it.to == e } {
-            spawn @fxs vfx.HfxUse(e.hit, 0.25, 200, 10)
+            spawn @(e.hit.fs) vfx.HfxUse(e.hit, 0.25, 200, 10)
             if !e.push_invulnerable {
                 spawn @shows act.ShowHp()
                 val strike = !h.dot && !h.from_enemy
