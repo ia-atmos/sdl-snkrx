@@ -79,7 +79,7 @@ not removed yet.
 | What | Where | What would remove it | Why it stays |
 |------|-------|----------------------|--------------|
 | `e.stunned` | `src/seeker.atm` (`TimedField`), read by the attacks of the elites, by the hit and by the death | a pool of the stuns of the seeker (`#stuns > 0`) | kept by the author's decision (2026-12-17): as the original, the end of an older stun clears the flag while a newer one runs (two barbarians, or a stunning strike), and the enemy is free but still slowed until the newer one ends; a pool would keep it stunned to the end of the longer |
-| `e.curses.silenced` | `src/seeker.atm` (`Cursed`), read by the attacks of the elites and by the death | events `:Silence.on`/`off` and attack loops that pause on them | read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
+| `e.curses.silenced` | `src/seeker.atm` (`Cursed`), read by the attacks of the elites and by the death | events `:Silence.on`/`off` and attack loops that pause on them | an entry of the table of curses that the author chose (#50); read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
 | `u.stored_heal` | `src/snake.atm` | | an amount of damage with a threshold, not a count of events: data |
 | `run.locked` | `src/shop.atm`, saved in the run | | it outlives the shop and is saved |
 | `timer` of `Cooldown`, `tk.t` of `Every` | `src/attack.atm` | `await` of the period | the period changes in every tick (`aspd_m`), the timer is drawn, and `Every` carries the remainder |
@@ -90,6 +90,16 @@ not removed yet.
 | `timer` of `anim.During` | `eng/anim.atm` | | the elapsed time of an interpolation: data; it ends in the first tick past the duration (`doc/relaxed.md`) |
 | `EG_SND`, `PW_OK` | `eng/eng.h`, `eng/phys.h` | | guards at the C boundary, set once |
 | `EG_PREMUL_OK`, `EG_CUR`, `EG_GEN`/`EG_DONE`, `PW_USED`/`PW_DEAD_N` | `eng/eng.h`, `eng/phys.h` | | a probe of the driver, the current canvas, the channels of the mixer thread, the slots of the bodies: state of the C libraries |
+
+Reviewed on 2026-12-17, under the author's rule (follow the session's
+recommendation, stop only when unsure): each line above stays, for the
+reason in it. `e.stunned` and `e.curses.silenced` are decisions of the
+author (#48, #50); the timers of `Cooldown`, `Every` and `During`, the
+`t0` of the shakes, `stored_heal`, `spawns_prevented` and `run.locked`
+are data (an elapsed time, an amount, a saved choice);
+`pp.chain_infused` is a property of a projectile, stamped at the shot;
+`HELD` mirrors the keyboard, which the original polls in every frame
+(`input:down`); the C statics are the state of the C libraries.
 
 Gone in the port since the first count (port-only flags and counters):
 the blink `shown` of ten effects (`mute <:draw> on :Blink`), `homing_on`,
