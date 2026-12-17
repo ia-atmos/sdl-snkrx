@@ -217,15 +217,15 @@ static void eg_canvas_set (int i) {
 // (see `main`).
 static float EG_OFF_SHAPE = 0.0f;
 static float EG_OFF_TEXT  = 0.001f;
-static float EG_OFF       = 0.0f;
 
-// Appends a vertex to the current canvas, in a run of the texture.
-static void eg_vertex (SDL_Texture* tex, SDL_FPoint p, SDL_Color c, float u, float v) {
+// Appends a vertex to the current canvas, in a run of the texture, moved
+// by the offset `off` of its kind (a shape or a text).
+static void eg_vertex_at (SDL_Texture* tex, SDL_FPoint p, SDL_Color c, float u, float v, float off) {
     if (EG_CVS_N == 0) {
         return;
     }
-    p.x += EG_OFF;
-    p.y += EG_OFF;
+    p.x += off;
+    p.y += off;
     EgCanvas* cv = &EG_CVS[EG_CUR];
     if (cv->vs_n == cv->vs_max) {
         cv->vs_max = cv->vs_max ? cv->vs_max*2 : 4096;
@@ -242,6 +242,11 @@ static void eg_vertex (SDL_Texture* tex, SDL_FPoint p, SDL_Color c, float u, flo
     SDL_Vertex vx = { p, c, { u, v } };
     cv->vs[cv->vs_n++] = vx;
     cv->rs[cv->rs_n-1].n++;
+}
+
+// A vertex of a shape (or of an image).
+static void eg_vertex (SDL_Texture* tex, SDL_FPoint p, SDL_Color c, float u, float v) {
+    eg_vertex_at(tex, p, c, u, v, EG_OFF_SHAPE);
 }
 
 // A triangle in game coordinates, in the current transform.
@@ -806,7 +811,6 @@ static void eg_print (int fi, const char* s, double x, double y, double r,
     eg_rotate(r);
     eg_scale(sx, sy);
     eg_translate(-ox, -oy);
-    EG_OFF = EG_OFF_TEXT;
     double px = 0;
     for (; *s; s++) {
         int i = (unsigned char)*s - EG_GLYPH0;
@@ -820,16 +824,15 @@ static void eg_print (int fi, const char* s, double x, double y, double r,
             double gx = px + f->ox[i], gy = f->oy[i];
             SDL_FPoint p0 = eg_xy(gx, gy),         p1 = eg_xy(gx+b.w, gy);
             SDL_FPoint p2 = eg_xy(gx+b.w, gy+b.h), p3 = eg_xy(gx, gy+b.h);
-            eg_vertex(f->tex, p0, c, u0, v0);
-            eg_vertex(f->tex, p1, c, u1, v0);
-            eg_vertex(f->tex, p2, c, u1, v1);
-            eg_vertex(f->tex, p0, c, u0, v0);
-            eg_vertex(f->tex, p2, c, u1, v1);
-            eg_vertex(f->tex, p3, c, u0, v1);
+            eg_vertex_at(f->tex, p0, c, u0, v0, EG_OFF_TEXT);
+            eg_vertex_at(f->tex, p1, c, u1, v0, EG_OFF_TEXT);
+            eg_vertex_at(f->tex, p2, c, u1, v1, EG_OFF_TEXT);
+            eg_vertex_at(f->tex, p0, c, u0, v0, EG_OFF_TEXT);
+            eg_vertex_at(f->tex, p2, c, u1, v1, EG_OFF_TEXT);
+            eg_vertex_at(f->tex, p3, c, u0, v1, EG_OFF_TEXT);
         }
         px += f->adv[i];
     }
-    EG_OFF = EG_OFF_SHAPE;
     eg_pop();
 }
 
@@ -1187,7 +1190,6 @@ static void eg_init_post (void) {
         EG_OFF_SHAPE = 0.499f;
         EG_OFF_TEXT  = 0.501f;
     }
-    EG_OFF = EG_OFF_SHAPE;
     if (getenv("SNX_RENDERER_INFO") != NULL) {
         fprintf(stderr, "renderer : %s\n", info.name);
     }
