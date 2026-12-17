@@ -123,14 +123,24 @@ task Unit (A, u, fx, shots) {
     }
 
     spawn {
-        loop on :draw {
-            eng.push(u.x, u.y, u.r, u.hit.s.x*u.shoot.s.x)
-            if u.undead {
-                eng.rect(u.x, u.y, 9, 9, 3, 3, u.color, 1)
-            } else {
+        ;; its square, and its outline once undead (lasting 7)
+        watching :Unit.undead {
+            loop on :draw {
+                eng.push(u.x, u.y, u.r, u.hit.s.x*u.shoot.s.x)
                 eng.rect(u.x, u.y, 9, 9, 3, 3,
                          if (u.hit.f > 0) || (u.shoot.f > 0) => colors.fg@0 => u.color)
+                eng.pop()
             }
+        }
+        loop on :draw {
+            eng.push(u.x, u.y, u.r, u.hit.s.x*u.shoot.s.x)
+            eng.rect(u.x, u.y, 9, 9, 3, 3, u.color, 1)
+            eng.pop()
+        }
+    }
+    spawn {
+        loop on :draw {
+            eng.push(u.x, u.y, u.r, u.hit.s.x*u.shoot.s.x)
             ;; the arrow in front of the leader (`state.arrow_snake`)
             if STATE.arrow_snake && (A.units@0 == u) && !A.menu {
                 val ax = u.x + 0.9*9
@@ -174,80 +184,91 @@ task Unit (A, u, fx, shots) {
         }
     }
 
+    ;; a hit (`Player:hit`)
+    pin hurt = func (e) {
+        spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
+        spawn @fxs act.ShowHp(u)
+        if u.chp {
+            spawn @fxs vfx.HfxUse(u.chp, 0.5)
+        }
+        val dmg = if unit.STRESS => 0 => math.max(unit.damage(u, e.dmg), 0)
+        if (u.character == :beastmaster) && (u.level == 3) {
+            eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
+            loop in 4 {
+                spawn @shots summons.Critter(A, u.x, u.y, random.float(0, 2*math.pi), 20, u.dmg, u, fx)
+            }
+        }
+        set u.hp -= dmg
+        eng.play(random.table([snd.player_hit1, snd.player_hit2]), [pitch=random.float(0.95, 1.05), volume=0.5])
+        vfx.shake(4, 0.5)
+        set A.damage_taken += dmg
+        eng.trace("unit.hit", to.stringf("%s %.1f", u.character, u.hp))
+        if u.character == :psykeeper {
+            ;; it stores the damage, and turns it into healing orbs
+            set u.stored_heal = (u.stored_heal || 0) + dmg
+            if u.stored_heal > (0.25*u.max_hp) {
+                set u.stored_heal = 0
+                val x, y = characters.free_place(A)
+                loop in 3 {
+                    spawn @fx summons.HealAt(A, x, y, fx)
+                }
+            }
+            if u.level == 3 {
+                val es = A.enemies
+                loop _, o in es {
+                    act.hit(o, 2*dmg/#es)
+                }
+            }
+        }
+        ;; the passives that react to a hit (`Player:hit`)
+        if u.payback && classes.has_class(u, :enchanter) {
+            loop _, o in A.units {
+                set o.payback_dmg_m = (o.payback_dmg_m || 1) + passives.lv(u.payback, 0.02, 0.05, 0.08, 0)
+            }
+        }
+        if u.unrelenting_stance && classes.has_class(u, :warrior) {
+            loop _, o in A.units {
+                set o.unrelenting_stance_def_m = (o.unrelenting_stance_def_m || 1) + passives.lv(u.unrelenting_stance, 0.02, 0.05, 0.08, 0)
+            }
+        }
+        if u.crucio {
+            loop _, o in A.enemies {
+                act.hit(o, passives.lv(u.crucio, 0.2, 0.3, 0.4)*dmg)
+                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.fg@0, duration=0.1])
+            }
+        }
+        if (u.hp <= 0) && u.divined {
+            ;; the priest of level 3 saves it once
+            set u.hp = u.max_hp
+            eng.play(snd.heal1, [pitch=random.float(0.95, 1.05), volume=0.5])
+            eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
+            loop in random.int(4, 6) {
+                spawn @fx vfx.HitParticle(u.x, u.y, [color=u.color])
+            }
+            spawn @fx vfx.HitCircle(u.x, u.y, [rs=12, scale_down=true, duration=0.3, change_color=[0.5, u.color]])
+            set u.divined = false
+        }
+    }
     par :any {
         ;; the life of the unit: until its hp ends
         loop e on :Hit -> filter \{ it.to == u } {
-          ;; undead (lasting 7), only its own end hits it
-          if !u.undead || e.from_undead {
-            spawn @fxs vfx.HfxUse(u.hit, 0.25, 200, 10)
-            spawn @fxs act.ShowHp(u)
-            if u.chp {
-                spawn @fxs vfx.HfxUse(u.chp, 0.5)
-            }
-            val dmg = if unit.STRESS => 0 => math.max(unit.damage(u, e.dmg), 0)
-            if (u.character == :beastmaster) && (u.level == 3) {
-                eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                loop in 4 {
-                    spawn @shots summons.Critter(A, u.x, u.y, random.float(0, 2*math.pi), 20, u.dmg, u, fx)
+            hurt(e)
+            until u.hp <= 0
+        }
+        ;; with lasting 7, the seventh unit lives on for 10s (undead): no
+        ;; hit touches it, but its own end
+        if u.lasting_7 && (A.units@6 == u) {
+            emit @:task :Unit.undead
+            par :any {
+                loop e on :Hit -> filter \{ (it.to == u) && it.from_undead } {
+                    hurt(e)
+                    until u.hp <= 0
                 }
+            } with {
+                await 10s
+                act.hit(u, 10000) <- &[from_undead=true]
+                await false
             }
-            set u.hp -= dmg
-            eng.play(random.table([snd.player_hit1, snd.player_hit2]), [pitch=random.float(0.95, 1.05), volume=0.5])
-            vfx.shake(4, 0.5)
-            set A.damage_taken += dmg
-            eng.trace("unit.hit", to.stringf("%s %.1f", u.character, u.hp))
-            if u.character == :psykeeper {
-                ;; it stores the damage, and turns it into healing orbs
-                set u.stored_heal = (u.stored_heal || 0) + dmg
-                if u.stored_heal > (0.25*u.max_hp) {
-                    set u.stored_heal = 0
-                    val x, y = characters.free_place(A)
-                    loop in 3 {
-                        spawn @fx summons.HealAt(A, x, y, fx)
-                    }
-                }
-                if u.level == 3 {
-                    val es = A.enemies
-                    loop _, o in es {
-                        act.hit(o, 2*dmg/#es)
-                    }
-                }
-            }
-            ;; the passives that react to a hit (`Player:hit`)
-            if u.payback && classes.has_class(u, :enchanter) {
-                loop _, o in A.units {
-                    set o.payback_dmg_m = (o.payback_dmg_m || 1) + passives.lv(u.payback, 0.02, 0.05, 0.08, 0)
-                }
-            }
-            if u.unrelenting_stance && classes.has_class(u, :warrior) {
-                loop _, o in A.units {
-                    set o.unrelenting_stance_def_m = (o.unrelenting_stance_def_m || 1) + passives.lv(u.unrelenting_stance, 0.02, 0.05, 0.08, 0)
-                }
-            }
-            if u.crucio {
-                loop _, o in A.enemies {
-                    act.hit(o, passives.lv(u.crucio, 0.2, 0.3, 0.4)*dmg)
-                    spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.fg@0, duration=0.1])
-                }
-            }
-            if (u.hp <= 0) && u.divined {
-                ;; the priest of level 3 saves it once
-                set u.hp = u.max_hp
-                eng.play(snd.heal1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                loop in random.int(4, 6) {
-                    spawn @fx vfx.HitParticle(u.x, u.y, [color=u.color])
-                }
-                spawn @fx vfx.HitCircle(u.x, u.y, [rs=12, scale_down=true, duration=0.3, change_color=[0.5, u.color]])
-                set u.divined = false
-            }
-            if (u.hp <= 0) && u.lasting_7 && (A.units@6 == u) && !u.undead {
-                ;; the seventh unit lives on for 10s
-                set u.undead = true
-                spawn @fxs Undead(u)
-            }
-          }
-            until (u.hp <= 0) && (!u.undead || e.from_undead)
         }
     } with {
         ;; a follower, until the units ahead of it die
@@ -477,12 +498,6 @@ func snake_remove (A, u) {
             act.send(us@0, :Snake.lead [ u=us@0 ])
         }
     }
-}
-
-;; The end of an undead unit (lasting 7), 10s later.
-task Undead (u) {
-    await 10s
-    act.hit(u, 10000) <- &[from_undead=true]
 }
 
 [
