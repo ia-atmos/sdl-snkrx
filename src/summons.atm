@@ -489,7 +489,7 @@ task HealingOrb (A, x, y, fx, extra) {
     ;; haste: the units run faster for 4s
     if passives.level(A, :haste) {
         loop _, u in A.units {
-            spawn @fx act.Cursed(u, :hasted, eng.tick()/60, 4s)
+            act.send(u, :Haste [ to=u ])
         }
     }
     ;; divine barrage: the leader shoots five arrows that bounce

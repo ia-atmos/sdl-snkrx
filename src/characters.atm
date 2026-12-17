@@ -1034,7 +1034,10 @@ func unit_buffs (A, u) {
         set u.heal_effect_m = passives.lv(u.blessing, 1.1, 1.2, 1.3)
     }
     if u.haste {
-        set u.haste_mvspd_m = if u.hasted => math.max(1, math.min(anim.remap(eng.tick()/60 - u.hasted.v, 0, 4, 1.5, 1), 1.5)) => 1
+        set u.haste_mvspd_m = 1
+        loop h in u.hastes {
+            set u.haste_mvspd_m = math.max(1, math.min(anim.remap(eng.tick()/60 - h.t0, 0, 4, 1.5, 1), 1.5))
+        }
     }
     ;; the leader holding left for more than 1s gives defense to all
     if (i == 0) && u.ouroboros_technique_l {

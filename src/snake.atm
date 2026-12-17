@@ -46,6 +46,13 @@ task Divined (u, fx) {
     spawn @fx vfx.HitCircle(u.x, u.y, [rs=12, scale_down=true, duration=0.3, change_color=[0.5, u.color]])
 }
 
+;; A haste of 4s; its field `t0` is its start, from which the unit
+;; computes its speed.
+task Hasted () {
+    set task.t0 = eng.tick()/60
+    await 4s
+}
+
 task SlowMotion () {
     var e = await :Slow
     loop {
@@ -84,6 +91,7 @@ task Unit (A, u, fx, shots) {
     set u.color   = data.CHARACTERS@(u.character).color
     set u.hit     = vfx.hfx(1)
     set u.shoot   = vfx.hfx(1)
+    set u.hastes  = tasks()     ;; the haste on it, at most one (`Hasted`)
     set u.w = 9
     set u.h = 9
     set u.x = u.x || 0
@@ -102,6 +110,15 @@ task Unit (A, u, fx, shots) {
     pin fxs = tasks()
     pin shows = tasks()      ;; the bar of hp shows while one runs
     pin divines = tasks()    ;; the blessing of a priest, at most one
+    ;; a new haste replaces the old (as the tagged timer `'haste'`)
+    spawn {
+        loop on :Haste -> filter \{ it.to == u } {
+            loop o in u.hastes {
+                abort o
+            }
+            spawn @(u.hastes) Hasted()
+        }
+    }
     spawn {
         loop on :Divined -> filter \{ it.to == u } {
             if #divines == 0 {

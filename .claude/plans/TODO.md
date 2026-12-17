@@ -66,6 +66,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #55 | `u.divined`: the blessing of a priest of level 3 | decision | closed (2026-12-17): the author chose a pool of blessings per unit (`Divined`, sent as `:Divined`, ends on `:Unit.lethal`); done, 47 identical |
 | #56 | The priest of level 3 blesses at once, among the units created before it; the original waits 0.01s (`player.lua:808`), among all | fidelity | closed (2026-12-17): the priest waits 10ms, as the original; `tst/game/chars3.out` and its two shots updated with the author's approval |
 | #57 | `u.sorcerer_count`: the attacks counted for the sorcerers | decision | closed (2026-12-17): the author chose a counter task per unit (`Sorcery`, a loop of awaits on `:Sorcery.cast`, which answers in the event); done, 47 identical (10 repeats in the suite) |
+| #58 | `u.hasted`: the haste of a healing orb | decision | closed (2026-12-17, the session's recommendation under the author's rule): a pool `u.hastes` of `Hasted` tasks (field `t0`), a new one aborts the old; done, 47 identical (15 hastes in the suite) |
 
 ## Items
 
