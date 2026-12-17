@@ -28,10 +28,10 @@ a time, in the parts that the port covers, with what became of each one.
 | `Arena.arena_clear_text` (as a flag) | `arena.lua:672` | the clear happens once | gone: as `quitting` |
 | `Arena.start_time` | `arena.lua:206-210` | the countdown, and the HUD reads it | the number shown, a field for the HUD; the countdown is a loop of three, and the HUD's phases follow `:Hud.countdown` and `:Hud.go` |
 | `Arena.wave` | `arena.lua:205, 217` | the number of the wave, read by the condition of the end and by the HUD | the number shown; the waves are `loop w in A.max_waves` |
-| `Seeker.headbutt_charging` | `enemies.lua:186-191` | no second headbutt while one charges; the seeker aims | gone as a guard: the loop of the attack; the aim is the count `e.aiming` |
-| `Seeker.headbutting` | `enemies.lua:193, 198, 410-432` | the dash: no chasing, and a hit ends it | kept: read by the chase and by the contact with a unit, which emits `:Headbutted` to end the dash (no polling) |
+| `Seeker.headbutt_charging` | `enemies.lua:186-191` | no second headbutt while one charges; the seeker aims | gone: the loop of the attack; the seeker aims while its pool `e.aims` holds a task (the author's decision, 2026-12-17) |
+| `Seeker.headbutting` | `enemies.lua:193, 198, 410-432` | the dash: no chasing, and a hit ends it | gone: a task `Dash` in the pool `e.dashes`; the chase and the contact with a unit test the pool, and the contact emits `:Headbutted`, which ends the dash (the author's decision, 2026-12-17) |
 | `Seeker.last_headbutt_time` | `enemies.lua:182, 184, 194` | 10 s between headbutts | gone: `await WaitReal(10)` beside the dash |
-| `Seeker.shooting` | `enemies.lua:222, 308` | the shooter aims instead of chasing | the count `e.aiming` |
+| `Seeker.shooting` | `enemies.lua:222, 308` | the shooter aims instead of chasing | gone: a `Hold` in the pool `e.aims` from the first shot on (the author's decision, 2026-12-17) |
 | `Seeker.speed_boosting` (a timestamp, with a tagged timer) | `enemies.lua:269-277, 719-720` | the factor of a speed boost, and its end | gone as a timestamp: a task (`SpeedBoosts`) with the time in a local; the factor `e.boost` remains |
 | `ShopCard.selected` | `buy_screen.lua:1617, 1638, 1651, 1659-1662` | the look of a card, its pulse, and whether a click buys it | gone: the phase *over* of the card; its background is a drawing muted out of it (`:Card.out`) |
 | `ShopCard.owned`, `ShopCard.owned_n` (set by `refresh`) | `buy_screen.lua:1597-1611` | the marks of the copies in the party, refreshed by every writer | gone: computed when the card draws (`owned_marks`) |
@@ -64,9 +64,9 @@ a time, in the parts that the port covers, with what became of each one.
 | `BuyScreen.in_tutorial` | `buy_screen.lua:84, 185-209, 222-233` | the shop stops (its groups are not updated) and Escape closes the tutorial instead of opening the options | gone: the shop is toggled off but for `:draw` while the tutorial runs beside it (`toggle on :Shop.on`) |
 | `Arena.in_credits` | `arena.lua:361, 395-404, 811, 896-907`, `SteamFollowButton` | the buttons of the win stop, the screen darkens, Escape closes the credits | gone: the buttons are toggled off while the credits run (`WinButtons`) |
 
-In the port, 52 of the 71 are gone. Of the other 19, five are data now:
+In the port, 54 of the 71 are gone. Of the other 17, five are data now:
 the factors `slowed` and `boost`, the cards of the shop (`run.cards`),
-and the numbers that the HUD shows (`start_time`, `wave`). The other 14
+and the numbers that the HUD shows (`start_time`, `wave`). The other 12
 are in the list below.
 
 ## What remains
@@ -80,8 +80,6 @@ not removed yet.
 |------|-------|----------------------|--------------|
 | `e.stunned` | `src/seeker.atm` (`TimedField`), read by the attacks of the elites, by the hit and by the death | a pool of the stuns of the seeker (`#stuns > 0`) | kept by the author's decision (2026-12-17): as the original, the end of an older stun clears the flag while a newer one runs (two barbarians, or a stunning strike), and the enemy is free but still slowed until the newer one ends; a pool would keep it stunned to the end of the longer |
 | `e.curses.silenced` | `src/seeker.atm` (`Cursed`), read by the attacks of the elites and by the death | events `:Silence.on`/`off` and attack loops that pause on them | read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
-| `e.aiming` | `src/elite.atm`, read by the chase | `:Aim.on`/`off` events | a push aborts the chase phase, and an event would be lost across it |
-| `e.headbutting` | `src/elite.atm`, read by the chase and the contact | as `aiming` | as `aiming`; the polling of it is gone |
 | `u.divined` | `src/characters.atm`, read by the hit and the halo | `:Divined` with a pending count in the unit | the count would be the same state |
 | `u.stored_heal` | `src/snake.atm` | | an amount of damage with a threshold, not a count of events: data |
 | `run.locked` | `src/shop.atm`, saved in the run | | it outlives the shop and is saved |

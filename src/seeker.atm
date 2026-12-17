@@ -52,7 +52,8 @@ task Seeker (A, e, fx, shots) {
     set e.kind    = :enemy
     set e.hit     = vfx.hfx(1)
     set e.r = 0
-    set e.aiming = 0
+    set e.aims    = tasks()     ;; the attacks that aim (see `elite.atm`)
+    set e.dashes  = tasks()     ;; the dash of a headbutter
     set e.boost = 1
     if e.boss {
         set e.stats   = :boss
@@ -318,14 +319,14 @@ task Seeker (A, e, fx, shots) {
                         set l = A.w.objs@(o.pub)
                     }
                     ifs {
-                        e.aiming > 0 => {
+                        #e.aims > 0 => {
                             ;; aims at the leader (a shooter, a headbutter charging)
                             phys.body_set(e.b, :damping, 10)
                             if l {
                                 steer.rotate_towards_point(e.b, l.x, l.y, 0.5)
                             }
                         }
-                        e.headbutting => nil
+                        #e.dashes > 0 => nil
                         e.boss => {
                             ;; toward the middle of the other enemies
                             var x, y = 0, 0

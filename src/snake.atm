@@ -168,9 +168,9 @@ task Unit (A, u, fx, shots) {
             val o = e.other
             act.push(o, random.float(25, 35)*(u.knockback_m || 1), act.angle_to(u, o.x, o.y), nil, true)
             act.hit(o, if (u.character == :vagrant) || (u.character == :psykeeper) => 2*u.dmg => u.dmg)
-            if o.headbutting {
+            if #o.dashes > 0 {
                 act.hit(u, (4 + math.floor(o.level/3))*o.dmg)
-                set o.headbutting = false
+                ;; the dash ends
                 emit @:global :Headbutted [ e=o ]
             } else {
                 act.hit(u, o.dmg)

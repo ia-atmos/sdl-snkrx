@@ -5,8 +5,8 @@
 ;;
 ;; An elite runs its attack beside its movement, as the original runs
 ;; its timers beside its update. The two share one thing: whether the
-;; seeker aims (`e.aiming`, a count of the attacks that aim) instead of
-;; chasing.
+;; seeker aims instead of chasing, while its pool `e.aims` holds a task,
+;; or dashes, while its pool `e.dashes` holds one.
 
 import math, string, vector, to
 val eng = import "../eng/eng.atm"
@@ -163,7 +163,8 @@ task EliteAttack (A, e, fx, shots) {
         }
         :shooter => {
             await(random.int(2s, 4s))
-            set e.aiming += 1
+            ;; aims from now on
+            spawn @(e.aims) Hold()
             loop {
                 ;; as `set_every_multiplier('shooter', ...)` of the update
                 await(anim.scale(random.int(4s, 6s), 1 - math.min(e.level*0.02, 0.25)))
@@ -199,15 +200,15 @@ task EliteAttack (A, e, fx, shots) {
                           !e.curses.silenced && !e.stunned
                 }
                 ;; charges for 2s, turning white
-                set e.aiming += 1
+                ;; (aiming: `c`, pinned here, cannot go to the pool `e.aims`)
+                val aim = spawn @(e.aims) Hold()
                 await anim.Tween(2, c, [r=f_r, g=f_g, b=f_b], anim.cubic_in_out)
-                set e.aiming -= 1
+                abort aim
                 ;; and headbutts the leader
                 ;; in this step of the loop, which lasts 10s: `c` cannot go to
                 ;; the pool `fxs`, of an outer block
                 spawn anim.Tween(0.25, c, [r=o_r, g=o_g, b=o_b], anim.linear)
                 eng.play(snd.headbutt1, [pitch=random.float(0.95, 1.05), volume=0.2])
-                set e.headbutting = true
                 phys.body_set(e.b, :damping, 0)
                 val l = A.units@0
                 val a = if l => math.atan2(l.y - e.y, l.x - e.x) => e.r
@@ -217,23 +218,8 @@ task EliteAttack (A, e, fx, shots) {
                     await anim.WaitReal(10)
                 } with {
                     spawn @fxs SteeringImpulse(e.st, 300, a, 0.75)
-                    ;; the dash pushes the enemies it meets, and ends on one, on
-                    ;; a unit (see `Unit`), or after 0.75s
-                    par :any {
-                        await 750ms
-                    } with {
-                        await :Headbutted -> filter \{ it.e == e }
-                    } with {
-                        val hit = await :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :enemy) }
-                        val vx, vy = phys.body_vel(e.b)
-                        act.push(hit.other, math.sqrt(vx*vx + vy*vy)/4, act.angle_to(hit.other, e.x, e.y), nil, true)
-                        spawn @fx vfx.HitCircle(hit.x, hit.y, [rs=6, color=colors.fg@0, duration=0.1])
-                        loop in 2 {
-                            spawn @fx vfx.HitParticle(hit.x, hit.y, [color=e.color])
-                        }
-                        eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
-                    }
-                    set e.headbutting = false
+                    val dash = spawn @(e.dashes) Dash(e, fx)
+                    await dash
                 }
             }
         }
@@ -253,6 +239,32 @@ task EliteAttack (A, e, fx, shots) {
         }
         else => await false
     }
+}
+
+;; A dash of a headbutter: it pushes the enemies it meets, and ends on
+;; one, on a unit (see `Unit`, which hurts the unit while the pool
+;; `e.dashes` holds it), or after 0.75s.
+task Dash (e, fx) {
+    par :any {
+        await 750ms
+    } with {
+        await :Headbutted -> filter \{ it.e == e }
+    } with {
+        val hit = await :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :enemy) }
+        val vx, vy = phys.body_vel(e.b)
+        act.push(hit.other, math.sqrt(vx*vx + vy*vy)/4, act.angle_to(hit.other, e.x, e.y), nil, true)
+        spawn @fx vfx.HitCircle(hit.x, hit.y, [rs=6, color=colors.fg@0, duration=0.1])
+        loop in 2 {
+            spawn @fx vfx.HitParticle(hit.x, hit.y, [color=e.color])
+        }
+        eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
+    }
+}
+
+;; Holds a pool until aborted (a headbutter charging), or for good (the
+;; shooter aims from its first shot on).
+task Hold () {
+    await false
 }
 
 ;; As `apply_steering_impulse(f, r, s)`: an impulse added to the velocity
