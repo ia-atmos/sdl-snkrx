@@ -156,7 +156,7 @@ task Seeker (A, e, fx, shots) {
     }
     spawn {
         loop t on :Taunt -> filter \{ it.to == e } {
-            spawn @curses act.Cursed(e, :taunted, t.by, 4s)
+            spawn @curses Taunted(e, t.by)
         }
     }
     spawn {
@@ -297,7 +297,7 @@ task Seeker (A, e, fx, shots) {
                 loop on :step {
                     steer.update(st)
                     ;; the leader, or a construct that taunts it
-                    val l = (e.taunted && e.taunted.v.alive && e.taunted.v) || A.units@0
+                    val l = (e.taunted && e.taunted.v) || A.units@0
                     ifs {
                         e.aiming > 0 => {
                             ;; aims at the leader (a shooter, a headbutter charging)
@@ -468,6 +468,16 @@ task Dot (e, dmg, duration, color, fx) {
         spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg@0, duration=0.1])
         spawn @fx vfx.HitParticle(e.x, e.y, [color=e.color])
         spawn @fx vfx.HitParticle(e.x, e.y, [color=color || colors.purple@0])
+    }
+}
+
+;; A taunt by a construct, for 4s, or until the construct is gone.
+task Taunted (e, by) {
+    par :any {
+        await act.Cursed(e, :taunted, by, 4s)
+    } with {
+        await :Construct.gone -> filter \{ it.o == by }
+        set e.taunted = nil
     }
 }
 

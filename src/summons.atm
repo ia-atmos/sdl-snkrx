@@ -156,11 +156,12 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
 task Automaton (A, x, y, parent, fx, shots) {
     eng.trace("add", to.stringf("Automaton %.1f %.1f", x, y))
     val a = phys.body(A.w, [ kind=:automaton, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:automaton,
-              classes=[:sorcerer, :conjurer], color=data.CHARACTERS.artificer.color, hit=vfx.hfx(1), alive=true ], :dynamic, x, y, :player, [:rect, 8, 8])
+              classes=[:sorcerer, :conjurer], color=data.CHARACTERS.artificer.color, hit=vfx.hfx(1) ], :dynamic, x, y, :player, [:rect, 8, 8])
     set :out A.w.objs@(a.b).task = task   ;; its contacts come to this task
     unit.stats(a, true, 0)
+    pin rearms = tasks()        ;; its shots of a rearm, which end with it
     defer {
-        set a.alive = false
+        emit @:global :Construct.gone [ o=a ]
     }
     phys.body_restitution(a.b, 0.5)
     pin st = steer.steerable(a.b, a.v, 2000, 4*math.pi, 4)
@@ -213,7 +214,7 @@ task Automaton (A, x, y, parent, fx, shots) {
                     color=parent.color, dmg=parent.dmg, character=:artificer, parent=parent, level=parent.level], fx)
             }
             if parent.rearm {
-                spawn @fx AutomatonShot(A, a, parent, 250ms, fx, shots)
+                spawn @rearms AutomatonShot(A, a, parent, 250ms, fx, shots)
             }
             taunt(A, a, parent, fx)
         }
@@ -347,7 +348,7 @@ task Bomb (A, x, y, parent, fx) {
 ;; (the engineer of level 3) makes it hit harder and faster.
 task Turret (A, x, y, parent, fx, shots) {
     eng.trace("add", to.stringf("Turret %.1f %.1f", x, y))
-    val o = vector.insert(A.turrets, [ kind=:turret, w=14, h=6, x=x, y=y, r=0, color=colors.orange@0, hit=vfx.hfx(1), upgrade_dmg_m=1, upgrade_aspd_m=1, alive=true ])
+    val o = vector.insert(A.turrets, [ kind=:turret, w=14, h=6, x=x, y=y, r=0, color=colors.orange@0, hit=vfx.hfx(1), upgrade_dmg_m=1, upgrade_aspd_m=1 ])
     phys.body(A.w, o, :static, x, y, :player) <- &[:rect, 14, 6]
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
@@ -415,7 +416,7 @@ task Turret (A, x, y, parent, fx, shots) {
             }
         }
     }
-    set o.alive = false
+    emit @:global :Construct.gone [ o=o ]
     loop in random.int(3, 4) {
         spawn @fx vfx.HitParticle(o.x, o.y, [r=random.float(0, 2*math.pi), color=o.color])
     }
@@ -512,7 +513,7 @@ task HealAt (A, x, y, fx, extra) {
 ;; 6s (3s at level 3), for 12s.
 task Tree (A, x, y, parent, fx) {
     eng.trace("add", to.stringf("Tree %.1f %.1f", x, y))
-    val o = phys.body(A.w, [ kind=:tree, w=9, h=9, x=x, y=y, r=0, color=colors.fg@0, hit=vfx.hfx(1), alive=true ], :static, x, y, :player, [:rect, 9, 9])
+    val o = phys.body(A.w, [ kind=:tree, w=9, h=9, x=x, y=y, r=0, color=colors.fg@0, hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 9, 9])
     set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
@@ -558,7 +559,7 @@ task Tree (A, x, y, parent, fx) {
             }
         }
     }
-    set o.alive = false
+    emit @:global :Construct.gone [ o=o ]
     await vfx.Blink(task)
     spawn @fx Unstable(A, o, parent, 1, fx)
 }
@@ -770,7 +771,7 @@ func taunt (A, o, parent, fx) {
 task AutomatonShot (A, a, parent, d, fx, shots) {
     await(d)
     val e = attack.closest_enemy(A, a.x, a.y, 96)
-    if e && a.alive {
+    if e {
         eng.play(snd.turret1, [pitch=random.float(0.95, 1.05), volume=0.1])
         eng.play(snd.turret2, [pitch=random.float(0.95, 1.05), volume=0.1])
         eng.play(snd.wizard1, [pitch=random.float(0.95, 1.05), volume=0.1])
