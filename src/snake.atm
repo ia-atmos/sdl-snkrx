@@ -33,6 +33,19 @@ val W, H = eng.W, eng.H
 ;; The slow motion of the original (`slow(amount, duration)` in
 ;; `shared.lua`): the game time drops to `amount` and comes back to
 ;; normal along `duration`, in real time. A new slow restarts it.
+;; The blessing of a priest of level 3: it saves its unit once, from
+;; the hit that would kill it.
+task Divined (u, fx) {
+    await :Unit.lethal
+    set u.hp = u.max_hp
+    eng.play(snd.heal1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
+    loop in random.int(4, 6) {
+        spawn @fx vfx.HitParticle(u.x, u.y, [color=u.color])
+    }
+    spawn @fx vfx.HitCircle(u.x, u.y, [rs=12, scale_down=true, duration=0.3, change_color=[0.5, u.color]])
+}
+
 task SlowMotion () {
     var e = await :Slow
     loop {
@@ -88,6 +101,14 @@ task Unit (A, u, fx, shots) {
     ;; unit, not with the reaction that starts them
     pin fxs = tasks()
     pin shows = tasks()      ;; the bar of hp shows while one runs
+    pin divines = tasks()    ;; the blessing of a priest, at most one
+    spawn {
+        loop on :Divined -> filter \{ it.to == u } {
+            if #divines == 0 {
+                spawn @divines Divined(u, fx)
+            }
+        }
+    }
     spawn {
         if !A.menu {
             await characters.Character(A, u, fx, shots)
@@ -151,7 +172,7 @@ task Unit (A, u, fx, shots) {
             if (u.ouroboros_def_m || 1) > 1 {
                 eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.yellow@0, 0.5))
             }
-            if u.divined {
+            if #divines > 0 {
                 eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.green@0, 0.5))
             }
             if (u.fairy_aspd_m || 1) > 1 {
@@ -238,16 +259,8 @@ task Unit (A, u, fx, shots) {
                 spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.fg@0, duration=0.1])
             }
         }
-        if (u.hp <= 0) && u.divined {
-            ;; the priest of level 3 saves it once
-            set u.hp = u.max_hp
-            eng.play(snd.heal1, [pitch=random.float(0.95, 1.05), volume=0.5])
-            eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
-            loop in random.int(4, 6) {
-                spawn @fx vfx.HitParticle(u.x, u.y, [color=u.color])
-            }
-            spawn @fx vfx.HitCircle(u.x, u.y, [rs=12, scale_down=true, duration=0.3, change_color=[0.5, u.color]])
-            set u.divined = false
+        if u.hp <= 0 {
+            emit @:task :Unit.lethal    ;; a blessing may save it
         }
     }
     par :any {

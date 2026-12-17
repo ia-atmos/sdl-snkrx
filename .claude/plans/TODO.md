@@ -63,6 +63,8 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #52 | `e.taunted`: the target of the chase | decision | closed (2026-12-17): the author chose a pool of taunts per enemy (`Taunted` keeps the body of the construct in its `pub`); done, 47 identical, and an ad hoc run with forced taunts (4524 taunted steps) identical before and after |
 | #53 | `e.push_invulnerable`: a hit only flashes while pushed by some elites | decision | closed (2026-12-17): the author chose a hit loop with two phases, switched by `:Invulnerable` from the push phase; done, 47 identical |
 | #54 | `e.aiming`, `e.headbutting`: the chase aims or dashes | decision | closed (2026-12-17): the author chose pools on the enemy (`e.aims`, `e.dashes`); the dash is a task `Dash`, ended by `:Headbutted`; done, 47 identical |
+| #55 | `u.divined`: the blessing of a priest of level 3 | decision | closed (2026-12-17): the author chose a pool of blessings per unit (`Divined`, sent as `:Divined`, ends on `:Unit.lethal`); done, 47 identical |
+| #56 | The priest of level 3 blesses at once, among the units created before it; the original waits 0.01s (`player.lua:808`), among all | fidelity | open: the wait changes `tst/game/chars3.out`, waiting for the author's approval |
 
 ## Items
 

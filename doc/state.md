@@ -48,7 +48,7 @@ a time, in the parts that the port covers, with what became of each one.
 | `Seeker.pyrod` | `enemies.lua:441-442, 593-599` | an area on death after the hit of a pyromancer | gone: the hit carries it (`[pyrod=a]`), and the death reads the last hit |
 | `Seeker.doom`, `usurer_count` | `enemies.lua:758, 771` | counts toward a big hit | gone: loops of awaits on `:Curse` (`loop in 2 {...}`, `loop in passives.lv(...)`) |
 | `Player.chain_infused` (a tagged timer) | `player.lua:1727-1730` | the sparks of a hit | kept as a token field |
-| `Player.divined`, `Player.undead` | `player.lua:813-818, 1600-1611` | a second life, ten more seconds | `divined` kept as a field (the hit and the halo read it); `undead` gone: a phase of 10 s after the loop of the life, and the drawing turns to an outline on `:Unit.undead` |
+| `Player.divined`, `Player.undead` | `player.lua:813-818, 1600-1611` | a second life, ten more seconds | `divined` gone: a task `Divined` in the pool `divines` of the unit, sent by the priest, which saves the unit on `:Unit.lethal` (the author's decision, 2026-12-17); `undead` gone: a phase of 10 s after the loop of the life, and the drawing turns to an outline on `:Unit.undead` |
 | `Player.fairyd` | `player.lua:693-727, 1454` | the halo of the fairy | gone: the halo reads the speed it gives |
 | `Player.hasted` (a timestamp, with a tagged timer) | `player.lua:3853, 1329-1332` | the speed of haste, by the time since the orb | kept as a token holding the time |
 | `sorcerer_count`, `dg_counter`, `barrager_counter` | `player.lua:58-73, 376, 644` | the repeats of the sorcerers, the gun kata, the volley | `sorcerer_count` kept; `dg_counter` gone (`Shoot` emits `:Shot`, counted by `GunKatas`); `barrager_counter` gone (`loop i in 3`) |
@@ -64,9 +64,9 @@ a time, in the parts that the port covers, with what became of each one.
 | `BuyScreen.in_tutorial` | `buy_screen.lua:84, 185-209, 222-233` | the shop stops (its groups are not updated) and Escape closes the tutorial instead of opening the options | gone: the shop is toggled off but for `:draw` while the tutorial runs beside it (`toggle on :Shop.on`) |
 | `Arena.in_credits` | `arena.lua:361, 395-404, 811, 896-907`, `SteamFollowButton` | the buttons of the win stop, the screen darkens, Escape closes the credits | gone: the buttons are toggled off while the credits run (`WinButtons`) |
 
-In the port, 54 of the 71 are gone. Of the other 17, five are data now:
+In the port, 55 of the 71 are gone. Of the other 16, five are data now:
 the factors `slowed` and `boost`, the cards of the shop (`run.cards`),
-and the numbers that the HUD shows (`start_time`, `wave`). The other 12
+and the numbers that the HUD shows (`start_time`, `wave`). The other 11
 are in the list below.
 
 ## What remains
@@ -80,7 +80,6 @@ not removed yet.
 |------|-------|----------------------|--------------|
 | `e.stunned` | `src/seeker.atm` (`TimedField`), read by the attacks of the elites, by the hit and by the death | a pool of the stuns of the seeker (`#stuns > 0`) | kept by the author's decision (2026-12-17): as the original, the end of an older stun clears the flag while a newer one runs (two barbarians, or a stunning strike), and the enemy is free but still slowed until the newer one ends; a pool would keep it stunned to the end of the longer |
 | `e.curses.silenced` | `src/seeker.atm` (`Cursed`), read by the attacks of the elites and by the death | events `:Silence.on`/`off` and attack loops that pause on them | read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
-| `u.divined` | `src/characters.atm`, read by the hit and the halo | `:Divined` with a pending count in the unit | the count would be the same state |
 | `u.stored_heal` | `src/snake.atm` | | an amount of damage with a threshold, not a count of events: data |
 | `run.locked` | `src/shop.atm`, saved in the run | | it outlives the shop and is saved |
 | `timer` of `Cooldown`, `tk.t` of `Every` | `src/attack.atm` | `await` of the period | the period changes in every tick (`aspd_m`), the timer is drawn, and `Every` carries the remainder |

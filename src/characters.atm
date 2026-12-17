@@ -580,13 +580,16 @@ task Character (A, u, fx, shots) {
             }
         }
         :priest => do {
+            ;; at level 3, it blesses up to three units (TODO #56: the
+            ;; original waits 0.01s, `t:after`, so that all units exist)
             if u.level == 3 {
                 pin us = []
                 loop _, o in A.units {
                     set us@+ = o
                 }
                 loop in math.min(3, #us) {
-                    set (random.table_remove(us)).divined = true
+                    val o = random.table_remove(us)
+                    act.send(o, :Divined [ to=o ])
                 }
             }
             loop {
