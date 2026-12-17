@@ -395,8 +395,15 @@ task Seeker (A, e, fx, shots) {
         spawn @fx attack.Area(A, [x=e.x, y=e.y, color=colors.red@0, w=32*d.parent.area_size_m, r=random.float(0, 2*math.pi),
             dmg=d.parent.area_dmg_m*d.dmg, character=d.character, level=d.level, parent=d.parent], fx)
     }
-    ;; the curses on it (the original's order, infested first, is TODO #50)
+    ;; in the order of the original (`enemies.lua:613-643`)
     val cur = e.curses
+    if cur.infested {
+        val f = cur.infested.v
+        eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
+        loop in f.n {
+            spawn @shots summons.Critter(A, e.x, e.y, random.float(0, 2*math.pi), 10, f.dmg, f.ref, fx)
+        }
+    }
     if cur.jester {
         val j = cur.jester.v
         eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
@@ -412,13 +419,6 @@ task Seeker (A, e, fx, shots) {
         val b = cur.bane.v.ref
         spawn @fx attack.DotArea(A, [x=e.x, y=e.y, rs=(if b.level == 3 => 2 => 1)*b.area_size_m*27, color=colors.purple@0,
             dmg=b.area_dmg_m*b.dmg*(b.dot_dmg_m || 1), void_rift=true, duration=1s], fx)
-    }
-    if cur.infested {
-        val f = cur.infested.v
-        eng.play(snd.critter1, [pitch=random.float(0.95, 1.05), volume=0.5])
-        loop in f.n {
-            spawn @shots summons.Critter(A, e.x, e.y, random.float(0, 2*math.pi), 10, f.dmg, f.ref, fx)
-        }
     }
     if !last.from_enemy {
         spawn @fx DeathPassives(A, e, fx, shots)

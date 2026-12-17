@@ -58,7 +58,7 @@ session, `session#N` (this session: `sdl-snxkx`, for the repository
 | #47 | The review against PORTS.md of 2026-12-16 (state variables, sections 2, 6, 7, 12) | work | done in part (2026-12-17): ~25 state variables removed in 22 commits, each with 47 tests identical plain and ASAN; `doc/state.md`, `doc/loc.md`, `doc/fidelity.md` current; what remains is in `doc/state.md`, "What remains", and is asked to the author one at a time (#48 on) |
 | #48 | `e.stunned`: a pool of stuns (stunned to the end of the longer) or the original's flag (the end of an older stun frees the enemy early) | decision | closed (2026-12-17): the author keeps it as it is, recorded in `doc/state.md` |
 | #49 | `hit.f`: a pool of flashes per object, or the counter with `defer` | decision | closed (2026-12-17): the author chose the pool; done, 47 tests identical |
-| #50 | The curses on an enemy (jester, bane, infested, silenced): one table `e.curses`, walked at death in the original's order (infested, jester, bane; `enemies.lua:613-643`) | decision | the table is done (47 identical, today's order); the original's order changes `tst/game/chars3.out` (the only test with the three curses), waiting for the author's approval of the new output |
+| #50 | The curses on an enemy (jester, bane, infested, silenced): one table `e.curses`, walked at death in the original's order (infested, jester, bane; `enemies.lua:613-643`) | decision | closed (2026-12-17): done by the author's decision; `tst/game/chars3.out` and its two shots updated with his approval (the only test with the three curses); 47 identical |
 
 ## Items
 
