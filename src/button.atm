@@ -4,7 +4,7 @@
 ;;
 ;; A click is not an action of the button: the button emits
 ;; `:Button.click [id, but]` to the task `owner` (and lends its spring
-;; as the task to `owner.pub.springs@id`, if the owner keeps one), which decides what
+;; as the task to `owner.springs@id`, if the owner keeps one), which decides what
 ;; follows. The button lives until its owner aborts it. With `opts.info`,
 ;; a text shows under it while the mouse is over it. `opts.pull` and
 ;; `opts.dy` change the pull of its spring on hover (0.2) and the height
@@ -21,9 +21,9 @@ val shared = import "shared.atm"
 val info = import "info.atm"
 
 ;; The spring that a widget (`t`, set with `set :out` in a table of its
-;; owner) has as its `pub`, or nil.
+;; owner) has as its field `spring`, or nil.
 func spring_of (t) {
-    t && t.pub
+    t && t.spring
 }
 
 task Button (owner, id, x, y, label, opts) {
@@ -31,10 +31,10 @@ task Button (owner, id, x, y, label, opts) {
     val bg_color = opts && opts.bg_color || colors.bg
     val w = opts && opts.w || (eng.text_width(shared.pixul_font, label) + 8)
     val h = shared.pixul_font.h + 4
-    set pub = anim.spring(1)               ;; its spring, which the owner pulls
-    val s = pub
-    if owner.pub && owner.pub.springs {
-        set :out owner.pub.springs@id = task  ;; the owner pulls its spring on a click
+    set task.spring = anim.spring(1)       ;; its spring, which the owner pulls
+    val s = task.spring
+    if owner.springs {
+        set :out owner.springs@id = task  ;; the owner pulls its spring on a click
     }
     spawn anim.UISprings(s)
 

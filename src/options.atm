@@ -54,8 +54,8 @@ task NgText () {
 ;; (:arena). It ends on resume; restart, the menu, and quit go to their
 ;; screens (`:goto`).
 task Options (kind, host) {
-    set pub = [ springs=[] ]                ;; the springs its buttons lend
-    val springs = pub.springs
+    set task.springs = []                   ;; the springs its buttons lend
+    val springs = task.springs
     eng.cursor(true)
     pin ps = tasks()
     spawn @ps shared.Modal()

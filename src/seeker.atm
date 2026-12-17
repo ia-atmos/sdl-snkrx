@@ -316,7 +316,7 @@ task Seeker (A, e, fx, shots) {
                     ;; the leader, or a construct that taunts it
                     var l = A.units@0
                     loop o in taunts {
-                        set l = A.w.objs@(o.pub)
+                        set l = A.w.objs@(o.body)
                     }
                     ifs {
                         #e.aims > 0 => {
@@ -505,10 +505,10 @@ task Dot (e, dmg, duration, color, fx) {
 }
 
 ;; A taunt by a construct, for 4s, or until the construct is gone.
-;; Its `pub` is the body of the construct, which the chase follows (an
+;; Its field `body` is the body of the construct, which the chase follows (an
 ;; index: the table of the construct is pinned by the world).
 task Taunted (by) {
-    set pub = by.b
+    set task.body = by.b
     par :any {
         await(4s)
     } with {

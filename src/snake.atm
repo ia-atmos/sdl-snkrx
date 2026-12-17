@@ -260,7 +260,7 @@ task Unit (A, u, fx, shots) {
             }
         }
         if u.hp <= 0 {
-            emit @:task :Unit.lethal    ;; a blessing may save it
+            emit :Unit.lethal    ;; a blessing may save it
         }
     }
     par :any {
@@ -272,7 +272,7 @@ task Unit (A, u, fx, shots) {
         ;; with lasting 7, the seventh unit lives on for 10s (undead): no
         ;; hit touches it, but its own end
         if u.lasting_7 && (A.units@6 == u) {
-            emit @:task :Unit.undead
+            emit :Unit.undead
             par :any {
                 loop e on :Hit -> filter \{ (it.to == u) && it.from_undead } {
                     hurt(e)

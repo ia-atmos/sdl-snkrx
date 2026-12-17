@@ -35,8 +35,8 @@ func button_colors (c) {
 ;; The credits: a dark screen with the names, each a button to its page.
 ;; They end with "x" or Escape.
 task Credits () {
-    set pub = [ springs=[] ]                ;; the springs its buttons lend
-    val springs = pub.springs
+    set task.springs = []                   ;; the springs its buttons lend
+    val springs = task.springs
     spawn {
         loop on :draw {
             eng.rect(W/2, H/2, 2*W, 2*H, nil, nil, eng.rgba(0.1, 0.1, 0.1, 0.9))
@@ -106,8 +106,8 @@ task Credits () {
 ;; hold it). While the credits are open,
 ;; the buttons below stop (`in_credits`), as the shop under its tutorial.
 task WinButtons (last) {
-    set pub = [ springs=[] ]                ;; the springs its buttons lend
-    val springs = pub.springs
+    set task.springs = []                   ;; the springs its buttons lend
+    val springs = task.springs
     par {
         mute <!:draw> on :Win.mute {
             pin bs = tasks()
@@ -140,9 +140,9 @@ task WinButtons (last) {
     } with {
         loop {
             await :Credits.open
-            emit @:task :Win.mute [true]
+            emit :Win.mute [true]
             await Credits()
-            emit @:task :Win.mute [false]
+            emit :Win.mute [false]
         }
     }
 }
