@@ -817,8 +817,9 @@ task Area (A, a, fx) {
             act.stun(e, a.stun)
         }
         if a.juggernaut_push {
-            act.push(e, random.float(75, 100)*(a.knockback_m || 1), act.angle_to(a.parent, e.x, e.y))
-            set e.juggernaut_push = 3*a.dmg
+            ;; thrown: it hurts itself on a wall (`juggernaut_push`)
+            act.push(e, random.float(75, 100)*(a.knockback_m || 1), act.angle_to(a.parent, e.x, e.y), nil, nil,
+                [ juggernaut=3*a.dmg ])
         }
     }
     ;; echo barrage: smaller areas around, 0.3s apart

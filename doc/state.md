@@ -43,7 +43,7 @@ a time, in the parts that the port covers, with what became of each one.
 | `Seeker.barbarian_stunned` | `player.lua:2486-2489`, `enemies.lua:477` | twice the damage and no attacks | kept as a field (`stunned`) set by a task for its time |
 | `Seeker.slowed` (a tagged timer) | `enemies.lua:724-727` | the speed | kept, set by one task that restarts on a new slow (`SeekerSlows`) |
 | `Seeker.taunted` (a tagged timer) | `player.lua:2842`, `enemies.lua:306` | the target of the chase | kept as a field holding the taunter; it ends after 4 s, on a new taunt, or on `:Construct.gone` |
-| `Seeker.juggernaut_push`, `launcher_push` | `enemies.lua:299, 375-382` | the damage on a wall while thrown | kept, cleared at the end of the push phase |
+| `Seeker.juggernaut_push`, `launcher_push` | `enemies.lua:299, 375-382` | the damage on a wall while thrown | gone: the damage rides the `:Push` (`thrown`), and the wall branch of the push phase hits (the author's decision, 2026-12-17) |
 | `Seeker.pyrod` | `enemies.lua:441-442, 593-599` | an area on death after the hit of a pyromancer | gone: the hit carries it (`[pyrod=a]`), and the death reads the last hit |
 | `Seeker.doom`, `usurer_count` | `enemies.lua:758, 771` | counts toward a big hit | gone: loops of awaits on `:Curse` (`loop in 2 {...}`, `loop in passives.lv(...)`) |
 | `Player.chain_infused` (a tagged timer) | `player.lua:1727-1730` | the sparks of a hit | kept as a token field |
@@ -63,9 +63,9 @@ a time, in the parts that the port covers, with what became of each one.
 | `BuyScreen.in_tutorial` | `buy_screen.lua:84, 185-209, 222-233` | the shop stops (its groups are not updated) and Escape closes the tutorial instead of opening the options | gone: the shop is toggled off but for `:draw` while the tutorial runs beside it (`toggle on :Shop.on`) |
 | `Arena.in_credits` | `arena.lua:361, 395-404, 811, 896-907`, `SteamFollowButton` | the buttons of the win stop, the screen darkens, Escape closes the credits | gone: the buttons are toggled off while the credits run (`WinButtons`) |
 
-In the port, 49 of the 70 are gone. Of the other 21, five are data now:
+In the port, 50 of the 70 are gone. Of the other 20, five are data now:
 the factors `slowed` and `boost`, the cards of the shop (`run.cards`),
-and the numbers that the HUD shows (`start_time`, `wave`). The other 16
+and the numbers that the HUD shows (`start_time`, `wave`). The other 15
 are in the list below.
 
 ## What remains
@@ -81,7 +81,6 @@ not removed yet.
 | `e.curses.silenced` | `src/seeker.atm` (`Cursed`), read by the attacks of the elites and by the death | events `:Silence.on`/`off` and attack loops that pause on them | read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
 | `e.taunted` | `src/seeker.atm`, read by the chase in every step | the target as a parameter of the chase phase, restarted by `:Taunt` | a push aborts the chase phase, and the taunt must outlive it |
 | `e.push_invulnerable` | `src/seeker.atm`, push phase / hit loop | a hit loop with two phases | during it the hit loop still flashes and records the hit; the split moves the toggle into the runtime |
-| `e.juggernaut_push`, `e.launcher_push` | `src/attack.atm`, `src/seeker.atm` (walls) | the damage in the `:Push`, and the wall branch of the push phase | the wall branch reacts after the bounce of the walls task, so the order of hits within a contact changes |
 | `e.aiming` | `src/elite.atm`, read by the chase | `:Aim.on`/`off` events | a push aborts the chase phase, and an event would be lost across it |
 | `e.headbutting` | `src/elite.atm`, read by the chase and the contact | as `aiming` | as `aiming`; the polling of it is gone |
 | `u.divined` | `src/characters.atm`, read by the hit and the halo | `:Divined` with a pending count in the unit | the count would be the same state |

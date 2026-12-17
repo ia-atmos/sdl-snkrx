@@ -208,15 +208,6 @@ task Seeker (A, e, fx, shots) {
         loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :wall) } {
             spawn @(e.hit.fs) vfx.HfxUse(e.hit, 0.15, 200, 10, 100ms)
             act.bounce(e, c.nx, c.ny)
-            ;; thrown by a juggernaut or a launcher, it hurts itself
-            if e.juggernaut_push {
-                act.hit(e, e.juggernaut_push)
-                eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
-            }
-            if e.launcher_push {
-                act.hit(e, e.launcher_push)
-                eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
-            }
         }
     }
 
@@ -342,8 +333,13 @@ task Seeker (A, e, fx, shots) {
             } with {
                 await :Push -> filter \{ it.to == e }
             }
-            ;; pushed: tumbling with no steering, pushed again or not
+            ;; pushed: tumbling with no steering, pushed again or not;
+            ;; thrown by a juggernaut or a launcher, it hurts itself on a
+            ;; wall until the end of the phase
+            pin thrown = [ juggernaut=nil, launcher=nil ]
             loop {
+                set thrown.juggernaut = p.thrown && p.thrown.juggernaut || thrown.juggernaut
+                set thrown.launcher = p.thrown && p.thrown.launcher || thrown.launcher
                 set e.push_invulnerable = p.inv
                 seeker_push(e, p.f, p.r, p.contact)
                 set p = par :any {
@@ -357,6 +353,14 @@ task Seeker (A, e, fx, shots) {
                 } with {
                     ;; thrown against a wall (heavy impact, tremor, fracture)
                     loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :wall) } {
+                        if thrown.juggernaut {
+                            act.hit(e, thrown.juggernaut)
+                            eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
+                        }
+                        if thrown.launcher {
+                            act.hit(e, thrown.launcher)
+                            eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
+                        }
                         spawn @fx PushedOnWall(A, e, fx, shots)
                     }
                 } with {
@@ -380,8 +384,6 @@ task Seeker (A, e, fx, shots) {
                 until p == nil
             }
             set e.push_invulnerable = false
-            set e.juggernaut_push = nil
-            set e.launcher_push = nil
             phys.body_set(e.b, :damping, 0)
             phys.body_set(e.b, :angular_damping, 0)
         }
@@ -492,14 +494,14 @@ task TimedField (e, k, v, back, d) {
 }
 
 ;; The curse of the launcher: after it, the enemy flies along an axis, and
-;; hits itself on the wall (`launcher_push`).
+;; hits itself on the wall (`thrown` in its `:Push`).
 task LauncherCurse (e, c) {
     ;; a new curse replaces it (as `Cursed`)
     emit @:global :Cursed [ e=e, k=:launcher ]
     par :any {
         await(c.duration)
-        set e.launcher_push = c.a1
-        act.push(e, random.float(50, 75)*(c.a2.knockback_m || 1), random.table([0, math.pi, math.pi/2, -math.pi/2]))
+        act.push(e, random.float(50, 75)*(c.a2.knockback_m || 1), random.table([0, math.pi, math.pi/2, -math.pi/2]), nil, nil,
+            [ launcher=c.a1 ])
     } with {
         await :Cursed -> filter \{ (it.e == e) && (it.k == :launcher) }
     }

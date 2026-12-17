@@ -25,8 +25,8 @@ func hit (to, dmg, o) {
 
 ;; `contact`: the push comes from the begin of a contact, so it starts
 ;; from the velocity of before the contact (`body_vel0`), as in LÖVE.
-func push (to, f, r, inv, contact) {
-    send(to, :Push [ to=to, f=f, r=r, inv=inv, contact=contact ])
+func push (to, f, r, inv, contact, thrown) {
+    send(to, :Push [ to=to, f=f, r=r, inv=inv, contact=contact, thrown=thrown ])
 }
 
 func slow (amount, duration) {
