@@ -154,9 +154,15 @@ task Seeker (A, e, fx, shots) {
             }
         }
     }
+    ;; the taunt on it, at most one: a new one replaces the old (as the
+    ;; tagged timer `'taunt'`)
+    pin taunts = tasks()
     spawn {
         loop t on :Taunt -> filter \{ it.to == e } {
-            spawn @curses Taunted(e, t.by)
+            loop o in taunts {
+                abort o
+            }
+            spawn @taunts Taunted(t.by)
         }
     }
     spawn {
@@ -289,7 +295,10 @@ task Seeker (A, e, fx, shots) {
                 loop on :step {
                     steer.update(st)
                     ;; the leader, or a construct that taunts it
-                    val l = (e.taunted && e.taunted.v) || A.units@0
+                    var l = A.units@0
+                    loop o in taunts {
+                        set l = A.w.objs@(o.pub)
+                    }
                     ifs {
                         e.aiming > 0 => {
                             ;; aims at the leader (a shooter, a headbutter charging)
@@ -477,12 +486,14 @@ task Dot (e, dmg, duration, color, fx) {
 }
 
 ;; A taunt by a construct, for 4s, or until the construct is gone.
-task Taunted (e, by) {
+;; Its `pub` is the body of the construct, which the chase follows (an
+;; index: the table of the construct is pinned by the world).
+task Taunted (by) {
+    set pub = by.b
     par :any {
-        await act.Cursed(e, :taunted, by, 4s)
+        await(4s)
     } with {
         await :Construct.gone -> filter \{ it.o == by }
-        set e.taunted = nil
     }
 }
 
