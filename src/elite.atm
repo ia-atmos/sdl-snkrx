@@ -489,19 +489,24 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
             act.bounce(c, w.nx, w.ny)
         }
     }
-    var shielded = from
-    spawn {
-        await 500ms
-        set shielded = nil
-    }
     par :any {
-        loop h on :Hit -> filter \{ it.to == c } {
-            if !(shielded && (h.projectile == shielded)) {
+        ;; its hits, but not, in its first 0.5s, those of the projectile
+        ;; that made it (`from`)
+        watching 500ms {
+            loop h on :Hit -> filter \{ (it.to == c) && !(from && (it.projectile == from)) } {
                 spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
                 spawn @fxs act.ShowHp(c)
                 set c.hp -= math.max(h.dmg, 0)
+                until c.hp <= 0
             }
-            until c.hp <= 0
+        }
+        if c.hp > 0 {
+            loop h on :Hit -> filter \{ it.to == c } {
+                spawn @fxs vfx.HfxUse(c.hit, 0.25, 200, 10)
+                spawn @fxs act.ShowHp(c)
+                set c.hp -= math.max(h.dmg, 0)
+                until c.hp <= 0
+            }
         }
     } with {
         val t = await :trigger.enter -> filter \{ (it.b == c.b) && (it.other.kind == :player) }
