@@ -143,7 +143,14 @@ task Arena (A, enemies) {
     pin foes    = tasks()
     pin shots   = tasks()
     pin effects = tasks()
-    spawn levels.Hud(A)
+    ;; the kind of level, for the waves and for the HUD
+    val mode = ifs {
+        A.menu => :menu
+        enemies => :fixed
+        (((A.level - 25*A.loop) % 6) == 0) || ((A.level % 25) == 0) => :boss
+        else => :waves
+    }
+    pin hud = spawn levels.Hud(A, mode)
     spawn {
         loop on :draw {
             eng.pop()
@@ -245,21 +252,21 @@ task Arena (A, enemies) {
         }
         await false
     } with {
-        ifs {
-            A.menu => await false
-            enemies => {
+        match mode {
+            :menu => await false
+            :fixed => {
                 loop _, e in enemies {
                     spawn @foes seeker.Seeker(A, [x=e@0, y=e@1, level=e@2, elite=e@3, boss=e@4], effects, shots)
                 }
                 await levels.Quiet(A, foes, spawns)
             }
-            (((A.level - 25*A.loop) % 6) == 0) || ((A.level % 25) == 0) => par :any {
-                await levels.BossWaves(A, foes, spawns, effects, shots)
+            :boss => par :any {
+                await levels.BossWaves(A, hud, foes, spawns, effects, shots)
             } with {
                 await levels.Respawns(A, foes, spawns, effects, shots)
             }
-            else => par :any {
-                await levels.Waves(A, foes, spawns, effects, shots)
+            :waves => par :any {
+                await levels.Waves(A, hud, foes, spawns, effects, shots)
             } with {
                 await levels.Respawns(A, foes, spawns, effects, shots)
             }

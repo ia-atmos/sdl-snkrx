@@ -80,7 +80,7 @@ task WaveDistributed (A, n, foes, fx, shots) {
 }
 
 ;; The countdown and the waves of a level, until the last wave is gone.
-task Waves (A, foes, spawns, fx, shots) {
+task Waves (A, hud, foes, spawns, fx, shots) {
     pin fxs = tasks()           ;; the flashes of the HUD
     ;; The number of waves, by level.
     pin LEVEL_MAX_WAVES = &[
@@ -92,16 +92,19 @@ task Waves (A, foes, spawns, fx, shots) {
     ]
     set A.max_waves = LEVEL_MAX_WAVES@(level_index(A.level))
     set A.wave = 0
+    ;; the countdown, shown by the HUD
     set A.start_time = 3
+    emit @hud :Hud.countdown
     await 1s
-    loop in 3 {
+    loop i in 3 {
         await 1s
-        if A.start_time > 1 {
+        if i < 2 {
             eng.play(snd.alert1) <- &[volume=0.5]
         }
         set A.start_time -= 1
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
     }
+    emit @hud :Hud.go
     eng.play(snd.alert1) <- &[pitch=1.2, volume=0.5]
     vfx.shake(4, 0.25)
     spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red@0, fx)
@@ -135,19 +138,21 @@ task Waves (A, foes, spawns, fx, shots) {
 ;; of `Arena:on_enter`: the countdown, the boss at the center, and a wave
 ;; whenever only the boss is left, until the boss is dead and the arena
 ;; is quiet.
-task BossWaves (A, foes, spawns, fx, shots) {
+task BossWaves (A, hud, foes, spawns, fx, shots) {
     pin fxs = tasks()           ;; the flashes of the HUD
-    set A.boss_level = true
+    ;; the countdown, shown by the HUD
     set A.start_time = 3
+    emit @hud :Hud.countdown
     await 1s
-    loop in 3 {
+    loop i in 3 {
         await 1s
-        if A.start_time > 1 {
+        if i < 2 {
             eng.play(snd.alert1) <- &[volume=0.5]
         }
         set A.start_time -= 1
         spawn @fxs vfx.HfxUse(A.cond1, 0.25, 200, 10)
     }
+    emit @hud :Hud.go
     eng.play(snd.alert1) <- &[pitch=1.2, volume=0.5]
     vfx.shake(4, 0.25)
     spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red@0, fx)
@@ -200,21 +205,38 @@ task RespawnGroup (A, q, foes, fx, shots) {
 ;;; HUD ;;;
 
 ;; The countdown and the waves, over the arena, as `Arena:draw`.
-task Hud (A) {
+task Hud (A, mode) {
+    ;; the time of the run, as `Arena:draw` with `state.run_timer`
+    pin run_timer = func () {
+        if STATE.run_timer && A.run && !A.menu {
+            eng.print_centered(shared.fat_font, to.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
+        }
+    }
+    ;; the countdown of the waves, from `:Hud.countdown` to `:Hud.go`
+    if (mode == :waves) || (mode == :boss) {
+        watching :Hud.countdown {
+            loop on :draw {
+                run_timer()
+            }
+        }
+        watching :Hud.go {
+            loop on :draw {
+                eng.push(W/2, H/2 - 48, 0, A.cond1.s.x)
+                eng.print_centered(shared.fat_font, to.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
+                               if A.cond1.f > 0 => colors.fg@0 => colors.red@0)
+                eng.pop()
+                run_timer()
+            }
+        }
+    }
     loop on :draw {
-        ifs {
-          (A.start_time || 0) > 0 => {
-            eng.push(W/2, H/2 - 48, 0, A.cond1.s.x)
-            eng.print_centered(shared.fat_font, to.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
-                           if A.cond1.f > 0 => colors.fg@0 => colors.red@0)
-            eng.pop()
-          }
-          A.boss_level => {
+        match mode {
+          :boss => {
             eng.push(A.x2 - 106, A.y1 - 10, 0, A.cond2.s.x)
             eng.print_centered(shared.fat_font, "kill the elite", A.x2 - 106, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
             eng.pop()
           }
-          A.max_waves => {
+          :waves => {
             eng.push(A.x2 - 50, A.y1 - 10, 0, A.cond2.s.x)
             eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
             eng.pop()
@@ -224,11 +246,9 @@ task Hud (A) {
                      if A.cond1.f > 0 => colors.fg@0 => colors.yellow@0)
             eng.pop()
           }
+          else => nil
         }
-        ;; the time of the run, as `Arena:draw` with `state.run_timer`
-        if STATE.run_timer && A.run && !A.menu {
-            eng.print_centered(shared.fat_font, to.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
-        }
+        run_timer()
     }
 }
 
