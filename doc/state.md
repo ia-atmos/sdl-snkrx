@@ -26,64 +26,86 @@ a time, in the parts that the port covers, with what became of each one.
 | `Arena.quitting` | `arena.lua:425` | the end of a level happens once | gone: the end is after the loop of waves, in a `par :any` with death |
 | `Arena.died` | `arena.lua:820` | no spawns and no end after death | gone: death aborts the waves (`par :any`) |
 | `Arena.arena_clear_text` (as a flag) | `arena.lua:672` | the clear happens once | gone: as `quitting` |
-| `Arena.start_time` | `arena.lua:206-210` | the countdown, and the HUD reads it | kept as a field for the HUD; the countdown is a loop of three |
-| `Arena.wave` | `arena.lua:205, 217` | the number of the wave, read by the condition of the end and by the HUD | kept as a field for the HUD; the end follows the loop |
+| `Arena.start_time` | `arena.lua:206-210` | the countdown, and the HUD reads it | the number shown, a field for the HUD; the countdown is a loop of three, and the HUD's phases follow `:Hud.countdown` and `:Hud.go` |
+| `Arena.wave` | `arena.lua:205, 217` | the number of the wave, read by the condition of the end and by the HUD | the number shown; the waves are `loop w in A.max_waves` |
 | `Seeker.headbutt_charging` | `enemies.lua:186-191` | no second headbutt while one charges; the seeker aims | gone as a guard: the loop of the attack; the aim is the count `e.aiming` |
-| `Seeker.headbutting` | `enemies.lua:193, 198, 410-432` | the dash: no chasing, and a hit ends it | kept: read by the movement and by the contacts |
+| `Seeker.headbutting` | `enemies.lua:193, 198, 410-432` | the dash: no chasing, and a hit ends it | kept: read by the chase and by the contact with a unit, which emits `:Headbutted` to end the dash (no polling) |
 | `Seeker.last_headbutt_time` | `enemies.lua:182, 184, 194` | 10 s between headbutts | gone: `await WaitReal(10)` beside the dash |
 | `Seeker.shooting` | `enemies.lua:222, 308` | the shooter aims instead of chasing | the count `e.aiming` |
 | `Seeker.speed_boosting` (a timestamp, with a tagged timer) | `enemies.lua:269-277, 719-720` | the factor of a speed boost, and its end | gone as a timestamp: a task (`SpeedBoosts`) with the time in a local; the factor `e.boost` remains |
-| `ShopCard.selected` | `buy_screen.lua:1617, 1638, 1651, 1659-1662` | the look of a card, its pulse, and whether a click buys it | the phase *over* of the card, with a local read by its drawing |
+| `ShopCard.selected` | `buy_screen.lua:1617, 1638, 1651, 1659-1662` | the look of a card, its pulse, and whether a click buys it | gone: the phase *over* of the card; its background is a drawing muted out of it (`:Card.out`) |
 | `ShopCard.owned`, `ShopCard.owned_n` (set by `refresh`) | `buy_screen.lua:1597-1611` | the marks of the copies in the party, refreshed by every writer | gone: computed when the card draws (`owned_marks`) |
-| `CharacterPart.just_created` | `buy_screen.lua:1162-1163, 1211` | no sale in the first 0.1 s of a square | a local, cleared by a task after 0.1 s |
+| `CharacterPart.just_created` | `buy_screen.lua:1162-1163, 1211` | no sale in the first 0.1 s of a square | gone: the sale by a right click is a task of the square that starts after 0.1 s |
 | `selected` of the buttons of the shop (reroll, lock, level, GO) | `buy_screen.lua:706, 717, 733, 741, 769, 789, 797, 822-872, 996-1040` | the look, and whether a click counts | gone: the phases of `ShopButton` |
 | `GoButton.transitioning` | `buy_screen.lua:690, 709` | GO starts the level once | gone: after GO, the shop awaits forever, until the transition aborts it |
 | `locked_state` (a global) | `buy_screen.lua:61, 136, 173, 703, 763-765, 1625` | the cards kept for the next shop, rewritten by four writers | the fields `run.locked` and `run.cards`, written by the shop only |
-| `Seeker.jester_cursed`, `bane_cursed`, `infested`, `silenced` (tagged timers) | `enemies.lua:730-760` | the curses, read when the enemy dies or attacks | kept as fields holding a token (`Cursed`): a new curse replaces the token |
+| `Seeker.jester_cursed`, `bane_cursed`, `infested`, `silenced` (tagged timers) | `enemies.lua:730-760` | the curses, read when the enemy dies or attacks | kept as fields holding the curse, read on death or on an attack; a new curse ends the old one by `:Cursed` (no token) |
 | `Seeker.barbarian_stunned` | `player.lua:2486-2489`, `enemies.lua:477` | twice the damage and no attacks | kept as a field (`stunned`) set by a task for its time |
 | `Seeker.slowed` (a tagged timer) | `enemies.lua:724-727` | the speed | kept, set by one task that restarts on a new slow (`SeekerSlows`) |
-| `Seeker.taunted` (a tagged timer) | `player.lua:2842`, `enemies.lua:306` | the target of the chase | kept as a token field |
+| `Seeker.taunted` (a tagged timer) | `player.lua:2842`, `enemies.lua:306` | the target of the chase | kept as a field holding the taunter; it ends after 4 s, on a new taunt, or on `:Construct.gone` |
 | `Seeker.juggernaut_push`, `launcher_push` | `enemies.lua:299, 375-382` | the damage on a wall while thrown | kept, cleared at the end of the push phase |
 | `Seeker.pyrod` | `enemies.lua:441-442, 593-599` | an area on death after the hit of a pyromancer | gone: the hit carries it (`[pyrod=a]`), and the death reads the last hit |
-| `Seeker.doom`, `usurer_count` | `enemies.lua:758, 771` | counts toward a big hit | kept as counters |
+| `Seeker.doom`, `usurer_count` | `enemies.lua:758, 771` | counts toward a big hit | gone: loops of awaits on `:Curse` (`loop in 2 {...}`, `loop in passives.lv(...)`) |
 | `Player.chain_infused` (a tagged timer) | `player.lua:1727-1730` | the sparks of a hit | kept as a token field |
-| `Player.divined`, `Player.undead` | `player.lua:813-818, 1600-1611` | a second life, ten more seconds | kept as fields (the hit and the drawing read them) |
+| `Player.divined`, `Player.undead` | `player.lua:813-818, 1600-1611` | a second life, ten more seconds | `divined` kept as a field (the hit and the halo read it); `undead` gone: a phase of 10 s after the loop of the life, and the drawing turns to an outline on `:Unit.undead` |
 | `Player.fairyd` | `player.lua:693-727, 1454` | the halo of the fairy | gone: the halo reads the speed it gives |
 | `Player.hasted` (a timestamp, with a tagged timer) | `player.lua:3853, 1329-1332` | the speed of haste, by the time since the orb | kept as a token holding the time |
-| `sorcerer_count`, `dg_counter`, `barrager_counter` | `player.lua:58-73, 376, 644` | the repeats of the sorcerers, the gun kata, the volley | kept as counters (the barrager's as a local) |
+| `sorcerer_count`, `dg_counter`, `barrager_counter` | `player.lua:58-73, 376, 644` | the repeats of the sorcerers, the gun kata, the volley | `sorcerer_count` kept; `dg_counter` gone (`Shoot` emits `:Shot`, counted by `GunKatas`); `barrager_counter` gone (`loop i in 3`) |
 | `Player.stored_heal` | `player.lua:1568-1570` | the healing of the psykeeper | kept as a field |
-| `Critter.invulnerable` | `player.lua:3887-3888, 3933` | no hit in the first 0.5s | a local cleared by a task |
+| `Critter.invulnerable` | `player.lua:3887-3888, 3933` | no hit in the first 0.5s | gone: `await 500ms` before its loop of hits |
 | `HealingOrb.cant_be_picked_up`, `Gold.cant_be_picked_up` | `player.lua:3670-3671, 3777-3778` | no pickup in the first 0.5s | gone: `await 500ms` before awaiting a unit |
 | `Arena.choosing_passives` | `arena.lua:719, 294, 361, 1127` | the arena waits for the choice | gone: the choice is a step of `Clear` |
-| `PassiveCard.selected`, `ItemCard.selected` | `buy_screen.lua:1392, 1443, 1542` | the look, and whether a click counts | the phases of the card (a local for the drawing of the item) |
+| `PassiveCard.selected`, `ItemCard.selected` | `buy_screen.lua:1392, 1443, 1542` | the look, and whether a click counts | gone: the phases of the card, and the background of the item muted out of its phase *over* |
 | `info_text` of an object under the mouse (`Button`, `LevelButton`, `CharacterPart`, `CharacterIcon`, `ClassIcon`, `ItemCard`, `PassiveCard`) | `buy_screen.lua:119-128, 1261-1323, 1395-1416, 1515-1562, 1759-1788, 2013-2060` | whether a text is open, to close it on exit, on death, and before making it again | gone: the text is a branch of the phase *over* of its owner (`src/info.atm`) |
 | `info_text`, `info_text_2` of a message (`BuyScreen`, `GoButton`, `RerollButton`, `LevelButton`, `ItemCard`), with a tagged timer | `buy_screen.lua:275-322, 692-700, 824-864, 998-1027, 1445-1452` | one message at a time for its owner, closed 2 s after the last request | gone: a task per owner (`Messages`), whose 2 s start again in a `par :any` |
-| `CharacterPart.highlighted` | `buy_screen.lua:1335-1345, 2004-2050` | the look of a square while the icon of one of its classes is under the mouse | a local of the square, set on `:Shop.highlight` from the icon |
-| `CharacterPart.grabbed`, `BuyScreen.unit_grabbed` | `buy_screen.lua:1170-1201`, `BuyScreen:draw` | a unit dragged in the party: its squares are not drawn in their row, and the screen draws a ghost of them at the mouse | `grabbed` kept, as a field of the row shared by the squares of the unit (each draws its own ghost); `unit_grabbed` gone: the drag is a phase of the square, from the click to the release |
+| `CharacterPart.highlighted` | `buy_screen.lua:1335-1345, 2004-2050` | the look of a square while the icon of one of its classes is under the mouse | gone as a flag: the colors of the square are data, set on `:Shop.highlight` |
+| `CharacterPart.grabbed`, `BuyScreen.unit_grabbed` | `buy_screen.lua:1170-1201`, `BuyScreen:draw` | a unit dragged in the party: its squares are not drawn in their row, and the screen draws a ghost of them at the mouse | gone: the dragged square emits `:Shop.grab` and `:Shop.drop`, and each square of the row draws its row phase and its ghost phase in turn; `unit_grabbed` gone: the drag is a phase of the square, from the click to the release |
 | `BuyScreen.in_tutorial` | `buy_screen.lua:84, 185-209, 222-233` | the shop stops (its groups are not updated) and Escape closes the tutorial instead of opening the options | gone: the shop is toggled off but for `:draw` while the tutorial runs beside it (`toggle on :Shop.on`) |
 | `Arena.in_credits` | `arena.lua:361, 395-404, 811, 896-907`, `SteamFollowButton` | the buttons of the win stop, the screen darkens, Escape closes the credits | gone: the buttons are toggled off while the credits run (`WinButtons`) |
 
-Count so far: 70 variables in the original (counting the nine flags of
-the steering as one, the `selected` of the four buttons of the shop as
-one, and the `info_text` of the objects under the mouse, and of the
-messages, as one each). In the port, 36 of them are gone. The other 34
-became 34 variables, none of which guards a phase of the task that sets
-it:
+In the port, 47 of the 70 are gone. Of the other 23, five are data now:
+the factors `slowed` and `boost`, the cards of the shop (`run.cards`),
+and the numbers that the HUD shows (`start_time`, `wave`). The other 18
+are in the list below.
 
-- 18 fields that other tasks read (from 19 of the original): the dragged
-  unit, the curses (4), the stun, the slow, the taunt, the throws (2), the chain
-  infusion, the second life, undead, the haste, the stored healing, and
-  the three of the elites (`aiming`, a count shared by two attacks, for
-  `headbutt_charging` and `shooting`; `headbutting`; `boost`);
-- 6 counts: of the tasks of a flash and of a bar of hp (2), of the
-  curses toward a big hit (2), of the repeats of a sorcerer and of the
-  gun kata (2);
-- 6 locals of a task: `selected` of a card and of an item, `created` and
-  `lit` of a square, `invulnerable` of a critter, the count of the
-  barrager;
-- 4 fields of the run or of the HUD (from 3): `locked` and `cards`,
-  `start_time`, `wave`.
+## What remains
 
-The two counters are state, but not a flag guarding a phase: each
-counts tasks that are running, and a task restarts the effect by simply
-running. The original restarts it by cancelling a timer by its tag.
+The inventory of 2026-12-16 (every `var`, field and C static of `src`,
+`eng` and the C of `eng/*.h` that an `if` or a `match` reads to decide
+what to do next). Each line says what would remove it, and why it is
+not removed yet.
+
+| What | Where | What would remove it | Why it stays |
+|------|-------|----------------------|--------------|
+| `u.hp_shown` | `src/act.atm` (`ShowHp`), read by `draw_hp_bar` | the bar drawn by the task that shows it | it counts overlapping `ShowHp` of 1.5 s and 2 s; one restartable task would cut the longer one, and a draw in each would draw the bar twice |
+| `h.f` of a hit effect | `src/fx.atm` (`HfxUse`), read by the drawings | as `hp_shown` | as `hp_shown` |
+| `e.stunned`, `e.silenced` | `src/seeker.atm`, read by the attacks of the elites and by the death | events `:Stun.on`/`off` and attack loops that pause on them | read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
+| `e.taunted` | `src/seeker.atm`, read by the chase in every step | the target as a parameter of the chase phase, restarted by `:Taunt` | a push aborts the chase phase, and the taunt must outlive it |
+| `e.jester`, `e.bane`, `e.infested` | `src/seeker.atm` (`Cursed`), read at death | `:Seeker.died`, on which each live curse acts | the order of the death effects would change (random draws) |
+| `e.push_invulnerable` | `src/seeker.atm`, push phase / hit loop | a hit loop with two phases | during it the hit loop still flashes and records the hit; the split moves the toggle into the runtime |
+| `e.juggernaut_push`, `e.launcher_push` | `src/attack.atm`, `src/seeker.atm` (walls) | the damage in the `:Push`, and the wall branch of the push phase | the wall branch reacts after the bounce of the walls task, so the order of hits within a contact changes |
+| `e.aiming` | `src/elite.atm`, read by the chase | `:Aim.on`/`off` events | a push aborts the chase phase, and an event would be lost across it |
+| `e.headbutting` | `src/elite.atm`, read by the chase and the contact | as `aiming` | as `aiming`; the polling of it is gone |
+| `u.divined` | `src/characters.atm`, read by the hit and the halo | `:Divined` with a pending count in the unit | the count would be the same state |
+| `u.stored_heal` | `src/snake.atm` | | an amount of damage with a threshold, not a count of events: data |
+| `run.locked` | `src/shop.atm`, saved in the run | | it outlives the shop and is saved |
+| `timer` of `Cooldown`, `tk.t` of `Every` | `src/attack.atm` | `await` of the period | the period changes in every tick (`aspd_m`), the timer is drawn, and `Every` carries the remainder |
+| `pp.chain_infused` | `src/snake.atm`, read by `ProjectileHit` | stamped on the projectile at the shot | projectiles in flight would change |
+| `u.sorcerer_count` | `src/attack.atm` (`sorcerer_due`) | a `loop in k` in each attack loop | the casts of the gambler count it from concurrent tasks |
+| `u.hasted` | `src/summons.atm`, read by `unit_buffs` in every step | a task per unit that computes the factor | the factor would be one step late |
+| `A.spawns_prevented` | `src/spawn.atm`, `src/level.atm` | | a quantity, produced by spawns and consumed every 8 s: data |
+| `HELD.*.n`, `HELD.*.since` | `src/input.atm` | events of turning | polled in every step by the leader, the camera and the ouroboros |
+| `CAM.shakes[].t0` | `src/fx.atm` | a task per shake | the elapsed time is the datum of the amplitude, and the camera sums the shakes in a fixed order |
+| `timer` of `anim.During` | `eng/anim.atm` | | the elapsed time of an interpolation: data; it ends in the first tick past the duration (`doc/relaxed.md`) |
+| `EG_SND`, `PW_OK` | `eng/eng.h`, `eng/phys.h` | | guards at the C boundary, set once |
+| `EG_PREMUL_OK`, `EG_CUR`, `EG_GEN`/`EG_DONE`, `PW_USED`/`PW_DEAD_N` | `eng/eng.h`, `eng/phys.h` | | a probe of the driver, the current canvas, the channels of the mixer thread, the slots of the bodies: state of the C libraries |
+
+Gone in the port since the first count (port-only flags and counters):
+the blink `shown` of ten effects (`mute <:draw> on :Blink`), `homing_on`,
+`enabled` of the steering, `last` of a seeker (the value of its life),
+`spawn_effect`, the free reroll (a price), `flash` of a class icon (a
+color), the flags of searches (early returns, `iter.any`/`all`), `alive`
+of the constructs (`:Construct.gone`), `shielded`, `boss_level` (the mode
+of the arena), the tokens of `Cursed` and `launcher_curse` (`:Cursed`),
+the elapsed times of the speed boost, the boss attack and the force of
+an area (`anim.During`), and `EG_OFF` in C (an argument).
