@@ -197,7 +197,7 @@ task Projectile (A, p, fx) {
     val c = p.character
     pin hit_list = []
     phys.body(A.w, p, :dynamic, p.x, p.y, :projectile) <- &[:rect, 10, 4]
-    set :out A.w.objs@(p.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(p.b).task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, p.b)
     }
@@ -346,7 +346,7 @@ task Projectile (A, p, fx) {
         }
         set p.dvr = random.float(-math.pi/4, math.pi/4)
         await 4s
-        await vfx.Blink(task)
+        await vfx.Blink(pub)
         if p.level == 3 {
             eng.play(random.table([snd.saboteur_hit1, snd.saboteur_hit2]), [pitch=random.float(0.95, 1.05), volume=0.2])
             eng.play(snd.magic_area1, [pitch=random.float(0.95, 1.05), volume=0.075])
@@ -550,7 +550,7 @@ task Pet (A, x, y, r, v, parent, fx) {
     eng.trace("add", to.stringf("Pet %.1f %.1f", x, y))
     val o = phys.body(A.w, [ kind=:pet, w=8, h=8, x=x, y=y, r=r, v=v, pierce=6, ricochet=1, hit=vfx.hfx(1),
               color=data.CHARACTERS.hunter.color ], :dynamic, x, y, :projectile, [:rect, 8, 8])
-    set :out A.w.objs@(o.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
     }
@@ -709,7 +709,7 @@ task WallArrow (x, y, r, color) {
         }
     }
     await(random.int(800ms, 2s))
-    await vfx.Blink(task)
+    await vfx.Blink(pub)
 }
 
 ;; As `WallKnife`: a knife that bounces off the wall, spinning, slows down
@@ -717,7 +717,7 @@ task WallArrow (x, y, r, color) {
 task WallKnife (A, x, y, r, v, color, fx) {
     val k = phys.body(A.w, [ kind=:knife, w=10, h=4, x=x, y=y, r=r, v=v, vr=r ], :dynamic, x, y, :projectile)
         <- &[:rect, 10, 4]
-    set :out A.w.objs@(k.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(k.b).task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, k.b)
     }
@@ -744,7 +744,7 @@ task WallKnife (A, x, y, r, v, color, fx) {
         }
     }
     await anim.Tween(random.float(0.8, 1.6), k, [v=0], anim.linear)
-    await vfx.Blink(task)
+    await vfx.Blink(pub)
 }
 
 ;; The sound of a projectile that hits an enemy.
@@ -869,7 +869,7 @@ task Area (A, a, fx) {
     await 200ms
     set st.color = a.color
     ;; blinks 7 times, as `every_immediate(0.05, ..., 7)`
-    await vfx.Blink(task)
+    await vfx.Blink(pub)
 }
 
 ;; The areas of an echo barrage: as many as its level, 0.3s apart.
@@ -994,7 +994,7 @@ task DotArea (A, a, fx) {
         ;; it lasts its duration, or the life of its unit
         if a.duration && (a.duration > 500ms) {
             await(a.duration - 350ms)
-            await vfx.Blink(task)
+            await vfx.Blink(pub)
         } else {
             loop on :step {
                 until a.parent && !is.in(a.parent, A.units)
@@ -1073,7 +1073,7 @@ task ForceArea (A, a, fx) {
             act.push(e, 50*(a.knockback_m || 1), act.angle_to(a, e.x, e.y))
         }
     }
-    await vfx.Blink(task)
+    await vfx.Blink(pub)
 }
 
 ;;; SHOOTING ;;;

@@ -49,7 +49,7 @@ task Divined (u, fx) {
 ;; A haste of 4s; its field `t0` is its start, from which the unit
 ;; computes its speed.
 task Hasted () {
-    set task.t0 = eng.tick()/60
+    set pub.t0 = eng.tick()/60
     await 4s
 }
 
@@ -99,7 +99,7 @@ task Unit (A, u, fx, shots) {
     set u.r = u.r || 0
     unit.stats(u, true, A.ng)
     phys.body(A.w, u, :dynamic, u.x, u.y, :player) <- &[:rect, 9, 9]
-    set :out A.w.objs@(u.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(u.b).task = pub   ;; its contacts come to this task
     phys.body_set(u.b, :angle, u.r)
     defer {
         phys.body_free(A.w, u.b)

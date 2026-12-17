@@ -30,7 +30,7 @@ task EnemyProjectile (A, p, fx) {
     set p.w = 10
     set p.h = 4
     phys.body(A.w, p, :dynamic, p.x, p.y, :enemy_projectile) <- &[:rect, 10, 4]
-    set :out A.w.objs@(p.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(p.b).task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, p.b)
     }
@@ -428,7 +428,7 @@ task ForcerPull (A, e, fx) {
     }
     spawn {
         await 1650ms
-        await vfx.Blink(task)
+        await vfx.Blink(pub)
     }
     eng.play(snd.force1, [pitch=random.float(0.95, 1.05), volume=0.5])
     par :any {
@@ -466,7 +466,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
     unit.stats(c, true, A.ng)
     set c.dmg = dmg
     phys.body(A.w, c, :dynamic, x, y, :enemy_projectile) <- &[:rect, 7, 4]
-    set :out A.w.objs@(c.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(c.b).task = pub   ;; its contacts come to this task
     phys.body_restitution(c.b, 0.5)
     set c.st = steer.steerable(c.b, c.v, 400, math.pi, 1)
     val st = c.st

@@ -25,8 +25,8 @@ val MENU_X2 = W/2 + 0.8*W/2
 val MENU_Y2 = H/2 + 0.8*H/2
 
 task Menu () {
-    set task.springs = []                   ;; the springs its buttons lend
-    val springs = task.springs
+    set pub.springs = []                   ;; the springs its buttons lend
+    val springs = pub.springs
     pin title = text.new([ [text="[wavy_mid, fg]SNKRX", font=shared.fat_font, alignment=:center] ])
 
     ;; the arena, with a snake that runs by itself, as the original's
@@ -48,12 +48,12 @@ task Menu () {
     }
 
     pin bs = tasks()
-    spawn @bs button.Button(task, :arena_run, 55, H/2 - 10, "arena run")
-    spawn @bs button.Button(task, :options,   47, H/2 + 12, "options")
-    spawn @bs button.Button(task, :quit,      37, H/2 + 34, "quit")
+    spawn @bs button.Button(pub, :arena_run, 55, H/2 - 10, "arena run")
+    spawn @bs button.Button(pub, :options,   47, H/2 + 12, "options")
+    spawn @bs button.Button(pub, :quit,      37, H/2 + 34, "quit")
     val soundtrack =
-        spawn @bs button.Button(task, :soundtrack, W - 72, H - 40, "buy the soundtrack!")
-    spawn @bs button.Button(task, :discord, W - 92, H - 17, "join the community discord!")
+        spawn @bs button.Button(pub, :soundtrack, W - 72, H - 40, "buy the soundtrack!")
+    spawn @bs button.Button(pub, :discord, W - 92, H - 17, "join the community discord!")
 
     spawn {
         loop on :draw {

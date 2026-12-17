@@ -50,10 +50,10 @@ func max_xp (level) {
 ;; With `lines`, a text shows while the mouse is over it, made again when
 ;; a click changes it (`LevelButton:create_info_text`).
 task ShopButton (owner, id, x, y, look, lines) {
-    set task.spring = anim.spring(1)       ;; its spring, which the owner pulls
-    val s = task.spring
+    set pub.spring = anim.spring(1)       ;; its spring, which the owner pulls
+    val s = pub.spring
     if owner.springs {
-        set :out owner.springs@id = task  ;; the owner pulls its spring on a click
+        set :out owner.springs@id = pub  ;; the owner pulls its spring on a click
     }
     spawn anim.UISprings(s)
     pin draw = func (over) {
@@ -466,10 +466,10 @@ task Party (shop, run, fx, leveled) {
 ;; experience change. Out of the shop (`shop` is nil), it is smaller (`sc`,
 ;; in a card of 30x45), with no experience, and it is not clicked.
 task ItemCard (shop, i, x, y, p, sc) {
-    set task.spring = anim.spring(1)       ;; its spring, which the owner pulls
-    val s = task.spring
+    set pub.spring = anim.spring(1)       ;; its spring, which the owner pulls
+    val s = pub.spring
     if shop && shop.items {
-        set :out shop.items@i = task      ;; the shop pulls its spring on `:Shop.item_up`
+        set :out shop.items@i = pub      ;; the shop pulls its spring on `:Shop.item_up`
     }
     spawn anim.UISprings(s)
     val w = if shop => 40 => 30
@@ -660,11 +660,11 @@ func shop_sell (run, i, copy) {
 ;; updating its groups `main` and `effects` while `in_tutorial`).
 ;; The same while the options are open (`paused`).
 task Shop (run) {
-    val me = task
+    val me = pub
     eng.cursor(true)
     par {
         mute <!:draw> on :Shop.mute {
-            await ShopMain(run, task)
+            await ShopMain(run, pub)
         }
     } with {
         loop {
@@ -699,10 +699,10 @@ task Shop (run) {
 }
 
 task ShopMain (run, shop) {
-    set task.springs = []                   ;; the springs its widgets lend
-    set task.items = []
-    val springs = task.springs
-    val items = task.items
+    set pub.springs = []                   ;; the springs its widgets lend
+    set pub.items = []
+    val springs = pub.springs
+    val items = pub.items
     pin fx = tasks()
 
     ;; the texts
@@ -750,7 +750,7 @@ task ShopMain (run, shop) {
                 pin cs = tasks()
                 loop i in 3 {
                     if run.cards@i {
-                        spawn @cs ShopCard(task, i, cards_at@i, 75, run.cards@i, run.units)
+                        spawn @cs ShopCard(pub, i, cards_at@i, 75, run.cards@i, run.units)
                     }
                 }
                 await :Shop.reroll
@@ -764,7 +764,7 @@ task ShopMain (run, shop) {
             do {
                 pin ps = tasks()
                 loop k, p in run.passives {
-                    spawn @ps ItemCard(task, k, 45 + (k % 4)*60, 182 + (k // 4)*50, p)
+                    spawn @ps ItemCard(pub, k, 45 + (k % 4)*60, 182 + (k // 4)*50, p)
                 }
                 await :Shop.items
             }
@@ -777,7 +777,7 @@ task ShopMain (run, shop) {
         loop {
             set e = do {
                 pin p = tasks()
-                spawn @p Party(task, run, fx, e.leveled)
+                spawn @p Party(pub, run, fx, e.leveled)
                 await :Shop.party
             }
         }
@@ -785,20 +785,20 @@ task ShopMain (run, shop) {
 
     ;; the buttons
     pin bs = tasks()
-    spawn @bs ShopButton(task, :reroll, 150, 18, \{
+    spawn @bs ShopButton(pub, :reroll, 150, 18, \{
         [ w=54, h=16, out="[bg10]reroll: [yellow]2", over="[fgm5]reroll: 2", color=colors.bg@1 ] })
-    spawn @bs ShopButton(task, :lock, 205, 18, \{
+    spawn @bs ShopButton(pub, :lock, 205, 18, \{
         val t = if run.locked => "unlock" => "lock"
         [ w=(if run.locked => 44 => 32), h=16, out=(if run.locked => "[fgm5]" => "[bg10]") ++ t,
           over="[fgm5]" ++ t, color=(if run.locked => colors.fg@0 => colors.bg@1) ] })
-    spawn @bs ShopButton(task, :level, W/2, 18, \{
+    spawn @bs ShopButton(pub, :level, W/2, 18, \{
         [ w=16, h=16, out="[bg10]" ++ to.string(run.shop_level), over="[fgm5]" ++ to.string(run.shop_level),
           color=colors.bg@1, xp=[max_xp(run.shop_level), run.shop_xp] ] },
         \{ info.of_shop_level(run.shop_level, run.shop_xp) })
-    spawn @bs ShopButton(task, :go, W - 90, H - 20, \{
+    spawn @bs ShopButton(pub, :go, W - 90, H - 20, \{
         [ w=28, h=18, out="[greenm5]GO!", over="[fgm5]GO!", color=colors.green@0 ] })
-    spawn @bs button.Button(task, :restart, W/2 + 148, 18, "R", [ info=info.line("[fg]restart run") ])
-    spawn @bs button.Button(task, :guide, W/2 + 129, 18, "?", [ info=info.line("[fg]guide") ])
+    spawn @bs button.Button(pub, :restart, W/2 + 148, 18, "R", [ info=info.line("[fg]restart run") ])
+    spawn @bs button.Button(pub, :guide, W/2 + 129, 18, "?", [ info=info.line("[fg]guide") ])
 
     ;; the messages, each of its owner in the original: the shop (a unit
     ;; at its maximum level, the party full), GO, reroll, the level of the

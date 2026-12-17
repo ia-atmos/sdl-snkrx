@@ -200,7 +200,7 @@ func free_place (A) {
 task Sentry (A, u, fx, shots) {
     val s = phys.body(A.w, [ kind=:sentry, w=6, h=6, x=u.x, y=u.y, r=0, color=u.color, hit=vfx.hfx(1), dmg=u.dmg,
               area_size_m=u.area_size_m, area_dmg_m=u.area_dmg_m ], :static, u.x, u.y, :player, [:rect, 6, 6])
-    set :out A.w.objs@(s.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(s.b).task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, s.b)
     }

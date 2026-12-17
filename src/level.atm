@@ -468,7 +468,7 @@ task Died (A, ui) {
     spawn @ui shared.Text2(W/2, H/2,
         text.new([ [text="[wavy_mid, fg]level reached: [wavy_mid, yellow]" ++ to.string(A.level), font=shared.fat_font, alignment=:center] ]), 0.7, 0.7)
     pin bs = tasks()            ;; this task lasts until the next screen
-    spawn @bs button.Button(task, :restart, W/2, H/2 + 24, "restart run (r)")
+    spawn @bs button.Button(pub, :restart, W/2, H/2 + 24, "restart run (r)")
     par :any {
         await :Button.click -> filter \{ it.id == :restart }
     } with {

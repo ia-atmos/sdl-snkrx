@@ -95,7 +95,7 @@ task Tutorial () {
     spawn @ps info.ClassIcon(W/2 + 134, H/2 + 18, :warrior, warriors &[:swordsman, :barbarian, :juggernaut], nil, anim.spring(1), false, list)
     spawn @ps info.ClassIcon(W/2 + 154, H/2 + 18, :warrior,
         warriors &[:swordsman, :barbarian, :juggernaut, :vagrant, :outlaw, :blade], nil, anim.spring(1), false, list)
-    spawn @ps button.Button(task, :close, W - 20, 20, "x")
+    spawn @ps button.Button(pub, :close, W - 20, 20, "x")
     par :any {
         await :Button.click -> filter \{ it.id == :close }
         :close

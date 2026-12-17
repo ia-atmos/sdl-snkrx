@@ -29,8 +29,8 @@ mkdir -p ext
 # on its main); a name is declared once in a block and its inner
 # blocks (56abc1b, atmos-lang#178/#179); the main of lang and of env-sdl
 # are their lang-next since atmos#205; the events of lang a18129be (no
-# `pub`: the fields of a task; no `emit @:task`)
-ATMOS_REV=a18129be   # branch main of ia-atmos/lang
+# `emit @:task`); `pub` is the running task (lang 2bbc8ab6, atmos#229)
+ATMOS_REV=2bbc8ab6   # branch main of ia-atmos/lang
 ENVSDL_REV=f667cb0   # branch main of ia-atmos/env-sdl
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64

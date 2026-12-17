@@ -91,7 +91,7 @@ task Seeker (A, e, fx, shots) {
         set e.hp = e.max_hp
     }
     phys.body(A.w, e, :dynamic, e.x, e.y, :enemy, [:rect, e.w, e.h])
-    set :out A.w.objs@(e.b).task = task   ;; its contacts come to this task
+    set :out A.w.objs@(e.b).task = pub   ;; its contacts come to this task
     phys.body_restitution(e.b, 0.5)
     set e.st = if e.boss => steer.steerable(e.b, e.v, 1000, 2*math.pi, 2) => steer.steerable(e.b, e.v, 2000, 4*math.pi, 4)
     val st = e.st
@@ -508,7 +508,7 @@ task Dot (e, dmg, duration, color, fx) {
 ;; Its field `body` is the body of the construct, which the chase follows (an
 ;; index: the table of the construct is pinned by the world).
 task Taunted (by) {
-    set task.body = by.b
+    set pub.body = by.b
     par :any {
         await(4s)
     } with {

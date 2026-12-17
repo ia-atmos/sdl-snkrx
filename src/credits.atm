@@ -35,8 +35,8 @@ func button_colors (c) {
 ;; The credits: a dark screen with the names, each a button to its page.
 ;; They end with "x" or Escape.
 task Credits () {
-    set task.springs = []                   ;; the springs its buttons lend
-    val springs = task.springs
+    set pub.springs = []                   ;; the springs its buttons lend
+    val springs = pub.springs
     spawn {
         loop on :draw {
             eng.rect(W/2, H/2, 2*W, 2*H, nil, nil, eng.rgba(0.1, 0.1, 0.1, 0.9))
@@ -83,12 +83,12 @@ task Credits () {
         if c@4 {
             pin cs = button_colors(c@3)
             set urls@i = c@4
-            spawn @ps button.Button(task, i, c@0, c@1, c@2, [ fg_color=cs@0, bg_color=cs@1 ])
+            spawn @ps button.Button(pub, i, c@0, c@1, c@2, [ fg_color=cs@0, bg_color=cs@1 ])
         } else {
             spawn @ps shared.Text2(c@0, c@1, text.new([ [text=c@2, font=shared.pixul_font] ]))
         }
     }
-    spawn @ps button.Button(task, :close, W - 20, 20, "x")
+    spawn @ps button.Button(pub, :close, W - 20, 20, "x")
     par :any {
         loop e on :Button.click {
             until e.id == :close
@@ -106,12 +106,12 @@ task Credits () {
 ;; hold it). While the credits are open,
 ;; the buttons below stop (`in_credits`), as the shop under its tutorial.
 task WinButtons (last) {
-    set task.springs = []                   ;; the springs its buttons lend
-    val springs = task.springs
+    set pub.springs = []                   ;; the springs its buttons lend
+    val springs = pub.springs
     par {
         mute <!:draw> on :Win.mute {
             pin bs = tasks()
-            val me = task
+            val me = pub
             pin follow = [ fg_color="greenm5", bg_color=colors.green, w=eng.text_width(shared.pixul_font, "follow me on steam!") + 12, pull=0.05, dy=0 ]
             if last {
                 spawn @bs button.Button(me, :follow, W/2 + 40, H/2 + 58, "follow me on steam!", follow)

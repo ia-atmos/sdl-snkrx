@@ -194,12 +194,12 @@ task ClearGo (A) {
 ;; A text at a place, with a spring, as `Text2`. With `cbyc`, its
 ;; characters show one by one (`Cbyc`), as the tags `cbyc` of the original.
 task Text2 (x, y, t, sx, sy, cbyc) {
-    set task.t = t
-    set task.spring = anim.spring(1)
-    val s = task.spring
+    set pub.t = t
+    set pub.spring = anim.spring(1)
+    val s = pub.spring
     spawn {
         if cbyc {
-            await vfx.Cbyc(task.t, cbyc)
+            await vfx.Cbyc(pub.t, cbyc)
         }
     }
     spawn anim.UISprings(s)

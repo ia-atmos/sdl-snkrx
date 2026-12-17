@@ -31,10 +31,10 @@ task Button (owner, id, x, y, label, opts) {
     val bg_color = opts && opts.bg_color || colors.bg
     val w = opts && opts.w || (eng.text_width(shared.pixul_font, label) + 8)
     val h = shared.pixul_font.h + 4
-    set task.spring = anim.spring(1)       ;; its spring, which the owner pulls
-    val s = task.spring
+    set pub.spring = anim.spring(1)       ;; its spring, which the owner pulls
+    val s = pub.spring
     if owner.springs {
-        set :out owner.springs@id = task  ;; the owner pulls its spring on a click
+        set :out owner.springs@id = pub  ;; the owner pulls its spring on a click
     }
     spawn anim.UISprings(s)
 
