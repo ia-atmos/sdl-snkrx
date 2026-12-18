@@ -32,3 +32,12 @@ that justifies it is not a way to keep it. The list of what remains is
 Follow the recommendation of the session on each of them; stop and ask
 only when unsure (the author, 2026-12-17: "siga sempre a sua
 recomendacao. so pare se nao souber").
+
+## State machines: the skeleton before the code (the author, 2026-12-18, "3A")
+
+MUST, from PORTS.md of lang, section 0 (ea82ab5e). Before porting or
+reworking any state machine (phases, modes, states), write its
+transitions as a table (from, event, to), then the nested skeleton
+(labels, `watching`, `loop`, `...` for the bodies), and show both to
+the author in this session. The code waits for his review. What is
+already reviewed needs nothing.
