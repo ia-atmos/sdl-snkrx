@@ -184,13 +184,7 @@ func free_place (A) {
     loop {
         set x = random.float(A.x1 + 16, A.x2 - 16)
         set y = random.float(A.y1 + 16, A.y2 - 16)
-        var free = true
-        loop _, e in A.enemies {
-            if attack.circle_hits(x, y, 2, e) {
-                set free = false
-            }
-        }
-        until free
+        until !(A.enemies -> iter.v -> any \{ attack.circle_hits(x, y, 2, it) } -> iter.run)
     }
     return x, y
 }

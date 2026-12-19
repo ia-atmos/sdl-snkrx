@@ -230,14 +230,15 @@ task Hud (A, mode) {
             }
         }
     }
-    loop on :draw {
-        match mode {
-          :boss => {
+    ;; the goal, by the kind of level, once (no dispatch in every frame)
+    match mode {
+        :boss => loop on :draw {
             eng.push(A.x2 - 106, A.y1 - 10, 0, A.cond2.s.x)
             eng.print_centered(shared.fat_font, "kill the elite", A.x2 - 106, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
             eng.pop()
-          }
-          :waves => {
+            run_timer()
+        }
+        :waves => loop on :draw {
             eng.push(A.x2 - 50, A.y1 - 10, 0, A.cond2.s.x)
             eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
             eng.pop()
@@ -246,10 +247,11 @@ task Hud (A, mode) {
             eng.print_at(shared.fat_font, s, A.x2 - 25, A.y1 - 8, 0, 0.75, 0.75, 0, shared.fat_font.h/2,
                      if vfx.flashing(A.cond1) => colors.fg@0 => colors.yellow@0)
             eng.pop()
-          }
-          else => nil
+            run_timer()
         }
-        run_timer()
+        else => loop on :draw {
+            run_timer()
+        }
     }
 }
 
