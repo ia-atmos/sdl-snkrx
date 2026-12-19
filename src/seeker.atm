@@ -52,8 +52,6 @@ task Seeker (A, e, fx, shots) {
     set e.kind    = :enemy
     set e.hit     = vfx.hfx(1)
     set e.r = 0
-    set e.aims    = tasks()     ;; the attacks that aim (see `elite.atm`)
-    set e.dashes  = tasks()     ;; the dash of a headbutter
     set e.boost = 1
     if e.boss {
         set e.stats   = :boss
@@ -202,11 +200,13 @@ task Seeker (A, e, fx, shots) {
             }
         }
     }
+    ;; the attack of an elite, whose labels the chase and the units read
+    ;; (doc/elite-labels.md); a boss has its own
+    pin atk = spawn elite.EliteAttack(A, e, fx, shots)
+    set :out e.attack = atk
     spawn {
         if e.boss {
             await elite.BossAttack(A, e, fx, shots)
-        } else {
-            await elite.EliteAttack(A, e, fx, shots)
         }
     }
     set A.enemies@+ = e
@@ -350,14 +350,14 @@ task Seeker (A, e, fx, shots) {
                         set l = A.w.objs@(o.body)
                     }
                     ifs {
-                        #e.aims > 0 => {
+                        (atk ?? ::aiming::) || (atk ?? ::charging::) => {
                             ;; aims at the leader (a shooter, a headbutter charging)
                             phys.body_set(e.b, :damping, 10)
                             if l {
                                 steer.rotate_towards_point(e.b, l.x, l.y, 0.5)
                             }
                         }
-                        #e.dashes > 0 => nil
+                        atk ?? ::dashing:: => nil
                         e.boss => {
                             ;; toward the middle of the other enemies
                             var x, y = 0, 0

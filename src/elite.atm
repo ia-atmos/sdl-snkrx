@@ -5,8 +5,9 @@
 ;;
 ;; An elite runs its attack beside its movement, as the original runs
 ;; its timers beside its update. The two share one thing: whether the
-;; seeker aims instead of chasing, while its pool `e.aims` holds a task,
-;; or dashes, while its pool `e.dashes` holds one.
+;; seeker aims instead of chasing (`::aiming::`, `::charging::`), or
+;; dashes (`::dashing::`), labels of the attack that the seeker reads
+;; (doc/elite-labels.md).
 
 import math, string, vector, to
 val eng = import "../eng/eng.atm"
@@ -164,7 +165,7 @@ task EliteAttack (A, e, fx, shots) {
         :shooter => {
             await(random.int(2s, 4s))
             ;; aims from now on
-            spawn @(e.aims) Hold()
+            ::aiming::
             loop {
                 ;; as `set_every_multiplier('shooter', ...)` of the update
                 await(anim.scale(random.int(4s, 6s), 1 - math.min(e.level*0.02, 0.25)))
@@ -194,16 +195,15 @@ task EliteAttack (A, e, fx, shots) {
             loop {
                 ;; near the leader, and 10s after the last headbutt (not while
                 ;; silenced or stunned)
+                ::approaching::
                 loop on :step {
                     val lead = A.units@0
                     until lead && (math.sqrt((e.x - lead.x)*(e.x - lead.x) + (e.y - lead.y)*(e.y - lead.y)) < 76) &&
                           !(e.task ?? ::silenced::) && !(e.task ?? ::stunned::)
                 }
                 ;; charges for 2s, turning white
-                ;; (aiming: `c`, pinned here, cannot go to the pool `e.aims`)
-                val aim = spawn @(e.aims) Hold()
+                ::charging::
                 await anim.Tween(2, c, [r=f_r, g=f_g, b=f_b], anim.cubic_in_out)
-                abort aim
                 ;; and headbutts the leader
                 ;; in this step of the loop, which lasts 10s: `c` cannot go to
                 ;; the pool `fxs`, of an outer block
@@ -218,8 +218,9 @@ task EliteAttack (A, e, fx, shots) {
                     await anim.WaitReal(10)
                 } with {
                     spawn @fxs SteeringImpulse(e.st, 300, a, 0.75)
-                    val dash = spawn @(e.dashes) Dash(e, fx)
-                    await dash
+                    ::dashing::
+                    await Dash(e, fx)
+                    ::recovering::
                 }
             }
         }
@@ -242,8 +243,8 @@ task EliteAttack (A, e, fx, shots) {
 }
 
 ;; A dash of a headbutter: it pushes the enemies it meets, and ends on
-;; one, on a unit (see `Unit`, which hurts the unit while the pool
-;; `e.dashes` holds it), or after 0.75s.
+;; one, on a unit (see `Unit`, which hurts the unit while the attack is
+;; at `::dashing::`), or after 0.75s.
 task Dash (e, fx) {
     par :any {
         await 750ms
@@ -259,12 +260,6 @@ task Dash (e, fx) {
         }
         eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
     }
-}
-
-;; Holds a pool until aborted (a headbutter charging), or for good (the
-;; shooter aims from its first shot on).
-task Hold () {
-    await false
 }
 
 ;; As `apply_steering_impulse(f, r, s)`: an impulse added to the velocity
