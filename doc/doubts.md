@@ -35,3 +35,33 @@ Choice: A.
 
 Why: the same as the pool before it (an empty pool of a dead seeker
 gave no dash); B changes the order of the contacts.
+
+## 3. Liveness read as membership (`is.in(x, A.enemies)`, `A.units`)
+
+What: the critters, the automaton and the summons choose a new target
+when theirs is no longer in `A.enemies`, in each step; the psyker orbs
+(`attack.atm`, `until !is.in(p.parent, A.units)`), the areas that follow
+a unit and the bodyguards end when their unit leaves `A.units`. PORTS.md
+section 0, rule 4, says lifetime is scope: the orb could live in a pool
+of its unit, the target be watched (`watching target.task`).
+
+Options: A, scope and watching; B, keep the reads.
+
+Choice: B.
+
+Why: the lists are the data of the world, as the original (`table.any`,
+`main.current.main:get_objects_by_classes`); an object that ends with its
+unit ends in the same reaction, not at the next step, and a target
+watched ends the chase at its death, not when the list changes: both
+change the order of the steps, so the suite would change.
+
+## 4. The bar of a unit under the arena (`CharacterHP`)
+
+What: `u.hp <= 0` read in each `:draw` to draw a dead unit grey.
+
+Options: A, two phases, alive and dead, on the end of the unit; B, keep.
+
+Choice: B.
+
+Why: the bar draws the hp, which is data; at 0 hp it is grey. The unit
+dies at 0 hp in the same reaction, so the phases would say the same.
