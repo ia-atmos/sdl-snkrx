@@ -151,27 +151,29 @@ task Every (u, d, tk) {
 
 ;; Counts the attacks of a unit for the sorcerers (`sorcerer_count`): of
 ;; every 4, 3, or 2 attacks with the sorcerers of level 1, 2, or 3, the
-;; last is repeated. An attack asks with `:Sorcery.cast`, and the answer
-;; comes back in the event (`due`).
+;; last is repeated, the one that finds it at `::due::`
+;; (doc/sorcery-labels.md).
 task Sorcery (A) {
     val l = A.cl && A.cl.sorcerer || 0
     if l > 0 {
         val k = match l { 3 => 2 ; 2 => 3 ; else => 4 }
         loop {
+            ::counting::
             loop in k - 1 {
                 await :Sorcery.cast
             }
-            val c = await :Sorcery.cast
-            set c.due = true
+            ::due::
+            await :Sorcery.cast
         }
     }
 }
 
-;; Whether this attack of `u` is repeated (see `Sorcery`).
+;; Whether this attack of `u` is repeated (see `Sorcery`): it reads the
+;; counter, then counts itself.
 func sorcerer_due (u) {
-    val c = :Sorcery.cast [ due=false ]
-    act.send(u, c)
-    c.due
+    val due = u.sorcery ?? ::due::
+    act.send(u, :Sorcery.cast)
+    due
 }
 
 ;;; PROJECTILES ;;;

@@ -132,7 +132,8 @@ task Unit (A, u, fx, shots) {
         }
     }
     spawn passive_fx.UnitPassives(A, u)
-    spawn attack.Sorcery(A)       ;; counts its attacks for the sorcerers
+    pin sorcery = spawn attack.Sorcery(A)    ;; counts its attacks for the sorcerers
+    set :out u.sorcery = sorcery
 
     ;; the chain infusion of the stormweaver (`chain_infuse`, a tagged timer)
     spawn {
