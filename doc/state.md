@@ -39,8 +39,8 @@ a time, in the parts that the port covers, with what became of each one.
 | `selected` of the buttons of the shop (reroll, lock, level, GO) | `buy_screen.lua:706, 717, 733, 741, 769, 789, 797, 822-872, 996-1040` | the look, and whether a click counts | gone: the phases of `ShopButton` |
 | `GoButton.transitioning` | `buy_screen.lua:690, 709` | GO starts the level once | gone: after GO, the shop awaits forever, until the transition aborts it |
 | `locked_state` (a global) | `buy_screen.lua:61, 136, 173, 703, 763-765, 1625` | the cards kept for the next shop, rewritten by four writers | the fields `run.locked` and `run.cards`, written by the shop only |
-| `Seeker.jester_cursed`, `bane_cursed`, `infested`, `silenced` (tagged timers) | `enemies.lua:730-760` | the curses, read when the enemy dies or attacks | one table of the curses on the enemy, `e.curses` (the author's decision, 2026-12-17), each entry kept by its `Cursed`, read on death or on an attack; a new curse ends the old one by `:Cursed` (no token) |
-| `Seeker.barbarian_stunned` | `player.lua:2486-2489`, `enemies.lua:477` | twice the damage and no attacks | kept as a field (`stunned`) set by a task for its time |
+| `Seeker.jester_cursed`, `bane_cursed`, `infested`, `silenced` (tagged timers) | `enemies.lua:730-760` | the curses, read when the enemy dies or attacks | one table of the curses on the enemy, `e.curses` (the author's decision, 2026-12-17), each entry kept by its `Cursed`, read on death; a new curse ends the old one by `:Cursed` (no token); `silenced` gone (2026-12-19): the label `::silenced::` of the seeker, entered on `:Silence` (`doc/seeker-labels.md`) |
+| `Seeker.barbarian_stunned` | `player.lua:2486-2489`, `enemies.lua:477` | twice the damage and no attacks | gone (2026-12-19): the label `::stunned::` of the seeker, until any of its stuns ends, as the original (`doc/seeker-labels.md`) |
 | `Seeker.slowed` (a tagged timer) | `enemies.lua:724-727` | the speed | kept, set by one task that restarts on a new slow (`SeekerSlows`) |
 | `Seeker.taunted` (a tagged timer) | `player.lua:2842`, `enemies.lua:306` | the target of the chase | gone: the pool `taunts` of the seeker, with at most one `Taunted` whose field `body` is the body of the construct; it ends after 4 s, on a new taunt, or on `:Construct.gone` (the author's decision, 2026-12-17) |
 | `Seeker.push_invulnerable` | `enemies.lua:296, 445, 707` | a hit only flashes while pushed by some elites | gone: the loop of hits has two phases, switched by `:Invulnerable` from the push phase (the author's decision, 2026-12-17) |
@@ -64,9 +64,9 @@ a time, in the parts that the port covers, with what became of each one.
 | `BuyScreen.in_tutorial` | `buy_screen.lua:84, 185-209, 222-233` | the shop stops (its groups are not updated) and Escape closes the tutorial instead of opening the options | gone: the shop is toggled off but for `:draw` while the tutorial runs beside it (`toggle on :Shop.on`) |
 | `Arena.in_credits` | `arena.lua:361, 395-404, 811, 896-907`, `SteamFollowButton` | the buttons of the win stop, the screen darkens, Escape closes the credits | gone: the buttons are toggled off while the credits run (`WinButtons`) |
 
-In the port, 57 of the 71 are gone. Of the other 14, five are data now:
+In the port, 58 of the 71 are gone. Of the other 13, five are data now:
 the factors `slowed` and `boost`, the cards of the shop (`run.cards`),
-and the numbers that the HUD shows (`start_time`, `wave`). The other 9
+and the numbers that the HUD shows (`start_time`, `wave`). The other 8
 are in the list below.
 
 ## What remains
@@ -78,8 +78,6 @@ not removed yet.
 
 | What | Where | What would remove it | Why it stays |
 |------|-------|----------------------|--------------|
-| `e.stunned` | `src/seeker.atm` (`TimedField`), read by the attacks of the elites, by the hit and by the death | a pool of the stuns of the seeker (`#stuns > 0`) | kept by the author's decision (2026-12-17): as the original, the end of an older stun clears the flag while a newer one runs (two barbarians, or a stunning strike), and the enemy is free but still slowed until the newer one ends; a pool would keep it stunned to the end of the longer |
-| `e.curses.silenced` | `src/seeker.atm` (`Cursed`), read by the attacks of the elites and by the death | events `:Silence.on`/`off` and attack loops that pause on them | an entry of the table of curses that the author chose (#50); read at any moment by three other tasks; pausing the attacks (`mute`) would also stop their clocks, which the original does not |
 | `u.stored_heal` | `src/snake.atm` | | an amount of damage with a threshold, not a count of events: data |
 | `run.locked` | `src/shop.atm`, saved in the run | | it outlives the shop and is saved |
 | `timer` of `Cooldown`, `tk.t` of `Every` | `src/attack.atm` | `await` of the period | the period changes in every tick (`aspd_m`), the timer is drawn, and `Every` carries the remainder |
@@ -93,8 +91,8 @@ not removed yet.
 
 Reviewed on 2026-12-17, under the author's rule (follow the session's
 recommendation, stop only when unsure): each line above stays, for the
-reason in it. `e.stunned` and `e.curses.silenced` are decisions of the
-author (#48, #50); the timers of `Cooldown`, `Every` and `During`, the
+reason in it (`e.stunned` and `e.curses.silenced` were here, and are
+labels since 2026-12-19); the timers of `Cooldown`, `Every` and `During`, the
 `t0` of the shakes, `stored_heal`, `spawns_prevented` and `run.locked`
 are data (an elapsed time, an amount, a saved choice);
 `pp.chain_infused` is a property of a projectile, stamped at the shot;

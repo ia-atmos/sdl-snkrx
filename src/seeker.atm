@@ -95,7 +95,6 @@ task Seeker (A, e, fx, shots) {
     phys.body_restitution(e.b, 0.5)
     set e.st = if e.boss => steer.steerable(e.b, e.v, 1000, 2*math.pi, 2) => steer.steerable(e.b, e.v, 2000, 4*math.pi, 4)
     val st = e.st
-    set e.stunned = false
     set e.curses = []           ;; the curses on it, each kept by its `Cursed`
     spawn elite.SpeedBoosts(e)
     spawn act.SeekerSlows(e)
@@ -114,7 +113,7 @@ task Seeker (A, e, fx, shots) {
                 :jester => spawn @curses act.Cursed(e.curses, :jester, [ lvl3=c.a1, ref=c.a2 ], c.duration)
                 :bane => spawn @curses act.Cursed(e.curses, :bane, [ lvl3=c.a1, ref=c.a2 ], c.duration)
                 :infestor => spawn @curses act.Cursed(e.curses, :infested, [ n=c.a1, dmg=c.a2, ref=c.a3 ], c.duration)
-                :silencer => spawn @curses act.Cursed(e.curses, :silenced, true, c.duration)
+                :silencer => act.send(e, :Silence [ to=e, d=c.duration ])
                 :usurer => nil        ;; counted below
             }
         }
@@ -166,9 +165,41 @@ task Seeker (A, e, fx, shots) {
             spawn @taunts Taunted(t.by)
         }
     }
+    ;; stunned until any stun ends, as the untagged timers of the original
+    ;; (the author, TODO #48; doc/seeker-labels.md)
+    pin stuns = tasks()
     spawn {
-        loop t on :Stun -> filter \{ it.to == e } {
-            spawn @curses TimedField(e, :stunned, true, false, t.d)
+        loop s on :Stun -> filter \{ it.to == e } {
+            spawn @stuns Stun(s.d)
+        }
+    }
+    spawn {
+        loop {
+            ::free::
+            await :Stun -> filter \{ it.to == e }
+            ::stunned::
+            await :any stuns
+        }
+    }
+    ;; silenced for a time, which a new silence restarts
+    spawn {
+        loop {
+            ::spoken::
+            val s = await :Silence -> filter \{ it.to == e }
+            do {
+                ::silenced::
+                var d = s.d
+                loop {
+                    val n = par :any {
+                        await(d)
+                        nil
+                    } with {
+                        await :Silence -> filter \{ it.to == e }
+                    }
+                    until !n
+                    set d = n.d
+                }
+            }
         }
     }
     spawn {
@@ -240,7 +271,7 @@ task Seeker (A, e, fx, shots) {
                             spawn @fx CritFx(e, fx)
                         }
                     }
-                    var dmg = math.max(unit.damage(e, h.dmg)*(if e.stunned => 2 => 1)*crit, 0)
+                    var dmg = math.max(unit.damage(e, h.dmg)*(if pub ?? ::stunned:: => 2 => 1)*crit, 0)
                     if e.vulnerable {
                         set dmg = dmg*e.vulnerable
                     }
@@ -469,7 +500,7 @@ task Seeker (A, e, fx, shots) {
         act.slow(0.25, 1)
         eng.play(snd.magic_die1, [pitch=random.float(0.95, 1.05), volume=0.5])
     }
-    val quiet = e.curses.silenced || e.stunned         ;; no last act
+    val quiet = (pub ?? ::silenced::) || (pub ?? ::stunned::)   ;; no last act
     if (e.elite == :speed_booster) && !quiet {
         spawn @fx elite.BoostAround(A, e, nil, 3, fx)
     }
@@ -516,11 +547,9 @@ task Taunted (by) {
     }
 }
 
-;; A field for a while, and back (as `t:after(d, ...)` with no tag).
-task TimedField (e, k, v, back, d) {
-    set e@k = v
+;; One stun: a timer of the pool `stuns` (as `t:after(d, ...)` with no tag).
+task Stun (d) {
     await(d)
-    set e@k = back
 }
 
 ;; The curse of the launcher: after it, the enemy flies along an axis, and
@@ -572,7 +601,7 @@ task Strikes (A, e, h, fx) {
     }
     val sl = passives.level(A, :silencing_strike)
     if sl && random.bool(passives.lv(sl, 8, 16, 24)) {
-        await act.Cursed(e.curses, :silenced, true, 4s)
+        act.send(e, :Silence [ to=e, d=4s ])
     }
 }
 
