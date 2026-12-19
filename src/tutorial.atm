@@ -97,10 +97,10 @@ task Tutorial () {
         warriors &[:swordsman, :barbarian, :juggernaut, :vagrant, :outlaw, :blade], nil, anim.spring(1), false, list)
     spawn @ps button.Button(pub, :close, W - 20, 20, "x")
     par :any {
-        await :Button.click -> filter \{ it.id == :close }
+        await :Button.click &[id=:close]
         :close
     } with {
-        await :key.dn -> filter \{ it.key == :Escape }
+        await :key.dn &[key=:Escape]
         :escape
     }
 }

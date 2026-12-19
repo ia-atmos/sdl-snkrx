@@ -48,7 +48,7 @@ task PassiveCard (screen, i, x, y, passive) {
             par :any {
                 await :mouse.motion -> filter \{ !inside() }
             } with {
-                loop on :mouse.button.dn -> filter \{ it.button == :left } {
+                loop on :mouse.button.dn &[button=:left] {
                     emit @screen :Passive.pick [ i=i ]
                 }
             } with {

@@ -260,7 +260,7 @@ task ShopCard (shop, i, x, y, character, units) {
             par :any {
                 await :mouse.motion -> filter \{ !inside() }
             } with {
-                loop on :mouse.button.dn -> filter \{ it.button == :left } {
+                loop on :mouse.button.dn &[button=:left] {
                     emit @shop :Shop.buy [ i=i ]
                 }
             } with {
@@ -364,10 +364,10 @@ task CharacterPart (shop, row, x, u, copy, sc) {
         ;; the drag, of the square of a unit in the shop
         if shop && !copy {
             loop {
-                await :mouse.button.dn -> filter \{ (it.button == :left) && inside() }
+                await :mouse.button.dn &[button=:left] -> filter \{ inside() }
                 emit @shop :Shop.grab [ i=row.i ]
                 par :any {
-                    await :mouse.button.up -> filter \{ it.button == :left }
+                    await :mouse.button.up &[button=:left]
                 } with {
                     loop on :frame {
                         val _, my = eng.mouse()
@@ -392,7 +392,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
         ;; (`just_created`)
         if shop {
             await 100ms
-            loop on :mouse.button.dn -> filter \{ (it.button == :right) && inside() } {
+            loop on :mouse.button.dn &[button=:right] -> filter \{ inside() } {
                 emit @shop :Shop.sell [ i=row.i, copy=copy ]
             }
         }

@@ -21,7 +21,7 @@ pin A = arena.new_arena(1)
 set A.run = run
 spawn arena.Arena(A)
 spawn {
-    await :key.dn -> filter \{ it.key == :Escape }
+    await :key.dn &[key=:Escape]
     val t0 = A.time
     await anim.WaitReal(1)
     print("paused: game time in 1s of real time", to.stringf("%.3f", A.time - t0))

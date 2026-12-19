@@ -205,6 +205,24 @@ task RespawnGroup (A, q, foes, fx, shots) {
 
 ;;; HUD ;;;
 
+;; The countdown of the waves, from `:Hud.countdown` to `:Hud.go`.
+task Countdown (A, run_timer) {
+    watching :Hud.countdown {
+        loop on :draw {
+            run_timer()
+        }
+    }
+    watching :Hud.go {
+        loop on :draw {
+            eng.push(W/2, H/2 - 48, 0, A.cond1.s.x)
+            eng.print_centered(shared.fat_font, to.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
+                           if vfx.flashing(A.cond1) => colors.fg@0 => colors.red@0)
+            eng.pop()
+            run_timer()
+        }
+    }
+}
+
 ;; The countdown and the waves, over the arena, as `Arena:draw`.
 task Hud (A, mode) {
     ;; the time of the run, as `Arena:draw` with `state.run_timer`
@@ -213,41 +231,31 @@ task Hud (A, mode) {
             eng.print_centered(shared.fat_font, to.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
         }
     }
-    ;; the countdown of the waves, from `:Hud.countdown` to `:Hud.go`
-    if (mode == :waves) || (mode == :boss) {
-        watching :Hud.countdown {
+    ;; the goal, by the kind of level, once (no dispatch in every frame),
+    ;; after the countdown of the waves
+    match mode {
+        :boss => {
+            await Countdown(A, run_timer)
             loop on :draw {
-                run_timer()
-            }
-        }
-        watching :Hud.go {
-            loop on :draw {
-                eng.push(W/2, H/2 - 48, 0, A.cond1.s.x)
-                eng.print_centered(shared.fat_font, to.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
-                               if vfx.flashing(A.cond1) => colors.fg@0 => colors.red@0)
+                eng.push(A.x2 - 106, A.y1 - 10, 0, A.cond2.s.x)
+                eng.print_centered(shared.fat_font, "kill the elite", A.x2 - 106, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
                 eng.pop()
                 run_timer()
             }
         }
-    }
-    ;; the goal, by the kind of level, once (no dispatch in every frame)
-    match mode {
-        :boss => loop on :draw {
-            eng.push(A.x2 - 106, A.y1 - 10, 0, A.cond2.s.x)
-            eng.print_centered(shared.fat_font, "kill the elite", A.x2 - 106, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
-            eng.pop()
-            run_timer()
-        }
-        :waves => loop on :draw {
-            eng.push(A.x2 - 50, A.y1 - 10, 0, A.cond2.s.x)
-            eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
-            eng.pop()
-            val s = to.string(math.min(A.wave, A.max_waves)) ++ "/" ++ to.string(A.max_waves)
-            eng.push(A.x2 - 25 + eng.text_width(shared.fat_font, s)/2, A.y1 - 8, 0, A.cond1.s.x)
-            eng.print_at(shared.fat_font, s, A.x2 - 25, A.y1 - 8, 0, 0.75, 0.75, 0, shared.fat_font.h/2,
-                     if vfx.flashing(A.cond1) => colors.fg@0 => colors.yellow@0)
-            eng.pop()
-            run_timer()
+        :waves => {
+            await Countdown(A, run_timer)
+            loop on :draw {
+                eng.push(A.x2 - 50, A.y1 - 10, 0, A.cond2.s.x)
+                eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
+                eng.pop()
+                val s = to.string(math.min(A.wave, A.max_waves)) ++ "/" ++ to.string(A.max_waves)
+                eng.push(A.x2 - 25 + eng.text_width(shared.fat_font, s)/2, A.y1 - 8, 0, A.cond1.s.x)
+                eng.print_at(shared.fat_font, s, A.x2 - 25, A.y1 - 8, 0, 0.75, 0.75, 0, shared.fat_font.h/2,
+                         if vfx.flashing(A.cond1) => colors.fg@0 => colors.yellow@0)
+                eng.pop()
+                run_timer()
+            }
         }
         else => loop on :draw {
             run_timer()
@@ -472,7 +480,7 @@ task Died (A, ui) {
     pin bs = tasks()            ;; this task lasts until the next screen
     spawn @bs button.Button(pub, :restart, W/2, H/2 + 24, "restart run (r)")
     par :any {
-        await :Button.click -> filter \{ it.id == :restart }
+        await :Button.click &[id=:restart]
     } with {
         await :key.dn -> filter \{ it.char == 'r' }
     }
