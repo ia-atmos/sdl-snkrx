@@ -622,13 +622,13 @@ static void eg_arc (int type, double x, double y, double r, double a1, double a2
 // A polygon or a polyline of the points in a vector [x1,y1,x2,y2,...].
 static int eg_pts (AVal t) {
     int n = 0;
-    if (t.type != A_TAB) {
+    if (t.type != A_TABLE) {
         return 0;
     }
     for (int i=0; n<EG_PTS; i+=2) {
         AVal kx = a_int(i), ky = a_int(i+1);
-        AVal vx = a_tab_get(A_TAB_OF(t), kx);
-        AVal vy = a_tab_get(A_TAB_OF(t), ky);
+        AVal vx = a_tab_get(A_TABLE_OF(t), kx);
+        AVal vy = a_tab_get(A_TABLE_OF(t), ky);
         if (!a_isnum(vx) || !a_isnum(vy)) {
             break;
         }

@@ -91,8 +91,8 @@ func body (w, rec, kind, x, y, group, shape) {
                 int n = 0;
                 AVal t = $pts;
                 for (int i=0; n<8; i+=2) {
-                    AVal vx = a_tab_get(A_TAB_OF(t), a_int(i));
-                    AVal vy = a_tab_get(A_TAB_OF(t), a_int(i+1));
+                    AVal vx = a_tab_get(A_TABLE_OF(t), a_int(i));
+                    AVal vy = a_tab_get(A_TABLE_OF(t), a_int(i+1));
                     if (!a_isnum(vx) || !a_isnum(vy)) break;
                     xs[n] = a_dbl(vx); ys[n] = a_dbl(vy); n++;
                 }
