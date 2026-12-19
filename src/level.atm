@@ -435,11 +435,9 @@ task Won (A, ui) {
 ;; reached, a class at its second set (the third for the sorcerers) with
 ;; the units of the level, and all units at level 2 or at level 3.
 func win_achievements (A) {
-    if STATE.ng == 2 {
-        saves.achieve(:new_game_1)
-    }
-    if STATE.ng == 6 {
-        saves.achieve(:new_game_5)
+    ifs {
+        STATE.ng == 2 => saves.achieve(:new_game_1)
+        STATE.ng == 6 => saves.achieve(:new_game_5)
     }
     val cl = A.cl || classes.levels(A.run.units)
     loop _, c in [ [:ranger, :rangers_win], [:warrior, :warriors_win], [:mage, :mages_win],
@@ -482,7 +480,7 @@ task Died (A, ui) {
     par :any {
         await :Button.click &[id=:restart]
     } with {
-        await :key.dn -> filter \{ it.char == 'r' }
+        await :key.dn &[char='r']
     }
     eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
     eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])

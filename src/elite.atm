@@ -198,8 +198,8 @@ task EliteAttack (A, e, fx, shots) {
                 ::approaching::
                 loop on :step {
                     val lead = A.units@0
-                    until lead && (math.sqrt((e.x - lead.x)*(e.x - lead.x) + (e.y - lead.y)*(e.y - lead.y)) < 76) &&
-                          !(e.task ?? ::silenced::) && !(e.task ?? ::stunned::)
+                    until (lead && math.sqrt((e.x - lead.x)*(e.x - lead.x) + (e.y - lead.y)*(e.y - lead.y)) < 76 &&
+                           !(e.task ?? ::silenced::) && !(e.task ?? ::stunned::))
                 }
                 ;; charges for 2s, turning white
                 ::charging::

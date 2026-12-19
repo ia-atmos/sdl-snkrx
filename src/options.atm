@@ -7,7 +7,7 @@
 ;; The window starts at the size of the desktop, as the original, or at
 ;; the size saved.
 
-import math, to
+import math, to, is
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
@@ -241,12 +241,12 @@ func option_sound (id, spring) {
         eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
     }
     ifs {
-        (id == :restart) || (id == :menu) => {
+        is.in(id, [:restart, :menu]) => {
             eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
             pull()
         }
-        (id == :sfx) || (id == :music) => pull()
-        (id == :resume) || (id == :reset_video) || (id == :quit) => nil
+        is.in(id, [:sfx, :music]) => pull()
+        is.in(id, [:resume, :reset_video, :quit]) => nil
         (id == :size_down) => {
             if (STATE.sx || 2) > 1 {
                 eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])

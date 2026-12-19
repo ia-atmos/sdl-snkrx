@@ -65,3 +65,20 @@ Choice: B.
 
 Why: the bar draws the hp, which is data; at 0 hp it is grey. The unit
 dies at 0 hp in the same reaction, so the phases would say the same.
+
+## 5. SHOULD idioms left as they are (IDIOMS.md, 2026-12-19)
+
+What: `library-clamp-random`, the 11 inline `math.max(lo, math.min(hi,
+v))`; `draw-spawn-first` in `Star` (`src/shared.atm`); `spawner-draws-
+random`.
+
+Options: A, rewrite; B, keep.
+
+Choice: B (the helper `clamp` of `eng/color.atm` did go to `math.clamp`,
+whose bounds are constants there).
+
+Why: `math.clamp` raises when the low bound is above the high one, where
+the inline form gives the low bound: at `src/shop.atm` the bounds come
+from the size of a row, which may be 0. Moving the drawing of `Star` to a
+`spawn` first, or a random draw to the spawner, may change the order of
+the draws and of the random numbers, so the suite.

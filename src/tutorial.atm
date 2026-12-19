@@ -42,7 +42,7 @@ task TutorialPart (x, y, character, level, list) {
                                        info.capitalize(character), level)
     loop {
         if !inside() {
-            await :mouse.motion -> filter \{ inside() }
+            await :mouse.motion -> filter inside
         }
         eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
         anim.spring_pull(s, 0.2, 200, 10)

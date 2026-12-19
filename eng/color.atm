@@ -5,9 +5,6 @@
 import math, bit
 val eng = import "eng.atm"
 
-func clamp (v, lo, hi) {
-    math.max(lo, math.min(hi, v))
-}
 
 func to_hsl (r, g, b) {
     val mx = math.max(r, g, b)
@@ -28,7 +25,7 @@ func to_hsl (r, g, b) {
 
 func to_rgb (h, s, l) {
     if s == 0 {
-        val v = clamp(l, 0, 1)
+        val v = math.clamp(l, 0, 1)
         return v, v, v
     }
     pin to = func (p, q, t0) {
@@ -46,8 +43,8 @@ func to_rgb (h, s, l) {
     }
     val hi = if l < 0.5 => l*(1 + s) => l + s - l*s
     val lo = 2*l - hi
-    return clamp(to(lo, hi, h + 0.33334), 0, 1), clamp(to(lo, hi, h), 0, 1),
-           clamp(to(lo, hi, h - 0.33334), 0, 1)
+    return math.clamp(to(lo, hi, h + 0.33334), 0, 1), math.clamp(to(lo, hi, h), 0, 1),
+           math.clamp(to(lo, hi, h - 0.33334), 0, 1)
 }
 
 ;; A color lightened by v, as `Color:lighten(v)` (negative darkens).
@@ -60,7 +57,7 @@ func lighten (c, v) {
 
 ;; A color with alpha a.
 func alpha (c, a) {
-    bit.or(bit.and(c, bit.not(0xFF)), math.floor(clamp(a, 0, 1)*255 + 0.5))
+    bit.or(bit.and(c, bit.not(0xFF)), math.floor(math.clamp(a, 0, 1)*255 + 0.5))
 }
 
 ;; The ramp of a color, as `ColorRamp(color, 0.025)`.

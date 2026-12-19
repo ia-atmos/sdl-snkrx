@@ -78,7 +78,7 @@ task ShopButton (owner, id, x, y, look, lines) {
     loop {
         if !inside() {
             par :any {
-                await :mouse.motion -> filter \{ inside() }
+                await :mouse.motion -> filter inside
             } with {
                 loop on :draw {
                     draw(false)
@@ -224,7 +224,7 @@ task ShopCard (shop, i, x, y, character, units) {
     spawn {
         loop {
             if !inside_icon() {
-                await :mouse.motion -> filter \{ inside_icon() }
+                await :mouse.motion -> filter inside_icon
             }
             eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
             anim.spring_pull(si, 0.2, 200, 10)
@@ -243,7 +243,7 @@ task ShopCard (shop, i, x, y, character, units) {
                 ;; out: back to its size, unless the mouse comes back first
                 ;; (the original cancels the tween by its tag, `pulse`)
                 par :any {
-                    await :mouse.motion -> filter \{ inside() }
+                    await :mouse.motion -> filter inside
                 } with {
                     await anim.Tween(0.1, p, [sx=1], anim.linear)
                     await false
@@ -364,7 +364,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
         ;; the drag, of the square of a unit in the shop
         if shop && !copy {
             loop {
-                await :mouse.button.dn &[button=:left] -> filter \{ inside() }
+                await :mouse.button.dn &[button=:left] -> filter inside
                 emit @shop :Shop.grab [ i=row.i ]
                 par :any {
                     await :mouse.button.up &[button=:left]
@@ -392,7 +392,7 @@ task CharacterPart (shop, row, x, u, copy, sc) {
         ;; (`just_created`)
         if shop {
             await 100ms
-            loop on :mouse.button.dn &[button=:right] -> filter \{ inside() } {
+            loop on :mouse.button.dn &[button=:right] -> filter inside {
                 emit @shop :Shop.sell [ i=row.i, copy=copy ]
             }
         }
@@ -492,14 +492,16 @@ task ItemCard (shop, i, x, y, p, sc) {
             eng.draw_image(passives.IMAGES@(p.passive), x, y, 0, 0.8, 0.7, colors.fg@0)
             if shop && !fixed {
                 val px, py = x + w/2.5, y - h/2.5
-                if p.level == 1 {
+                ifs {
+                  p.level == 1 => {
                     eng.rect(px - 2, py, 2, 2, nil, nil, if p.xp >= 1 => colors.fg@0 => colors.bg@5)
                     eng.rect(px + 2, py, 2, 2, nil, nil, colors.bg@5)
-                }
-                if p.level == 2 {
+                  }
+                  p.level == 2 => {
                     eng.rect(px - 4, py, 2, 2, nil, nil, if p.xp >= 1 => colors.fg@0 => colors.bg@5)
                     eng.rect(px, py, 2, 2, nil, nil, if p.xp >= 2 => colors.fg@0 => colors.bg@5)
                     eng.rect(px + 4, py, 2, 2, nil, nil, colors.bg@5)
+                  }
                 }
             }
             eng.pop()
@@ -511,7 +513,7 @@ task ItemCard (shop, i, x, y, p, sc) {
     }
     loop {
         if !inside() {
-            await :mouse.motion -> filter \{ inside() }
+            await :mouse.motion -> filter inside
         }
         emit :Card.out [false]
         eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
@@ -882,13 +884,13 @@ task ShopMain (run, shop) {
                     if p.xp >= item_max_xp(p.level) {
                         set p.xp = 0
                         set p.level += 1
-                        if p.level == 2 {
-                            eng.play(snd.spawn_mark1) <- &[pitch=1, volume=0.6]
-                        }
-                        if p.level == 3 {
+                        ifs {
+                          p.level == 2 => eng.play(snd.spawn_mark1) <- &[pitch=1, volume=0.6]
+                          p.level == 3 => {
                             eng.play(snd.spawn_mark1)
                                 <- &[pitch=1.2, volume=0.6]
                             eng.play(snd.level_up1) <- &[pitch=1, volume=0.5]
+                          }
                         }
                     }
                     anim.spring_pull(button.spring_of(items@(e.i)), 0.2, 200, 10)

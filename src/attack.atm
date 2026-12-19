@@ -999,7 +999,7 @@ task DotArea (A, a, fx) {
             await vfx.Blink(pub)
         } else {
             loop on :step {
-                until a.parent && !is.in(a.parent, A.units)
+                until (a.parent && !is.in(a.parent, A.units))
             }
         }
     }
@@ -1109,11 +1109,9 @@ func shoot_sound (c) {
         }
         c == :cannoneer => eng.play(random.table([snd.cannoneer1, snd.cannoneer2]), [pitch=random.float(0.95, 1.05), volume=0.5])
     }
-    if c == :lich {
-        eng.play(snd.frost1, [pitch=random.float(0.95, 1.05), volume=0.3])
-    }
-    if c == :arcanist {
-        eng.play(snd.arcane1, [pitch=random.float(0.95, 1.05), volume=0.3])
+    ifs {
+        c == :lich => eng.play(snd.frost1, [pitch=random.float(0.95, 1.05), volume=0.3])
+        c == :arcanist => eng.play(snd.arcane1, [pitch=random.float(0.95, 1.05), volume=0.3])
     }
 }
 

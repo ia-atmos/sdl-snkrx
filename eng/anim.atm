@@ -40,10 +40,8 @@ func cubic_in_out (t) {
     }
 }
 
-val LN210 = 10 * 0.6931471805599453
-
 func expo_out (t) {
-    if t == 1 => 1 => 1 - math.exp(-LN210*t)
+    if t == 1 => 1 => 1 - math.exp(-10*0.6931471805599453*t)   ;; 2^(-10t)
 }
 
 ;;; SPRINGS ;;;

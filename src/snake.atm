@@ -8,7 +8,7 @@
 ;; behind it along that path. The hits between units and enemies are
 ;; events (`src/act.atm`).
 
-import math, string, to
+import math, string, to, is
 val STATE = import "state.atm"
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
@@ -207,7 +207,7 @@ task Unit (A, u, fx, shots) {
         loop e on :collision.enter -> filter \{ (it.b == u.b) && (it.other.kind == :enemy) } {
             val o = e.other
             act.push(o, random.float(25, 35)*(u.knockback_m || 1), act.angle_to(u, o.x, o.y), nil, true)
-            act.hit(o, if (u.character == :vagrant) || (u.character == :psykeeper) => 2*u.dmg => u.dmg)
+            act.hit(o, if is.in(u.character, [:vagrant, :psykeeper]) => 2*u.dmg => u.dmg)
             ;; (a seeker that died in this step still collides)
             if !(o.attack ?? ::dead::) && (o.attack ?? ::dashing::) {
                 act.hit(u, (4 + math.floor(o.level/3))*o.dmg)

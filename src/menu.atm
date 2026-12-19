@@ -5,7 +5,7 @@
 ;; It returns :quit, or emits `:goto [screen, ...]` when the run starts
 ;; and lives on until the transition covers it.
 
-import math
+import math, is
 val eng = import "../eng/eng.atm"
 val random = import "../eng/random.atm"
 val colors = import "../eng/color.atm"
@@ -18,11 +18,6 @@ val arena = import "arena.atm"
 val options = import "options.atm"
 val W, H = eng.W, eng.H
 
-;; The arena of the menu, 80% of the screen.
-val MENU_X1 = W/2 - 0.8*W/2
-val MENU_Y1 = H/2 - 0.8*H/2
-val MENU_X2 = W/2 + 0.8*W/2
-val MENU_Y2 = H/2 + 0.8*H/2
 
 task Menu () {
     set pub.springs = []                   ;; the springs its buttons lend
@@ -84,7 +79,7 @@ task Menu () {
             :quit => {
                 return :quit
             }
-            \{ (it == :soundtrack) || (it == :discord) } => {
+            \{ is.in(it, [:soundtrack, :discord]) } => {
                 ;; a page in the browser, as `system.open_url`
                 eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
                 anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)

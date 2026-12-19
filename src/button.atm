@@ -56,7 +56,7 @@ task Button (owner, id, x, y, label, opts) {
         ;; out
         if !inside() {
             par :any {
-                await :mouse.motion -> filter \{ inside() }
+                await :mouse.motion -> filter inside
             } with {
                 loop on :draw {
                     draw(bg_color@0, t_out)
