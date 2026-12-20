@@ -102,7 +102,7 @@ task ShopButton (owner, id, x, y, look, lines) {
                     par :any {
                         await info.InfoText(W/2, H/2 - 45, lines())
                     } with {
-                        await :mouse.button.dn until lines()@(0).text !? k    ;; idiom-ok await-statement: the )@ is lines()@(0) in the condition
+                        await :mouse.button.dn until lines()@(0).text !? k
                     }
                 }
             } else {
