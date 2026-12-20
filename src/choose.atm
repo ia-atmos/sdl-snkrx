@@ -46,7 +46,7 @@ task PassiveCard (screen, i, x, y, passive) {
             eng.play(snd.ui_hover1, [pitch=random.float(1.3, 1.5), volume=0.5])
             anim.spring_pull(s, 0.2, 200, 10)
             par :any {
-                await :mouse.motion -> filter \{ !inside() }
+                await :mouse.motion until !inside()
             } with {
                 loop on :mouse.button.dn &[button=:left] {
                     emit @screen :Passive.pick [ i=i ]
@@ -59,7 +59,7 @@ task PassiveCard (screen, i, x, y, passive) {
     } with {
         ;; the keys 1, 2, 3, which pick the passives in order
         pin DIGITS = &['1', '2', '3']
-        loop on :key.dn -> filter \{ it.char == DIGITS@i } {
+        loop on :key.dn until it.char == DIGITS@i {
             emit @screen :Passive.pick [ i=i ]
         }
     }

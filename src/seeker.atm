@@ -98,13 +98,13 @@ task Seeker (A, e, fx, shots) {
     spawn act.SeekerSlows(e)
     pin dots = tasks()
     spawn {
-        loop d on :Dot -> filter \{ it.to == e } {
+        loop d on :Dot until it.to == e {
             spawn @dots Dot(e, d.dmg, d.duration, d.color, fx)
         }
     }
     pin curses = tasks()
     spawn {
-        loop c on :Curse -> filter \{ it.to == e } {
+        loop c on :Curse until it.to == e {
             eng.play(snd.buff1, [pitch=random.float(0.65, 0.75), volume=0.25])
             match c.kind {
                 :launcher => spawn @curses LauncherCurse(e, c)
@@ -120,9 +120,9 @@ task Seeker (A, e, fx, shots) {
     spawn {
         loop {
             loop in 2 {
-                await :Curse -> filter \{ (it.to == e) && (it.kind == :usurer) && it.a1 }
+                await :Curse until (it.to == e) && (it.kind == :usurer) && it.a1
             }
-            val c = await :Curse -> filter \{ (it.to == e) && (it.kind == :usurer) && it.a1 }
+            val c = await :Curse until (it.to == e) && (it.kind == :usurer) && it.a1
             eng.play(snd.usurer1, [pitch=random.float(0.95, 1.05), volume=1])
             eng.play(snd.rogue_crit1, [pitch=random.float(0.95, 1.05), volume=1])
             vfx.shake(4, 0.4)
@@ -136,7 +136,7 @@ task Seeker (A, e, fx, shots) {
         if wd {
             loop {
                 loop in passives.lv(wd, 4, 3, 2) {
-                    await :Curse -> filter \{ it.to == e }
+                    await :Curse until it.to == e
                 }
                 act.hit(e, passives.lv(wd, 100, 150, 200))
                 eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
@@ -147,7 +147,7 @@ task Seeker (A, e, fx, shots) {
     val hx = passives.level(A, :hextouch)
     spawn {
         if hx {
-            loop on :Curse -> filter \{ it.to == e } {
+            loop on :Curse until it.to == e {
                 act.dot(e, passives.lv(hx, 10, 15, 20)*leader_dot(A)*(A.chronomancer_dot || 1), 3)
             }
         }
@@ -156,7 +156,7 @@ task Seeker (A, e, fx, shots) {
     ;; tagged timer `'taunt'`)
     pin taunts = tasks()
     spawn {
-        loop t on :Taunt -> filter \{ it.to == e } {
+        loop t on :Taunt until it.to == e {
             loop o in taunts {
                 abort o
             }
@@ -167,14 +167,14 @@ task Seeker (A, e, fx, shots) {
     ;; (the author, TODO #48; doc/seeker-labels.md)
     pin stuns = tasks()
     spawn {
-        loop s on :Stun -> filter \{ it.to == e } {
+        loop s on :Stun until it.to == e {
             spawn @stuns Stun(s.d)
         }
     }
     spawn {
         loop {
             ::free::
-            await :Stun -> filter \{ it.to == e }
+            await :Stun until it.to == e
             ::stunned::
             await :any stuns
         }
@@ -183,7 +183,7 @@ task Seeker (A, e, fx, shots) {
     spawn {
         loop {
             ::spoken::
-            val s = await :Silence -> filter \{ it.to == e }
+            val s = await :Silence until it.to == e
             do {
                 ::silenced::
                 var d = s.d
@@ -192,7 +192,7 @@ task Seeker (A, e, fx, shots) {
                         await(d)
                         nil
                     } with {
-                        await :Silence -> filter \{ it.to == e }
+                        await :Silence until it.to == e
                     }
                     until !n
                     set d = n.d
@@ -243,7 +243,7 @@ task Seeker (A, e, fx, shots) {
 
     ;; the walls
     spawn {
-        loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :wall) } {
+        loop c on :collision.enter until (it.b == e.b) && (it.other.kind == :wall) {
             spawn @(e.hit.fs) vfx.HfxUse(e.hit, 0.15, 200, 10, 100ms)
             act.bounce(e, c.nx, c.ny)
         }
@@ -258,7 +258,7 @@ task Seeker (A, e, fx, shots) {
             ;; vulnerable: until the hit that kills it, or a push that
             ;; makes it invulnerable
             val kill = par :any {
-                loop h on :Hit -> filter \{ it.to == e } {
+                loop h on :Hit until it.to == e {
                     spawn @(e.hit.fs) vfx.HfxUse(e.hit, 0.25, 200, 10)
                     spawn @shows act.ShowHp()
                     val strike = !h.dot && !h.from_enemy
@@ -305,17 +305,17 @@ task Seeker (A, e, fx, shots) {
                     until e.hp <= 0, h
                 }
             } with {
-                await :Invulnerable -> filter \{ (it.b == e.b) && it.v }
+                await :Invulnerable until (it.b == e.b) && it.v
                 nil
             }
             until kill, kill
             ;; invulnerable: a hit only flashes
             par :any {
-                loop on :Hit -> filter \{ it.to == e } {
+                loop on :Hit until it.to == e {
                     spawn @(e.hit.fs) vfx.HfxUse(e.hit, 0.25, 200, 10)
                 }
             } with {
-                await :Invulnerable -> filter \{ (it.b == e.b) && !it.v }
+                await :Invulnerable until (it.b == e.b) && !it.v
             }
         }
     } with {
@@ -390,7 +390,7 @@ task Seeker (A, e, fx, shots) {
                     }
                 }
             } with {
-                await :Push -> filter \{ it.to == e }
+                await :Push until it.to == e
             }
             ;; pushed: tumbling with no steering, pushed again or not;
             ;; thrown by a juggernaut or a launcher, it hurts itself on a
@@ -408,10 +408,10 @@ task Seeker (A, e, fx, shots) {
                     }
                     nil
                 } with {
-                    await :Push -> filter \{ it.to == e }
+                    await :Push until it.to == e
                 } with {
                     ;; thrown against a wall (heavy impact, tremor, fracture)
-                    loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :wall) } {
+                    loop c on :collision.enter until (it.b == e.b) && (it.other.kind == :wall) {
                         if thrown.juggernaut {
                             act.hit(e, thrown.juggernaut)
                             eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.35])
@@ -425,7 +425,7 @@ task Seeker (A, e, fx, shots) {
                 } with {
                     ;; fast, it hits and pushes the enemies it meets, and is
                     ;; hit back (`Seeker:on_collision_enter`, `enemies.lua:414-421`)
-                    loop c on :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :enemy) } {
+                    loop c on :collision.enter until (it.b == e.b) && (it.other.kind == :enemy) {
                         val vx, vy = phys.body_vel(e.b)
                         if math.sqrt(vx*vx + vy*vy) > 60 {
                             val o = c.other
@@ -543,7 +543,7 @@ task Taunted (by) {
     par :any {
         await(4s)
     } with {
-        await :Construct.gone -> filter \{ it.o == by }
+        await :Construct.gone until it.o == by
     }
 }
 
@@ -562,7 +562,7 @@ task LauncherCurse (e, c) {
         act.push(e, random.float(50, 75)*(c.a2.knockback_m || 1), random.table([0, math.pi, math.pi/2, -math.pi/2]), nil, nil,
             [ launcher=c.a1 ])
     } with {
-        await :Cursed -> filter \{ (it.e == e) && (it.k == :launcher) }
+        await :Cursed until (it.e == e) && (it.k == :launcher)
     }
 }
 

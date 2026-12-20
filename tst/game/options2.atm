@@ -33,7 +33,7 @@ spawn {
     }
 }
 spawn {
-    await :key.dn -> filter \{ it.char == 'k' }
+    await :key.dn &[char='k']
     await :frame
     print("K", "sx", STATE.sx)
 }

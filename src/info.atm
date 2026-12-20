@@ -89,7 +89,7 @@ func line (s) {
 ;; itself.
 task Messages (slot, x, y, real) {
     loop {
-        val e = await :Message -> filter \{ it.slot == slot }
+        val e = await :Message until it.slot == slot
         if e.sound {
             ;; a sound only when the text opens (`GoButton`)
             eng.play(e.sound, [pitch=random.float(0.95, 1.05), volume=0.5])
@@ -102,7 +102,7 @@ task Messages (slot, x, y, real) {
                     await 2s
                     false
                 } with {
-                    await :Message -> filter \{ it.slot == slot }
+                    await :Message until it.slot == slot
                     true
                 }
                 until !again
@@ -284,7 +284,7 @@ task ClassIcon (x, y, class, units, card, s, party, tut) {
                 emit @:global :Shop.highlight [ class=class, on=true ]
             }
             par :any {
-                await :mouse.motion -> filter \{ !inside() }
+                await :mouse.motion until !inside()
             } with {
                 if tut {
                     await InfoText(W/2 - 25, H/2 + 25, of_class(class, units, true), false, tut)

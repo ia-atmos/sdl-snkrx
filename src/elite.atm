@@ -49,10 +49,10 @@ task EnemyProjectile (A, p, fx) {
             phys.body_set(p.b, :velocity, p.v*math.cos(p.r), p.v*math.sin(p.r))
         }
     } with {
-        val e = await :collision.enter -> filter \{ (it.b == p.b) && (it.other.kind == :wall) }
+        val e = await :collision.enter until (it.b == p.b) && (it.other.kind == :wall)
         (e.x, e.y)
     } with {
-        loop e on :trigger.enter -> filter \{ it.b == p.b } {
+        loop e on :trigger.enter until it.b == p.b {
             val o = e.other
             ifs {
                 o.kind == :player => {
@@ -115,17 +115,17 @@ task ExploderMine (A, x, y, src, fx, shots) {
 ;; As `Seeker:speed_boost(duration)`: the seeker runs faster, by a factor
 ;; that falls from 3 to half of it along the boost. A new boost restarts.
 task SpeedBoosts (e) {
-    var b = await :SpeedBoost -> filter \{ it.to == e }
+    var b = await :SpeedBoost until it.to == e
     loop {
         set b = par :any {
-            await :SpeedBoost -> filter \{ it.to == e }
+            await :SpeedBoost until it.to == e
         } with {
             val k = 3 + 0.015*e.level
             await anim.During(b.duration, \(t) {
                 set e.boost = k*anim.remap(t, 0, k, 1, 0.5)
             })
             set e.boost = 1
-            await :SpeedBoost -> filter \{ it.to == e }
+            await :SpeedBoost until it.to == e
         }
     }
 }
@@ -249,9 +249,9 @@ task Dash (e, fx) {
     par :any {
         await 750ms
     } with {
-        await :Headbutted -> filter \{ it.e == e }
+        await :Headbutted until it.e == e
     } with {
-        val hit = await :collision.enter -> filter \{ (it.b == e.b) && (it.other.kind == :enemy) }
+        val hit = await :collision.enter until (it.b == e.b) && (it.other.kind == :enemy)
         val vx, vy = phys.body_vel(e.b)
         act.push(hit.other, math.sqrt(vx*vx + vy*vy)/4, act.angle_to(hit.other, e.x, e.y), nil, true)
         spawn @fx vfx.HitCircle(hit.x, hit.y, [rs=6, color=colors.fg@0, duration=0.1])
@@ -490,7 +490,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         }
     }
     spawn {
-        loop w on :collision.enter -> filter \{ (it.b == c.b) && (it.other.kind == :wall) } {
+        loop w on :collision.enter until (it.b == c.b) && (it.other.kind == :wall) {
             spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.15, 200, 10, 100ms)
             act.bounce(c, w.nx, w.ny)
         }
@@ -499,7 +499,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
         ;; its hits, but not, in its first 0.5s, those of the projectile
         ;; that made it (`from`)
         watching 500ms {
-            loop h on :Hit -> filter \{ (it.to == c) && !(from && (it.projectile == from)) } {
+            loop h on :Hit until (it.to == c) && !(from && (it.projectile == from)) {
                 spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.25, 200, 10)
                 spawn @shows act.ShowHp()
                 set c.hp -= math.max(h.dmg, 0)
@@ -507,7 +507,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
             }
         }
         if c.hp > 0 {
-            loop h on :Hit -> filter \{ it.to == c } {
+            loop h on :Hit until it.to == c {
                 spawn @(c.hit.fs) vfx.HfxUse(c.hit, 0.25, 200, 10)
                 spawn @shows act.ShowHp()
                 set c.hp -= math.max(h.dmg, 0)
@@ -515,7 +515,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
             }
         }
     } with {
-        val t = await :trigger.enter -> filter \{ (it.b == c.b) && (it.other.kind == :player) }
+        val t = await :trigger.enter until (it.b == c.b) && (it.other.kind == :player)
         act.hit(t.other, c.dmg) <- &[from_enemy=true]
     } with {
         pin p = [ f=v, r=r ]
@@ -535,7 +535,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
                     }
                     nil
                 } with {
-                    await :Push -> filter \{ it.to == c }
+                    await :Push until it.to == c
                 }
                 until !push
                 set p.f = push.f
@@ -560,7 +560,7 @@ task EnemyCritter (A, x, y, r, v, dmg, from, fx) {
                     steer.rotate_towards_velocity(c.b, 1)
                 }
             } with {
-                await :Push -> filter \{ it.to == c }
+                await :Push until it.to == c
             }
             set p.f = e.f
             set p.r = e.r

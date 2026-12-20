@@ -108,9 +108,9 @@ task GunKatas (A, u, fx, shots) {
     if u.level == 3 {
         loop {
             loop in 4 {
-                await :Shot -> filter \{ it.u == u }
+                await :Shot until it.u == u
             }
-            val s = await :Shot -> filter \{ it.u == u }
+            val s = await :Shot until it.u == u
             spawn @shots GunKata(A, u, s.r, s.mods, fx, shots)
         }
     }

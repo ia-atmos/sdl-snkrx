@@ -112,7 +112,7 @@ task Unit (A, u, fx, shots) {
     pin divines = tasks()    ;; the blessing of a priest, at most one
     ;; a new haste replaces the old (as the tagged timer `'haste'`)
     spawn {
-        loop on :Haste -> filter \{ it.to == u } {
+        loop on :Haste until it.to == u {
             loop o in u.hastes {
                 abort o
             }
@@ -120,7 +120,7 @@ task Unit (A, u, fx, shots) {
         }
     }
     spawn {
-        loop on :Divined -> filter \{ it.to == u } {
+        loop on :Divined until it.to == u {
             if #divines == 0 {
                 spawn @divines Divined(u, fx)
             }
@@ -137,14 +137,14 @@ task Unit (A, u, fx, shots) {
 
     ;; the chain infusion of the stormweaver (`chain_infuse`, a tagged timer)
     spawn {
-        loop i on :Infuse -> filter \{ it.to == u } {
+        loop i on :Infuse until it.to == u {
             spawn @fxs act.Cursed(u, :chain_infused, true, i.d)
         }
     }
 
     ;; heals, as `Player:heal`
     spawn {
-        loop e on :Heal -> filter \{ it.to == u } {
+        loop e on :Heal until it.to == u {
             spawn @(u.hit.fs) vfx.HfxUse(u.hit, 0.25, 200, 10)
             spawn @shows act.ShowHp(1500ms)
             set u.hp = math.min(u.hp + e.amount, u.max_hp)
@@ -204,12 +204,12 @@ task Unit (A, u, fx, shots) {
 
     ;; the enemies: both push and hit
     spawn {
-        loop e on :collision.enter -> filter \{ (it.b == u.b) && (it.other.kind == :enemy) } {
+        loop e on :collision.enter until (it.b == u.b) && (it.other.kind == :enemy) {
             val o = e.other
             act.push(o, random.float(25, 35)*(u.knockback_m || 1), act.angle_to(u, o.x, o.y), nil, true)
             act.hit(o, if is.in(u.character, [:vagrant, :psykeeper]) => 2*u.dmg => u.dmg)
-            ;; (a seeker that died in this step still collides)
-            if !(o.attack ?? ::dead::) && (o.attack ?? ::dashing::) {
+            ;; (a seeker that ended in this step still collides)
+            if !(o.attack ?? ::void::) && (o.attack ?? ::dashing::) {
                 act.hit(u, (4 + math.floor(o.level/3))*o.dmg)
                 ;; the dash ends
                 emit @:global :Headbutted [ e=o ]
@@ -285,7 +285,7 @@ task Unit (A, u, fx, shots) {
     }
     par :any {
         ;; the life of the unit: until its hp ends
-        loop e on :Hit -> filter \{ it.to == u } {
+        loop e on :Hit until it.to == u {
             hurt(e)
             until u.hp <= 0
         }
@@ -294,7 +294,7 @@ task Unit (A, u, fx, shots) {
         if u.lasting_7 && (A.units@6 == u) {
             emit :Unit.undead
             par :any {
-                loop e on :Hit -> filter \{ (it.to == u) && it.from_undead } {
+                loop e on :Hit until (it.to == u) && it.from_undead {
                     hurt(e)
                     until u.hp <= 0
                 }
@@ -332,7 +332,7 @@ task Unit (A, u, fx, shots) {
                     }
                 }
             } with {
-                await :Snake.lead -> filter \{ it.u == u }
+                await :Snake.lead until it.u == u
             }
         }
         ;; the leader
@@ -391,7 +391,7 @@ task Unit (A, u, fx, shots) {
             }
         } with {
             ;; the walls: it bounces, and the followers feel it in turn
-            loop e on :collision.enter -> filter \{ (it.b == u.b) && (it.other.kind == :wall) } {
+            loop e on :collision.enter until (it.b == u.b) && (it.other.kind == :wall) {
                 spawn @(u.hit.fs) vfx.HfxUse(u.hit, 0.5, 200, 10, 100ms)
                 vfx.spring_shake(2, math.pi - u.r)
                 act.bounce(u, e.nx, e.ny)
