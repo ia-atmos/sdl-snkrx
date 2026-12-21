@@ -452,9 +452,9 @@ func win_achievements (A) {
     if (cl.sorcerer || 0) >= 3 {
         saves.achieve(:sorcerers_win)
     }
-    loop _, lv in [2, 3] {
-        if A.run.units -> iter.v -> all \{ classes.unit_level(it) == lv } -> iter.run {
-            saves.achieve(to.tag("level_" ++ to.string(lv) ++ "_win", :name))
+    loop _, l in [ [2, :level_2_win], [3, :level_3_win] ] {
+        if A.run.units -> iter.v -> all \{ classes.unit_level(it) == l@0 } -> iter.run {
+            saves.achieve(l@1)
         }
     }
 }
