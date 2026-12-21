@@ -31,7 +31,7 @@ pin POOL = &[
 func pool () {
     val p = []
     loop _, x in POOL {
-        set p@+ = x
+        set p[+] = x
     }
     p
 }
@@ -40,7 +40,7 @@ func pool () {
 pin IMAGES = do {
     val t = []
     loop _, p in POOL {
-        set t@p = eng.image(to.string(p, true))
+        set t[p] = eng.image(to.string(p, true))
     }
     t
 }
@@ -48,7 +48,7 @@ pin IMAGES = do {
 ;; The passives of the run as fields of a unit.
 func unit_passives (u, passives) {
     loop _, p in passives || [] {
-        set u@(p.passive) = p.level
+        set u[p.passive] = p.level
     }
 }
 

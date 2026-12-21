@@ -22,7 +22,7 @@ spawn arena.Arena(A, [[440, 240, 1]])
 await anim.WaitReal(0.5)
 pin fx = tasks()
 pin shots = tasks()
-spawn @shots elite.EnemyProjectile(A, [x=60, y=150, color=colors.blue@0, r=-math.pi/2, v=200, dmg=1], fx)
+spawn @shots elite.EnemyProjectile(A, [x=60, y=150, color=colors.blue[0], r=-math.pi/2, v=200, dmg=1], fx)
 loop on :frame {
     var k = 0
     loop _ in shots {

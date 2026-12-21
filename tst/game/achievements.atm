@@ -30,14 +30,14 @@ spawn arena.Arena(A, [ [100, 100, 1] ])
 await :goto
 val saved = saves.load("state.atm")
 loop _, a in data.ACHIEVEMENTS {
-    if saved.achievements@a {
+    if saved.achievements[a] {
         print(to.stringf("achievement_%s", a), true)
     }
 }
 set STATE.achievements = []
 saves.state_load()
 loop _, a in data.ACHIEVEMENTS {
-    if STATE.achievements@a {
+    if STATE.achievements[a] {
         print("loaded", to.string(a, true))
     }
 }

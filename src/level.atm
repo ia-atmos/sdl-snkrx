@@ -90,7 +90,7 @@ task Waves (A, hud, foes, spawns, fx, shots) {
         6, 6, 7, 7, 8, 10,
         8, 8, 10, 12, 14, 16, 25,
     ]
-    set A.max_waves = LEVEL_MAX_WAVES@(level_index(A.level))
+    set A.max_waves = LEVEL_MAX_WAVES[level_index(A.level)]
     set A.wave = 0
     ;; the countdown, shown by the HUD
     set A.start_time = 3
@@ -107,7 +107,7 @@ task Waves (A, hud, foes, spawns, fx, shots) {
     emit @hud :Hud.go
     eng.play(snd.alert1) <- &[pitch=1.2, volume=0.5]
     vfx.shake(4, 0.25)
-    spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red@0, fx)
+    spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red[0], fx)
     loop w in A.max_waves {
         await Quiet(A, foes, spawns)
         set A.wave = w + 1              ;; shown by the HUD
@@ -123,7 +123,7 @@ task Waves (A, hud, foes, spawns, fx, shots) {
             25, 25, 25, 25, 25, 30,
             20, 25, 30, 35, 40, 45, 50,
         ]
-        if random.bool(LEVEL_DISTRIBUTED@(level_index(A.level))) {
+        if random.bool(LEVEL_DISTRIBUTED[level_index(A.level)]) {
             val n = math.ceil((8 + (A.wave + math.min(A.loop*6, 60) - 1)*2)/7)
             spawn @spawns WaveDistributed(A, n, foes, fx, shots)
         } else {
@@ -156,15 +156,15 @@ task BossWaves (A, hud, foes, spawns, fx, shots) {
     emit @hud :Hud.go
     eng.play(snd.alert1) <- &[pitch=1.2, volume=0.5]
     vfx.shake(4, 0.25)
-    spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red@0, fx)
+    spawn @fx vfx.SpawnCircle(W/2, H/2 - 48, colors.red[0], fx)
     await vfx.SpawnEffect(W/2, H/2, nil, fx)
     eng.play(snd.spawn1, [pitch=random.float(0.8, 1.2), volume=0.15])
     spawn @fx spawner.SpawnMarker(W/2, H/2)
     await 1125ms
-    spawn @foes seeker.Seeker(A, [ x=W/2, y=H/2, level=A.level, boss=data.LEVELS@(A.level).boss ], fx, shots)
+    spawn @foes seeker.Seeker(A, [ x=W/2, y=H/2, level=A.level, boss=data.LEVELS[A.level].boss ], fx, shots)
     ;; its record, owned by the world: the seeker adds it to the enemies
     ;; before it first awaits
-    val boss = A.enemies@(#A.enemies - 1)
+    val boss = A.enemies[#A.enemies - 1]
     val n = 8 + math.floor(A.level/2)
     loop {
         ;; only the boss left, or nobody, and no spawning
@@ -216,7 +216,7 @@ task Countdown (A, run_timer) {
         loop on :draw {
             eng.push(W/2, H/2 - 48, 0, A.cond1.s.x)
             eng.print_centered(shared.fat_font, to.string(A.start_time), W/2, H/2 - 48, 0, 1, 1,
-                           if vfx.flashing(A.cond1) => colors.fg@0 => colors.red@0)
+                           if vfx.flashing(A.cond1) => colors.fg[0] => colors.red[0])
             eng.pop()
             run_timer()
         }
@@ -228,7 +228,7 @@ task Hud (A, mode) {
     ;; the time of the run, as `Arena:draw` with `state.run_timer`
     pin run_timer = func () {
         if STATE.run_timer && A.run && !A.menu {
-            eng.print_centered(shared.fat_font, to.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg@0)
+            eng.print_centered(shared.fat_font, to.string(math.floor((A.run.time || 0) + 0.5)), A.x2 - 12, A.y2 + 16, 0, 0.6, 0.6, colors.fg[0])
         }
     }
     ;; the goal, by the kind of level, once (no dispatch in every frame),
@@ -238,7 +238,7 @@ task Hud (A, mode) {
             await Countdown(A, run_timer)
             loop on :draw {
                 eng.push(A.x2 - 106, A.y1 - 10, 0, A.cond2.s.x)
-                eng.print_centered(shared.fat_font, "kill the elite", A.x2 - 106, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
+                eng.print_centered(shared.fat_font, "kill the elite", A.x2 - 106, A.y1 - 10, 0, 0.6, 0.6, colors.fg[0])
                 eng.pop()
                 run_timer()
             }
@@ -247,12 +247,12 @@ task Hud (A, mode) {
             await Countdown(A, run_timer)
             loop on :draw {
                 eng.push(A.x2 - 50, A.y1 - 10, 0, A.cond2.s.x)
-                eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg@0)
+                eng.print_centered(shared.fat_font, "wave:", A.x2 - 50, A.y1 - 10, 0, 0.6, 0.6, colors.fg[0])
                 eng.pop()
                 val s = to.string(math.min(A.wave, A.max_waves)) ++ "/" ++ to.string(A.max_waves)
                 eng.push(A.x2 - 25 + eng.text_width(shared.fat_font, s)/2, A.y1 - 8, 0, A.cond1.s.x)
                 eng.print_at(shared.fat_font, s, A.x2 - 25, A.y1 - 8, 0, 0.75, 0.75, 0, shared.fat_font.h/2,
-                         if vfx.flashing(A.cond1) => colors.fg@0 => colors.yellow@0)
+                         if vfx.flashing(A.cond1) => colors.fg[0] => colors.yellow[0])
                 eng.pop()
                 run_timer()
             }
@@ -270,9 +270,9 @@ task CharacterHP (A, u, x, y) {
     loop on :draw {
         val dead = u.hp <= 0
         val c = ifs {
-            dead         => colors.bg@5
-            vfx.flashing(u.chp)  => colors.fg@0
-            else         => colors.RAMPS@(data.CHARACTERS@(u.character).color_string)@(-2)
+            dead         => colors.bg[5]
+            vfx.flashing(u.chp)  => colors.fg[0]
+            else         => colors.RAMPS[data.CHARACTERS[u.character].color_string][-2]
         }
         eng.push(x, y, 0, u.chp.s.x)
         eng.rect(x, y - 2, 14, 4, 2, 2, c, 2)
@@ -284,11 +284,11 @@ task CharacterHP (A, u, x, y) {
         }
         eng.pop()
         ;; the cooldown under the unit itself (`state.cooldown_snake`)
-        if STATE.cooldown_snake && !dead && data.CHARACTERS@(u.character).cooldown {
+        if STATE.cooldown_snake && !dead && data.CHARACTERS[u.character].cooldown {
             eng.push(u.x, u.y, 0, u.chp.s.x)
-            eng.line(u.x - 4, u.y + 8, u.x + 4, u.y + 8, if vfx.flashing(u.chp) => colors.fg@0 => colors.bg@(-2), 2)
+            eng.line(u.x - 4, u.y + 8, u.x + 4, u.y + 8, if vfx.flashing(u.chp) => colors.fg[0] => colors.bg[-2], 2)
             eng.line(u.x - 4, u.y + 8, u.x - 4 + 8*(u.cooldown || 0), u.y + 8,
-                     if vfx.flashing(u.chp) => colors.fg@0 => colors.RAMPS@(data.CHARACTERS@(u.character).color_string)@(-2), 2)
+                     if vfx.flashing(u.chp) => colors.fg[0] => colors.RAMPS[data.CHARACTERS[u.character].color_string][-2], 2)
             eng.pop()
         }
     }
@@ -300,8 +300,8 @@ task CharacterHP (A, u, x, y) {
 ;; the interest (a fifth of the gold, up to 5; and a tenth, up to 10, with
 ;; a merchant).
 func gain_gold (A) {
-    val r = data.LEVELS@(A.level).gold
-    set A.gold_gained = random.int(r@0, r@1)
+    val r = data.LEVELS[A.level].gold
+    set A.gold_gained = random.int(r[0], r[1])
     val merchant = A.run.units -> iter.v -> any \{ classes.unit_character(it) == :merchant } -> iter.run
     set A.interest = math.min(math.floor(A.run.gold/5), 5) + math.min(if merchant => math.floor(A.run.gold/10) => 0, 10)
     set A.run.gold = A.run.gold + A.gold_gained + A.gold_picked_up + A.interest
@@ -422,7 +422,7 @@ task Won (A, ui) {
     eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
     if e.id == :restart {
         eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
-        emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg@0, text="[wavy, bg]restarting..." ]
+        emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg[0], text="[wavy, bg]restarting..." ]
         await false
     }
     ;; loop: the same run, one loop further, at the new game plus before
@@ -445,16 +445,16 @@ func win_achievements (A) {
                    [:nuker, :nukers_win], [:conjurer, :conjurers_win], [:psyker, :psykers_win],
                    [:curser, :cursers_win], [:forcer, :forcers_win], [:swarmer, :swarmers_win],
                    [:voider, :voiders_win], [:mercenary, :mercenaries_win] ] {
-        if (cl@(c@0) || 0) >= 2 {
-            saves.achieve(c@1)
+        if (cl[c[0]] || 0) >= 2 {
+            saves.achieve(c[1])
         }
     }
     if (cl.sorcerer || 0) >= 3 {
         saves.achieve(:sorcerers_win)
     }
     loop _, l in [ [2, :level_2_win], [3, :level_3_win] ] {
-        if A.run.units -> iter.v -> all \{ classes.unit_level(it) == l@0 } -> iter.run {
-            saves.achieve(l@1)
+        if A.run.units -> iter.v -> all \{ classes.unit_level(it) == l[0] } -> iter.run {
+            saves.achieve(l[1])
         }
     }
 }
@@ -485,7 +485,7 @@ task Died (A, ui) {
     eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
     eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
     eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
-    emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg@0, text="[wavy, bg]restarting..." ]
+    emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg[0], text="[wavy, bg]restarting..." ]
     await false
 }
 

@@ -20,15 +20,15 @@ val anim = import "anim.atm"
 
 ;; The colors of the tags, by name.
 pin TAG_COLORS = &[
-    red=colors.red@0, orange=colors.orange@0, yellow=colors.yellow@0, yellow2=colors.yellow2@0,
-    green=colors.green@0, purple=colors.purple@0, blue=colors.blue@0, blue2=colors.blue2@0,
-    bg=colors.bg@0, bg3=colors.bg@3, bg10=colors.bg@10, bgm2=colors.bg@(-2), light_bg=colors.bg@5,
-    fg=colors.fg@0, fgm1=colors.fg@(-1), fgm2=colors.fg@(-2), fgm3=colors.fg@(-3), fgm4=colors.fg@(-4),
-    fgm5=colors.fg@(-5), fgm6=colors.fg@(-6), fgm7=colors.fg@(-7), fgm8=colors.fg@(-8), fgm9=colors.fg@(-9),
-    fgm10=colors.fg@(-10), greenm5=colors.green@(-5), green5=colors.green@5, blue5=colors.blue@5,
-    bluem5=colors.blue@(-5), blue25=colors.blue2@5, blue2m5=colors.blue2@(-5), yellow25=colors.yellow2@5,
-    yellow2m5=colors.yellow2@(-5), redm5=colors.red@(-5), orangem5=colors.orange@(-5),
-    purplem5=colors.purple@(-5), yellowm5=colors.yellow@(-5),
+    red=colors.red[0], orange=colors.orange[0], yellow=colors.yellow[0], yellow2=colors.yellow2[0],
+    green=colors.green[0], purple=colors.purple[0], blue=colors.blue[0], blue2=colors.blue2[0],
+    bg=colors.bg[0], bg3=colors.bg[3], bg10=colors.bg[10], bgm2=colors.bg[-2], light_bg=colors.bg[5],
+    fg=colors.fg[0], fgm1=colors.fg[-1], fgm2=colors.fg[-2], fgm3=colors.fg[-3], fgm4=colors.fg[-4],
+    fgm5=colors.fg[-5], fgm6=colors.fg[-6], fgm7=colors.fg[-7], fgm8=colors.fg[-8], fgm9=colors.fg[-9],
+    fgm10=colors.fg[-10], greenm5=colors.green[-5], green5=colors.green[5], blue5=colors.blue[5],
+    bluem5=colors.blue[-5], blue25=colors.blue2[5], blue2m5=colors.blue2[-5], yellow25=colors.yellow2[5],
+    yellow2m5=colors.yellow2[-5], redm5=colors.red[-5], orangem5=colors.orange[-5],
+    purplem5=colors.purple[-5], yellowm5=colors.yellow[-5],
 ]
 
 ;; The characters of a line, each with its tags, as `Text:parse`.
@@ -39,20 +39,20 @@ func parse (s) {
     val n = #s
     loop {
         while i < n
-        if s@i == '[' {
+        if s[i] == '[' {
             val j = vector.find(s, "]", i) --> assert
             set tags = []
-            loop name in iter.slices(s@(i+1, j), ",") {
+            loop name in iter.slices(s[i+1, j], ",") {
                 pin t = name -> iter.slices(" ") -> filter \{ #it > 0 } -> to.vector
                 if #t > 0 {
-                    set tags@+ = to.tag(t@0, :name)
+                    set tags[+] = to.tag(t[0], :name)
                 }
             }
             set i = j + 1
         } else {
             ;; a copy, not a slice of `s`: the character goes to C
             ;; (`eng.text_width`, `eng.print_at`), where a slice has no text
-            set cs@+ = [ c=data.copy(s@(i, i+1)), tags=tags ]
+            set cs[+] = [ c=data.copy(s[i, i+1]), tags=tags ]
             set i += 1
         }
     }
@@ -76,14 +76,14 @@ func new (lines) {
 func loop_chars (cs) {
     val out = []
     loop _, c in cs {
-        set out@+ = c.c
+        set out[+] = c.c
     }
     out
 }
 
 ;; Sets the text of a line, as `Text:set_text` of one line.
 func text_set (t, i, s) {
-    val line = t.lines@i
+    val line = t.lines[i]
     set line.text = s
     set line.chars = parse(s)
     set line.raw = vector.join(loop_chars(line.chars), "")
@@ -138,16 +138,16 @@ func draw (t, x, y, r, sx, sy) {
     val time = eng.tick() / 60
     loop _, line in t.lines {
         loop i, c in line.chars {
-            var color = c.color || colors.white@0
+            var color = c.color || colors.white[0]
             var oy = 0
             loop _, name in c.tags {
-                val k = TAG_COLORS@name
+                val k = TAG_COLORS[name]
                 if k && !c.color {
                     set color = k
                 }
-                val w = TAG_WAVES@name
+                val w = TAG_WAVES[name]
                 if w {
-                    set oy = w@0 * math.sin(w@1*time + i + 1)
+                    set oy = w[0] * math.sin(w[1]*time + i + 1)
                 }
             }
             eng.push(x, y, r, sx, sy)
@@ -165,7 +165,7 @@ task NudgeDown (t) {
     loop _, line in t.lines {
         loop _, c in line.chars {
             if is.in(:nudge_down, c.tags) {
-                set cs@+ = c
+                set cs[+] = c
             }
         }
     }

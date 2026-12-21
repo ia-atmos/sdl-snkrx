@@ -101,12 +101,12 @@ task Options (kind, host) {
         [:quit, W/2, H - 25],
     ]
     if kind == :menu {
-        set places@+ = [:ng_down, W/2 - 58, H - 50]
-        set places@+ = [:ng_up, W/2 + 5, H - 50]
+        set places[+] = [:ng_down, W/2 - 58, H - 50]
+        set places[+] = [:ng_up, W/2 + 5, H - 50]
         spawn @ps NgText()
     } else {
-        set places@+ = [:restart, W/2, H - 200]
-        set places@+ = [:menu, W/2, H - 50]
+        set places[+] = [:restart, W/2, H - 200]
+        set places[+] = [:menu, W/2, H - 50]
     }
     ;; the buttons are made again when their texts change
     spawn {
@@ -114,8 +114,8 @@ task Options (kind, host) {
             do {
                 pin bs = tasks()
                 loop _, p in places {
-                    spawn @bs button.Button(me, p@0, p@1, p@2, label(p@0),
-                        [ w=p@3, right=(p@0 == :sfx) || (p@0 == :music) ])
+                    spawn @bs button.Button(me, p[0], p[1], p[2], label(p[0]),
+                        [ w=p[3], right=(p[0] == :sfx) || (p[0] == :music) ])
                 }
                 await :Options.changed
             }
@@ -125,7 +125,7 @@ task Options (kind, host) {
         val e = await <:Button.click || :key.dn>
         val id = if e ?? :key.dn => (match e.key || e.char { :Escape => :resume ; 'r' => (if kind == :menu => nil => :restart) ; else => nil }) => e.id
         if id {
-            option_sound(id, button.spring_of(springs@(e.id)))
+            option_sound(id, button.spring_of(springs[e.id]))
         }
         until id == :resume
         match id {
@@ -157,12 +157,12 @@ task Options (kind, host) {
             :ng_up => set STATE.ng = math.max(0, math.min(STATE.ng + 1, STATE.ng_max))
             :restart => {
                 saves.save("state.atm", STATE)
-                emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg@0, text="[wavy, bg]restarting..." ]
+                emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg[0], text="[wavy, bg]restarting..." ]
                 await false
             }
             :menu => {
                 saves.save("state.atm", STATE)
-                emit @:global :goto [ screen=:menu, x=W/2, y=H/2, color=colors.fg@0, text="[wavy, bg].." ]
+                emit @:global :goto [ screen=:menu, x=W/2, y=H/2, color=colors.fg[0], text="[wavy, bg].." ]
                 await false
             }
             :quit => {

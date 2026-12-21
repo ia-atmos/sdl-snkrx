@@ -14,5 +14,5 @@ spawn {
     }
 }
 pin A = [ gold_gained=5, gold_picked_up=1, interest=2 ]
-await shared.Transition([ screen=:buy_screen, x=W/2, y=H/2, color=colors.fg@0, lines=shared.gold_lines(A, -1), counting=A ])
+await shared.Transition([ screen=:buy_screen, x=W/2, y=H/2, color=colors.fg[0], lines=shared.gold_lines(A, -1), counting=A ])
 print("end", eng.tick())

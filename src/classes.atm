@@ -15,22 +15,22 @@ pin SETS = &[
 ]
 
 func unit_character (u) {
-    if u.character => u.character => u@0
+    if u.character => u.character => u[0]
 }
 
 func unit_level (u) {
-    if u.character => u.level => u@1
+    if u.character => u.level => u[1]
 }
 
 ;; The number of units of each class.
 func counts (units) {
     val n = []
     loop k in SETS {
-        set n@k = 0
+        set n[k] = 0
     }
     loop _, u in units {
-        loop _, c in data.CHARACTERS@(unit_character(u)).classes {
-            set n@c = (n@c || 0) + 1
+        loop _, c in data.CHARACTERS[unit_character(u)].classes {
+            set n[c] = (n[c] || 0) + 1
         }
     }
     n
@@ -41,8 +41,8 @@ func levels (units) {
     pin n = counts(units)
     val l = []
     loop k, s in SETS {
-        val lv = s -> iter.v -> count \{ n@k >= it } -> run
-        set l@k = if k == :explorer => math.min(lv, 1) => lv
+        val lv = s -> iter.v -> count \{ n[k] >= it } -> run
+        set l[k] = if k == :explorer => math.min(lv, 1) => lv
     }
     l
 }
@@ -51,9 +51,9 @@ func levels (units) {
 func classes_of (units) {
     val out = []
     loop _, u in units {
-        loop _, c in data.CHARACTERS@(unit_character(u)).classes {
+        loop _, c in data.CHARACTERS[unit_character(u)].classes {
             if !is.in(c, out) {
-                set out@+ = c
+                set out[+] = c
             }
         }
     }
@@ -68,7 +68,7 @@ func active_sets (units) {
 
 ;; Whether a unit is of a class.
 func has_class (u, c) {
-    val ch = data.CHARACTERS@(unit_character(u))     ;; nil for a summon
+    val ch = data.CHARACTERS[unit_character(u)]     ;; nil for a summon
     ch && is.in(c, ch.classes)
 }
 

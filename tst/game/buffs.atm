@@ -37,4 +37,4 @@ loop i, u in A.units {
 }
 await 5s
 ;; the warriors (swordsman, squire) grow their defense by 0.12 every 5s
-print("unwavering", (A.units@1).unwavering_stance_def_m, (A.units@3).unwavering_stance_def_m)
+print("unwavering", (A.units[1]).unwavering_stance_def_m, (A.units[3]).unwavering_stance_def_m)

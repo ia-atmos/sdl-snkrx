@@ -14,7 +14,7 @@ pin f = \(v) { to.stringf("%.1f", v) }
 task Ball (name, x, y, vx, group, rest) {
     set pub.rec = [ name=name ]
     val body = phys.body(w, pub.rec, :dynamic, x, y, group, [:circle, 4]).b
-    set :out w.objs@body.task = pub     ;; its contacts come to this task
+    set :out w.objs[body].task = pub     ;; its contacts come to this task
     if rest {
         phys.body_restitution(body, rest)
     }

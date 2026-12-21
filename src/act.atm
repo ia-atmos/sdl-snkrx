@@ -81,10 +81,10 @@ task SeekerSlows (e) {
 ;; ends at once, without clearing it.
 task Cursed (e, k, v, d) {
     emit @:global :Cursed [ e=e, k=k ]
-    set e@k = [ v=v ]
+    set e[k] = [ v=v ]
     par :any {
         await(d)
-        set e@k = nil
+        set e[k] = nil
     } with {
         await :Cursed until (it.e == e) && (it.k == k)
     }
@@ -102,10 +102,10 @@ task ShowHp (n) {
 func draw_hp_bar (u, shows, w, h, color) {
     if #shows > 0 {
         eng.push(u.x, u.y, 0, u.hit.s.x)
-        eng.line(u.x - 0.5*w, u.y - h, u.x + 0.5*w, u.y - h, colors.bg@(-3), 2)
+        eng.line(u.x - 0.5*w, u.y - h, u.x + 0.5*w, u.y - h, colors.bg[-3], 2)
         val n = anim.remap(u.hp, 0, u.max_hp, 0, 1)
         eng.line(u.x - 0.5*w, u.y - h, u.x - 0.5*w + n*w, u.y - h,
-                 if vfx.flashing(u.hit) => colors.fg@0 => color, 2)
+                 if vfx.flashing(u.hit) => colors.fg[0] => color, 2)
         eng.pop()
     }
 }

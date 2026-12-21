@@ -19,7 +19,7 @@ spawn {
     val e = await :goto
     print("goto", to.string(e.screen, true), e.text)
     loop _, u in run.units {
-        print(to.string(u.character, true), u.level, u.reserve@0, u.reserve@1)
+        print(to.string(u.character, true), u.level, u.reserve[0], u.reserve[1])
     }
 }
 await shop.Shop(run)

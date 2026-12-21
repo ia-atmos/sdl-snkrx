@@ -80,19 +80,19 @@ task Credits () {
         [258, 210, "Yongmin Park", :red, "https://twitter.com/yongminparks"],
     ]
     loop i, c in CREDITS {
-        if c@4 {
-            pin cs = button_colors(c@3)
-            set urls@i = c@4
-            spawn @ps button.Button(pub, i, c@0, c@1, c@2, [ fg_color=cs@0, bg_color=cs@1 ])
+        if c[4] {
+            pin cs = button_colors(c[3])
+            set urls[i] = c[4]
+            spawn @ps button.Button(pub, i, c[0], c[1], c[2], [ fg_color=cs[0], bg_color=cs[1] ])
         } else {
-            spawn @ps shared.Text2(c@0, c@1, text.new([ [text=c@2, font=shared.pixul_font] ]))
+            spawn @ps shared.Text2(c[0], c[1], text.new([ [text=c[2], font=shared.pixul_font] ]))
         }
     }
     spawn @ps button.Button(pub, :close, W - 20, 20, "x")
     par :any {
         loop e on :Button.click {
             until e.id == :close
-            url_click(button.spring_of(springs@(e.id)), urls@(e.id))
+            url_click(button.spring_of(springs[e.id]), urls[e.id])
         }
     } with {
         await :key.dn &[key=:Escape]
@@ -128,10 +128,10 @@ task WinButtons (last) {
             }
             loop e on :Button.click {
                 match e.id {
-                    :follow => url_click(button.spring_of(springs@(e.id)), "https://store.steampowered.com/dev/a327ex/")
-                    :soundtrack => url_click(button.spring_of(springs@(e.id)), "https://kubbimusic.com/album/ember")
-                    :nimble => url_click(button.spring_of(springs@(e.id)), "https://store.steampowered.com/app/259780/Nimble_Quest/")
-                    :underlords => url_click(button.spring_of(springs@(e.id)), "https://store.steampowered.com/app/1046930/Dota_Underlords/")
+                    :follow => url_click(button.spring_of(springs[e.id]), "https://store.steampowered.com/dev/a327ex/")
+                    :soundtrack => url_click(button.spring_of(springs[e.id]), "https://kubbimusic.com/album/ember")
+                    :nimble => url_click(button.spring_of(springs[e.id]), "https://store.steampowered.com/app/259780/Nimble_Quest/")
+                    :underlords => url_click(button.spring_of(springs[e.id]), "https://store.steampowered.com/app/1046930/Dota_Underlords/")
                     :credits => emit @me :Credits.open
                     else => emit @:global :Won.pick [ id=e.id ]
                 }

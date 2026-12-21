@@ -28,12 +28,12 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     }
     eng.trace("add", to.stringf("Critter %.1f %.1f", x, y))
     val c = vector.insert(A.critters, [ kind=:critter, w=7, h=4, x=x, y=y, r=r, level=nil, stats=:critter,
-              classes=[:enemy_critter], color=colors.orange@0, hit=vfx.hfx(1) ])
+              classes=[:enemy_critter], color=colors.orange[0], hit=vfx.hfx(1) ])
     unit.stats(c, true, 0)
     set c.dmg = dmg || parent.dmg
     set c.hp = 1 + (match A.cl.swarmer { 2 => 3 ; 1 => 1 ; else => 0 }) + (parent.hive || 0)
     phys.body(A.w, c, :dynamic, x, y, :player) <- &[:rect, 7, 4]
-    set :out A.w.objs@(c.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[c.b].task = pub   ;; its contacts come to this task
     phys.body_restitution(c.b, 0.5)
     pin st = steer.steerable(c.b, c.v, 400, math.pi, 1)
     defer {
@@ -42,7 +42,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
             val cs = []
             loop _, o in A.critters {
                 if o != c {
-                    set cs@+ = o
+                    set cs[+] = o
                 }
             }
             cs
@@ -53,7 +53,7 @@ task Critter (A, x, y, r, v, dmg, parent, fx) {
     spawn {
         loop on :draw {
             eng.push(c.x, c.y, c.r, c.hit.s.x)
-            eng.rect(c.x, c.y, 7, 4, 2, 2, if vfx.flashing(c.hit) => colors.fg@0 => c.color)
+            eng.rect(c.x, c.y, 7, 4, 2, 2, if vfx.flashing(c.hit) => colors.fg[0] => c.color)
             eng.pop()
         }
     }
@@ -157,7 +157,7 @@ task Automaton (A, x, y, parent, fx, shots) {
     eng.trace("add", to.stringf("Automaton %.1f %.1f", x, y))
     val a = phys.body(A.w, [ kind=:automaton, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:automaton,
               classes=[:sorcerer, :conjurer], color=data.CHARACTERS.artificer.color, hit=vfx.hfx(1) ], :dynamic, x, y, :player, [:rect, 8, 8])
-    set :out A.w.objs@(a.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[a.b].task = pub   ;; its contacts come to this task
     unit.stats(a, true, 0)
     pin rearms = tasks()        ;; its shots of a rearm, which end with it
     defer {
@@ -172,7 +172,7 @@ task Automaton (A, x, y, parent, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(a.x, a.y, a.r, a.hit.s.x)
-            eng.rect(a.x, a.y, 8, 8, 3, 3, if vfx.flashing(a.hit) => colors.fg@0 => a.color)
+            eng.rect(a.x, a.y, 8, 8, 3, 3, if vfx.flashing(a.hit) => colors.fg[0] => a.color)
             eng.pop()
         }
     }
@@ -235,7 +235,7 @@ task Automaton (A, x, y, parent, fx, shots) {
 ;; The damage of a character of a level with no buffs, as
 ;; `get_character_stat(character, level, 'dmg')` (a new unit, rounded).
 func character_dmg (character, level) {
-    pin u = [ character=character, level=level, stats=:player, classes=data.CHARACTERS@character.classes ]
+    pin u = [ character=character, level=level, stats=:player, classes=data.CHARACTERS[character].classes ]
     unit.stats(u, true, 0)
     math.floor(u.dmg*100 + 0.5) / 100
 }
@@ -259,7 +259,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
     val o = phys.body(A.w, [ kind=:saboteur, w=8, h=8, x=x, y=y, r=0, level=parent.level, stats=:player,
               character=:saboteur, classes=data.CHARACTERS.saboteur.classes,
               color=data.CHARACTERS.saboteur.color, hit=vfx.hfx(1) ], :dynamic, x, y, :player, [:rect, 8, 8])
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     unit.stats(o, true, 0)
     phys.body_restitution(o.b, 0.5)
     pin st = steer.steerable(o.b, o.v, 2000, 4*math.pi, 4)
@@ -272,7 +272,7 @@ task Saboteur (A, x, y, parent, crit, fx) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if vfx.flashing(o.hit) => colors.fg[0] => o.color)
             eng.pop()
         }
     }
@@ -310,8 +310,8 @@ task Saboteur (A, x, y, parent, crit, fx) {
 ;; As `Bomb`: a mine that explodes after 8s or when an enemy touches it.
 task Bomb (A, x, y, parent, fx) {
     eng.trace("add", to.stringf("Bomb %.1f %.1f", x, y))
-    val o = phys.body(A.w, [ kind=:bomb, w=8, h=8, x=x, y=y, r=0, color=colors.orange@0, hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 8, 8])
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    val o = phys.body(A.w, [ kind=:bomb, w=8, h=8, x=x, y=y, r=0, color=colors.orange[0], hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 8, 8])
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
     }
@@ -322,7 +322,7 @@ task Bomb (A, x, y, parent, fx) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 8, 8, 3, 3, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 8, 8, 3, 3, if vfx.flashing(o.hit) => colors.fg[0] => o.color)
             eng.pop()
         }
     }
@@ -348,9 +348,9 @@ task Bomb (A, x, y, parent, fx) {
 ;; (the engineer of level 3) makes it hit harder and faster.
 task Turret (A, x, y, parent, fx, shots) {
     eng.trace("add", to.stringf("Turret %.1f %.1f", x, y))
-    val o = vector.insert(A.turrets, [ kind=:turret, w=14, h=6, x=x, y=y, r=0, color=colors.orange@0, hit=vfx.hfx(1), upgrade_dmg_m=1, upgrade_aspd_m=1 ])
+    val o = vector.insert(A.turrets, [ kind=:turret, w=14, h=6, x=x, y=y, r=0, color=colors.orange[0], hit=vfx.hfx(1), upgrade_dmg_m=1, upgrade_aspd_m=1 ])
     phys.body(A.w, o, :static, x, y, :player) <- &[:rect, 14, 6]
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
     }
@@ -359,7 +359,7 @@ task Turret (A, x, y, parent, fx, shots) {
             val ts = []
             loop _, t in A.turrets {
                 if t != o {
-                    set ts@+ = t
+                    set ts[+] = t
                 }
             }
             ts
@@ -371,7 +371,7 @@ task Turret (A, x, y, parent, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 14, 6, 3, 3, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 14, 6, 3, 3, if vfx.flashing(o.hit) => colors.fg[0] => o.color)
             eng.pop()
         }
     }
@@ -432,7 +432,7 @@ task HealingOrb (A, x, y, fx, extra) {
     }
     set A.orbs += 1
     val o = phys.body(A.w, [ kind=:orb, w=4, h=4, x=x, y=y, r=0, hit=vfx.hfx(1) ], :dynamic, x, y, :ghost, [:rect, 4, 4])
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
         set A.orbs -= 1
@@ -455,8 +455,8 @@ task HealingOrb (A, x, y, fx, extra) {
         loop on :draw {
             val sr = random.float(-0.1, 0.1)
             eng.push(o.x, o.y, o.r, o.hit.s.x + sr)
-            eng.circle(o.x, o.y, 1.2*4, if vfx.flashing(o.hit) => colors.fg@0 => colors.alpha(colors.green@0, 0.25))
-            eng.circle(o.x, o.y, 0.5*4, if vfx.flashing(o.hit) => colors.fg@0 => colors.green@0)
+            eng.circle(o.x, o.y, 1.2*4, if vfx.flashing(o.hit) => colors.fg[0] => colors.alpha(colors.green[0], 0.25))
+            eng.circle(o.x, o.y, 0.5*4, if vfx.flashing(o.hit) => colors.fg[0] => colors.green[0])
             eng.pop()
         }
     }
@@ -468,9 +468,9 @@ task HealingOrb (A, x, y, fx, extra) {
     ;; it cannot be taken in its first 0.5s
     await 500ms
     await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
-    spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])
+    spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg[0], duration=0.1])
     loop in 2 {
-        spawn @fx vfx.HitParticle(o.x, o.y, [color=colors.green@0])
+        spawn @fx vfx.HitParticle(o.x, o.y, [color=colors.green[0]])
     }
     eng.play(snd.orb1, [pitch=random.float(0.95, 1.05), volume=1])
     eng.play(snd.heal1, [pitch=random.float(0.95, 1.05), volume=0.5])
@@ -494,7 +494,7 @@ task HealingOrb (A, x, y, fx, extra) {
     }
     ;; divine barrage: the leader shoots five arrows that bounce
     val db = passives.level(A, :divine_barrage)
-    val l = A.units@0
+    val l = A.units[0]
     if db && l && random.bool(passives.lv(db, 20, 40, 60)) {
         spawn @fx attack.Barrage(A, l, l.r, 5, [ricochet=3], fx, fx)
     }
@@ -502,7 +502,7 @@ task HealingOrb (A, x, y, fx, extra) {
 
 ;; A spawn effect in green, and an orb at its peak if nothing is there.
 task HealAt (A, x, y, fx, extra) {
-    await vfx.SpawnEffect(x, y, colors.green@0, fx)
+    await vfx.SpawnEffect(x, y, colors.green[0], fx)
     if !(A.enemies -> iter.v -> any \{ attack.circle_hits(x, y, 2, it) } -> iter.run) {
         pin o = spawn HealingOrb(A, x, y, fx, extra)    ;; owned here, for its `set :out`
         await o
@@ -513,8 +513,8 @@ task HealAt (A, x, y, fx, extra) {
 ;; 6s (3s at level 3), for 12s.
 task Tree (A, x, y, parent, fx) {
     eng.trace("add", to.stringf("Tree %.1f %.1f", x, y))
-    val o = phys.body(A.w, [ kind=:tree, w=9, h=9, x=x, y=y, r=0, color=colors.fg@0, hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 9, 9])
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    val o = phys.body(A.w, [ kind=:tree, w=9, h=9, x=x, y=y, r=0, color=colors.fg[0], hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 9, 9])
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
     }
@@ -539,8 +539,8 @@ task Tree (A, x, y, parent, fx) {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(o.x, o.y, math.pi/4, s.x)
-                eng.rect(o.x, o.y, 1.5*9, 4, 2, 2, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
-                eng.rect(o.x, o.y, 4, 1.5*9, 2, 2, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
+                eng.rect(o.x, o.y, 1.5*9, 4, 2, 2, if vfx.flashing(o.hit) => colors.fg[0] => o.color)
+                eng.rect(o.x, o.y, 4, 1.5*9, 2, 2, if vfx.flashing(o.hit) => colors.fg[0] => o.color)
                 eng.pop()
                 attack.round_area(o.x, o.y, 48, vr, s.x, o.color, faint)
             }
@@ -568,8 +568,8 @@ task Tree (A, x, y, parent, fx) {
 ;; (0.5s at level 3), 4 times (8), an area each time, for 4s.
 task Volcano (A, x, y, parent, fx) {
     eng.trace("add", to.stringf("Volcano %.1f %.1f", x, y))
-    val o = phys.body(A.w, [ kind=:volcano, w=9, h=9, x=x, y=y, r=0, color=colors.fg@0, hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 9, 9])
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    val o = phys.body(A.w, [ kind=:volcano, w=9, h=9, x=x, y=y, r=0, color=colors.fg[0], hit=vfx.hfx(1) ], :static, x, y, :player, [:rect, 9, 9])
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     phys.body_restitution(o.b, 0.5)
     defer {
         phys.body_free(A.w, o.b)
@@ -593,7 +593,7 @@ task Volcano (A, x, y, parent, fx) {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(o.x, o.y, -math.pi/2, s.x)
-                eng.triangle_equilateral(o.x, o.y, 1.5*9, if vfx.flashing(o.hit) => colors.fg@0 => o.color, 3)
+                eng.triangle_equilateral(o.x, o.y, 1.5*9, if vfx.flashing(o.hit) => colors.fg[0] => o.color, 3)
                 eng.pop()
                 attack.round_area(o.x, o.y, 24, vr, s.x, o.color, faint)
             }
@@ -621,25 +621,25 @@ task Volcano (A, x, y, parent, fx) {
 task ForceField (A, u, fx) {
     eng.trace("add", to.stringf("ForceField %.1f %.1f", u.x, u.y))
     val rs = match u.magnify { 1 => 14 ; 2 => 17 ; 3 => 20 ; else => 12 }
-    val o = phys.body(A.w, [ kind=:force_field, x=u.x, y=u.y, r=0, color=colors.fg@0, hit=vfx.hfx(1) ], :static, u.x, u.y, :force_field, [:circle, rs])
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    val o = phys.body(A.w, [ kind=:force_field, x=u.x, y=u.y, r=0, color=colors.fg[0], hit=vfx.hfx(1) ], :static, u.x, u.y, :force_field, [:circle, rs])
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
     }
-    val faint = colors.alpha(colors.yellow@0, 0.08)
+    val faint = colors.alpha(colors.yellow[0], 0.08)
     pin s = anim.spring(1)
     spawn anim.Springs(s, o.hit.s)
     pin fxs = tasks()
     spawn {
         await 200ms
-        set o.color = colors.yellow@0
+        set o.color = colors.yellow[0]
     }
     spawn {
         mute <:draw> on :Blink {
             loop on :draw {
                 eng.push(o.x, o.y, 0, s.x*o.hit.s.x)
-                eng.circle(o.x, o.y, rs, if vfx.flashing(o.hit) => colors.fg@0 => o.color, 2)
-                eng.circle(o.x, o.y, rs, if vfx.flashing(o.hit) => colors.alpha(colors.fg@0, 0.08) => faint)
+                eng.circle(o.x, o.y, rs, if vfx.flashing(o.hit) => colors.fg[0] => o.color, 2)
+                eng.circle(o.x, o.y, rs, if vfx.flashing(o.hit) => colors.alpha(colors.fg[0], 0.08) => faint)
                 eng.pop()
             }
         }
@@ -656,7 +656,7 @@ task ForceField (A, u, fx) {
             val e = c.other
             act.push(e, random.float(15, 20)*(u.knockback_m || 1), act.angle_to(u, e.x, e.y), nil, true)
             act.hit(e, 0)
-            spawn @fx vfx.HitCircle(c.x, c.y, [rs=6, color=colors.fg@0, duration=0.1])
+            spawn @fx vfx.HitCircle(c.x, c.y, [rs=6, color=colors.fg[0], duration=0.1])
             loop in 2 {
                 spawn @fx vfx.HitParticle(c.x, c.y, [color=o.color])
             }
@@ -702,8 +702,8 @@ task Gold (A, x, y, fx, shots) {
     }
     set A.golds += 1
     eng.trace("add", to.stringf("Gold %.1f %.1f", x, y))
-    val o = phys.body(A.w, [ kind=:gold, w=3, h=3, x=x, y=y, r=0, hit=vfx.hfx(1), color=colors.yellow2@0 ], :dynamic, x, y, :ghost, [:rect, 3, 3])
-    set :out A.w.objs@(o.b).task = pub   ;; its contacts come to this task
+    val o = phys.body(A.w, [ kind=:gold, w=3, h=3, x=x, y=y, r=0, hit=vfx.hfx(1), color=colors.yellow2[0] ], :dynamic, x, y, :ghost, [:rect, 3, 3])
+    set :out A.w.objs[o.b].task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, o.b)
         set A.golds -= 1
@@ -720,7 +720,7 @@ task Gold (A, x, y, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(o.x, o.y, o.r, o.hit.s.x)
-            eng.rect(o.x, o.y, 3, 3, 1, 1, if vfx.flashing(o.hit) => colors.fg@0 => o.color)
+            eng.rect(o.x, o.y, 3, 3, 1, 1, if vfx.flashing(o.hit) => colors.fg[0] => o.color)
             eng.pop()
         }
     }
@@ -733,7 +733,7 @@ task Gold (A, x, y, fx, shots) {
     await :trigger.enter until (it.b == o.b) && (it.other.kind == :player)
     set A.gold_picked_up += 1
     eng.trace("gold", to.string(A.gold_picked_up))
-    spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg@0, duration=0.1])
+    spawn @fx vfx.HitCircle(o.x, o.y, [rs=4, color=colors.fg[0], duration=0.1])
     loop in 2 {
         spawn @fx vfx.HitParticle(o.x, o.y, [color=o.color])
     }
@@ -750,7 +750,7 @@ task Gold (A, x, y, fx, shots) {
         var a = random.float(0, 2*math.pi)
         val n = if th.level == 3 => 8 => 4
         loop in n {
-            spawn @shots attack.Projectile(A, [x=o.x + 8*math.cos(a), y=o.y + 8*math.sin(a), v=250, r=a, color=colors.yellow2@0,
+            spawn @shots attack.Projectile(A, [x=o.x + 8*math.cos(a), y=o.y + 8*math.sin(a), v=250, r=a, color=colors.yellow2[0],
                 dmg=th.dmg, character=th.character, parent=th, level=th.level], fx)
             set a += 2*math.pi/n
         }

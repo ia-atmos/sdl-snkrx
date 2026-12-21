@@ -173,7 +173,7 @@ func curse_targets (A, u, n) {
     val out = []
     loop in math.min(n + (match A.cl.curser { 2 => 3 ; 1 => 1 ; else => 0 })
                          + (match u.malediction { 1 => 1 ; 2 => 3 ; 3 => 5 ; else => 0 }), #es) {
-        set out@+ = random.table_remove(es)
+        set out[+] = random.table_remove(es)
     }
     out
 }
@@ -194,7 +194,7 @@ func free_place (A) {
 task Sentry (A, u, fx, shots) {
     val s = phys.body(A.w, [ kind=:sentry, w=6, h=6, x=u.x, y=u.y, r=0, color=u.color, hit=vfx.hfx(1), dmg=u.dmg,
               area_size_m=u.area_size_m, area_dmg_m=u.area_dmg_m ], :static, u.x, u.y, :player, [:rect, 6, 6])
-    set :out A.w.objs@(s.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[s.b].task = pub   ;; its contacts come to this task
     defer {
         phys.body_free(A.w, s.b)
     }
@@ -203,8 +203,8 @@ task Sentry (A, u, fx, shots) {
     spawn {
         loop on :draw {
             eng.push(s.x, s.y, s.r, sp.x)
-            eng.rect(s.x, s.y, 12, 4, 2, 2, if vfx.flashing(s.hit) => colors.fg@0 => s.color)
-            eng.rect(s.x, s.y, 4, 12, 2, 2, if vfx.flashing(s.hit) => colors.fg@0 => s.color)
+            eng.rect(s.x, s.y, 12, 4, 2, 2, if vfx.flashing(s.hit) => colors.fg[0] => s.color)
+            eng.rect(s.x, s.y, 4, 12, 2, 2, if vfx.flashing(s.hit) => colors.fg[0] => s.color)
             eng.pop()
         }
     }
@@ -409,8 +409,8 @@ task Character (A, u, fx, shots) {
             loop _, e in A.enemies {
                 if math.sqrt((e.x - u.x)*(e.x - u.x) + (e.y - u.y)*(e.y - u.y)) < 128 {
                     act.curse(e, :launcher, anim.scale(4s, u.hex_duration_m || 1), if u.level == 3 => 6*u.dmg => 2*u.dmg, u)
-                    spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.yellow@0, duration=0.1])
-                    spawn @fx vfx.LightningLine(u, e, colors.yellow@0, fx)
+                    spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.yellow[0], duration=0.1])
+                    spawn @fx vfx.LightningLine(u, e, colors.yellow[0], fx)
                 }
             }
         }
@@ -419,8 +419,8 @@ task Character (A, u, fx, shots) {
             eng.play(snd.buff1, [pitch=random.float(0.9, 1.1), volume=0.5])
             loop _, e in curse_targets(A, u, 6) {
                 act.curse(e, :jester, anim.scale(6s, u.hex_duration_m || 1), u.level == 3, u)
-                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.red@0, duration=0.1])
-                spawn @fx vfx.LightningLine(u, e, colors.red@0, fx)
+                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.red[0], duration=0.1])
+                spawn @fx vfx.LightningLine(u, e, colors.red[0], fx)
             }
         }
         :bane => loop {
@@ -428,8 +428,8 @@ task Character (A, u, fx, shots) {
             eng.play(snd.buff1, [pitch=random.float(0.9, 1.1), volume=0.5])
             loop _, e in curse_targets(A, u, 6) {
                 act.curse(e, :bane, anim.scale(6s, u.hex_duration_m || 1), u.level == 3, u)
-                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.purple@0, duration=0.1])
-                spawn @fx vfx.LightningLine(u, e, colors.purple@0, fx)
+                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.purple[0], duration=0.1])
+                spawn @fx vfx.LightningLine(u, e, colors.purple[0], fx)
             }
         }
         :infestor => loop {
@@ -437,8 +437,8 @@ task Character (A, u, fx, shots) {
             eng.play(snd.buff1, [pitch=random.float(0.9, 1.1), volume=0.5])
             loop _, e in curse_targets(A, u, 8) {
                 act.curse(e, :infestor, anim.scale(6s, u.hex_duration_m || 1), if u.level == 3 => 6 => 2, u.dmg, u)
-                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.orange@0, duration=0.1])
-                spawn @fx vfx.LightningLine(u, e, colors.orange@0, fx)
+                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.orange[0], duration=0.1])
+                spawn @fx vfx.LightningLine(u, e, colors.orange[0], fx)
             }
         }
         :usurer => loop {
@@ -447,8 +447,8 @@ task Character (A, u, fx, shots) {
             loop _, e in curse_targets(A, u, 3) {
                 act.curse(e, :usurer, 10000s, u.level == 3, u)
                 act.dot(e, u.dmg*(u.dot_dmg_m || 1)*(A.chronomancer_dot || 1), 10000)
-                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.purple@0, duration=0.1])
-                spawn @fx vfx.LightningLine(u, e, colors.purple@0, fx)
+                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.purple[0], duration=0.1])
+                spawn @fx vfx.LightningLine(u, e, colors.purple[0], fx)
             }
         }
         :silencer => loop {
@@ -580,7 +580,7 @@ task Character (A, u, fx, shots) {
                 await 10ms
                 pin us = []
                 loop _, o in A.units {
-                    set us@+ = o
+                    set us[+] = o
                 }
                 loop in math.min(3, #us) {
                     val o = random.table_remove(us)
@@ -664,19 +664,19 @@ task SorcererRepeat (A, u, fx) {
     }
     val e1 = random.table(A.enemies)
     if u.gravity_field {
-        spawn @fx attack.ForceArea(A, [x=e1.x, y=e1.y, rs=u.area_size_m*24, color=colors.fg@0, character=:gravity_field, parent=u], fx)
+        spawn @fx attack.ForceArea(A, [x=e1.x, y=e1.y, rs=u.area_size_m*24, color=colors.fg[0], character=:gravity_field, parent=u], fx)
     }
     val e2 = random.table(A.enemies)
     if u.burning_field {
         eng.play(snd.fire1, [pitch=random.float(0.9, 1.1), volume=0.5])
-        spawn @fx attack.DotArea(A, [x=e2.x, y=e2.y, rs=u.area_size_m*24, color=colors.red@0, dmg=30*u.area_dmg_m*(u.dot_dmg_m || 1),
+        spawn @fx attack.DotArea(A, [x=e2.x, y=e2.y, rs=u.area_size_m*24, color=colors.red[0], dmg=30*u.area_dmg_m*(u.dot_dmg_m || 1),
                               duration=2s, character=:burning_field], fx)
     }
     val e3 = random.table(A.enemies)
     if u.freezing_field {
         eng.play(snd.frost1, [pitch=random.float(0.8, 1.2), volume=0.3])
         eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=0.3])
-        spawn @fx attack.Area(A, [x=e3.x, y=e3.y, w=u.area_size_m*36, color=colors.blue@0, character=:freezing_field, parent=u], fx)
+        spawn @fx attack.Area(A, [x=e3.x, y=e3.y, w=u.area_size_m*36, color=colors.blue[0], character=:freezing_field, parent=u], fx)
     }
 }
 
@@ -715,8 +715,8 @@ task Silence (A, u, d, fx) {
         if u.level == 3 {
             act.dot(e, u.dmg*(u.dot_dmg_m || 1)*(A.chronomancer_dot || 1), 6*(u.hex_duration_m || 1))
         }
-        spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.blue2@0, duration=0.1])
-        spawn @fx vfx.LightningLine(u, e, colors.blue2@0, fx)
+        spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.blue2[0], duration=0.1])
+        spawn @fx vfx.LightningLine(u, e, colors.blue2[0], fx)
     }
 }
 
@@ -780,7 +780,7 @@ task BombDrop (A, u, fx) {
 }
 
 task TurretDrop (A, u, x, y, fx, shots) {
-    await vfx.SpawnEffect(x, y, colors.orange@0, fx)
+    await vfx.SpawnEffect(x, y, colors.orange[0], fx)
     spawn @shots summons.Turret(A, x, y, u, fx, shots)
 }
 
@@ -795,8 +795,8 @@ task Upgrades (A, u, fx, shots) {
         await 500ms
         eng.play(snd.buff1, [pitch=random.float(0.95, 1.05), volume=0.5])
         loop _, t in A.turrets {
-            spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.orange@0, duration=0.1])
-            spawn @fx vfx.LightningLine(u, t, colors.orange@0, fx)
+            spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.orange[0], duration=0.1])
+            spawn @fx vfx.LightningLine(u, t, colors.orange[0], fx)
             act.send(t, :Upgrade [ to=t ])
         }
     }
@@ -841,7 +841,7 @@ func attacking_unit (A) {
     }
     var u = random.table(A.units)
     loop in 1000 {
-        while !data.CHARACTERS@(u.character).attacks
+        while !data.CHARACTERS[u.character].attacks
         set u = random.table(A.units)
     }
     u
@@ -871,7 +871,7 @@ task Ward (A, u, d, fx) {
     await(d)
     pin us = []
     loop _, o in A.units {
-        set us@+ = o
+        set us[+] = o
     }
     if #us == 0 {
         return nil
@@ -1040,7 +1040,7 @@ func unit_buffs (A, u) {
             set o.ouroboros_def_m = d
         }
     }
-    pin m = \(k) { u@k || 1 }
+    pin m = \(k) { u[k] || 1 }
     unit.buffs_reset(u)
     set u.buff_def_a = u.warrior_def_a || 0
     set u.buff_aspd_m = m(:chronomancer_aspd_m)*m(:vagrant_aspd_m)*m(:outlaw_aspd_m)*m(:fairy_aspd_m)*
@@ -1062,9 +1062,9 @@ func unit_buffs (A, u) {
 ;; A buff for a while: a field of the unit, back to 1 at the end (as
 ;; `t:after(d, function() u.field = 1 end)`).
 task TimedBuff (u, k, v, d) {
-    set u@k = v
+    set u[k] = v
     await(d)
-    set u@k = 1
+    set u[k] = 1
 }
 
 [

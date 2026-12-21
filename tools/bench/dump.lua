@@ -101,9 +101,9 @@ local function str (s)
 end
 
 local function key (k)
-  if type(k) == 'number' then return '@' .. k end
+  if type(k) == 'number' then return '.[' .. k .. ']' end
   if k:match('^[A-Za-z_][A-Za-z0-9_]*$') then return k end
-  return '@(' .. str(k) .. ')'
+  return '.[' .. str(k) .. ']'
 end
 
 local function color (c)

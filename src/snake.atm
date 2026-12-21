@@ -87,8 +87,8 @@ task WallHit (f, delay, p1, p2, fx) {
 
 task Unit (A, u, fx, shots) {
     set u.kind    = :player
-    set u.classes = data.CHARACTERS@(u.character).classes
-    set u.color   = data.CHARACTERS@(u.character).color
+    set u.classes = data.CHARACTERS[u.character].classes
+    set u.color   = data.CHARACTERS[u.character].color
     set u.hit     = vfx.hfx(1)
     set u.shoot   = vfx.hfx(1)
     set u.hastes  = tasks()     ;; the haste on it, at most one (`Hasted`)
@@ -99,7 +99,7 @@ task Unit (A, u, fx, shots) {
     set u.r = u.r || 0
     unit.stats(u, true, A.ng)
     phys.body(A.w, u, :dynamic, u.x, u.y, :player) <- &[:rect, 9, 9]
-    set :out A.w.objs@(u.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[u.b].task = pub   ;; its contacts come to this task
     phys.body_set(u.b, :angle, u.r)
     defer {
         phys.body_free(A.w, u.b)
@@ -168,7 +168,7 @@ task Unit (A, u, fx, shots) {
             loop on :draw {
                 eng.push(u.x, u.y, u.r, u.hit.s.x*u.shoot.s.x)
                 eng.rect(u.x, u.y, 9, 9, 3, 3,
-                         if (vfx.flashing(u.hit)) || (vfx.flashing(u.shoot)) => colors.fg@0 => u.color)
+                         if (vfx.flashing(u.hit)) || (vfx.flashing(u.shoot)) => colors.fg[0] => u.color)
                 eng.pop()
             }
         }
@@ -182,23 +182,23 @@ task Unit (A, u, fx, shots) {
         loop on :draw {
             eng.push(u.x, u.y, u.r, u.hit.s.x*u.shoot.s.x)
             ;; the arrow in front of the leader (`state.arrow_snake`)
-            if STATE.arrow_snake && (A.units@0 == u) && !A.menu {
+            if STATE.arrow_snake && (A.units[0] == u) && !A.menu {
                 val ax = u.x + 0.9*9
-                eng.line(ax + 3, u.y, ax, u.y - 3, data.CHARACTERS@(u.character).color, 1)
-                eng.line(ax + 3, u.y, ax, u.y + 3, data.CHARACTERS@(u.character).color, 1)
+                eng.line(ax + 3, u.y, ax, u.y - 3, data.CHARACTERS[u.character].color, 1)
+                eng.line(ax + 3, u.y, ax, u.y + 3, data.CHARACTERS[u.character].color, 1)
             }
             ;; the halos: ouroboros (yellow), divined (green), the fairy (blue)
             if (u.ouroboros_def_m || 1) > 1 {
-                eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.yellow@0, 0.5))
+                eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.yellow[0], 0.5))
             }
             if #divines > 0 {
-                eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.green@0, 0.5))
+                eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.green[0], 0.5))
             }
             if (u.fairy_aspd_m || 1) > 1 {
-                eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.blue@0, 0.5))
+                eng.rect(u.x, u.y, 1.25*9, 1.25*9, 3, 3, colors.alpha(colors.blue[0], 0.5))
             }
             eng.pop()
-            act.draw_hp_bar(u, shows, 9, 9, colors.green@0)
+            act.draw_hp_bar(u, shows, 9, 9, colors.green[0])
         }
     }
 
@@ -216,7 +216,7 @@ task Unit (A, u, fx, shots) {
             } else {
                 act.hit(u, o.dmg)
             }
-            spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg@0, duration=0.1])
+            spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg[0], duration=0.1])
             loop in 2 {
                 spawn @fx vfx.HitParticle(e.x, e.y, [color=u.color])
             }
@@ -276,7 +276,7 @@ task Unit (A, u, fx, shots) {
         if u.crucio {
             loop _, o in A.enemies {
                 act.hit(o, passives.lv(u.crucio, 0.2, 0.3, 0.4)*dmg)
-                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.fg@0, duration=0.1])
+                spawn @fx vfx.HitCircle(u.x, u.y, [rs=6, color=colors.fg[0], duration=0.1])
             }
         }
         if u.hp <= 0 {
@@ -291,7 +291,7 @@ task Unit (A, u, fx, shots) {
         }
         ;; with lasting 7, the seventh unit lives on for 10s (undead): no
         ;; hit touches it, but its own end
-        if u.lasting_7 && (A.units@6 == u) {
+        if u.lasting_7 && (A.units[6] == u) {
             emit :Unit.undead
             par :any {
                 loop e on :Hit until (it.to == u) && it.from_undead {
@@ -306,7 +306,7 @@ task Unit (A, u, fx, shots) {
         }
     } with {
         ;; a follower, until the units ahead of it die
-        if A.units@0 != u {
+        if A.units[0] != u {
             par :any {
                 ;; first, until there is a place for it on the path
                 loop on :step {
@@ -318,7 +318,7 @@ task Unit (A, u, fx, shots) {
                 loop in random.int(3, 4) {
                     spawn @fx vfx.HitParticle(u.x, u.y, [color=u.color])
                 }
-                spawn @fx vfx.HitCircle(u.x, u.y, [rs=10, color=colors.fg@0, scale_down=true,
+                spawn @fx vfx.HitCircle(u.x, u.y, [rs=10, color=colors.fg[0], scale_down=true,
                                                duration=0.3, change_color=[0.5, u.color]])
                 ;; then along the path of the leader
                 loop on :step {
@@ -343,7 +343,7 @@ task Unit (A, u, fx, shots) {
                 ;; the path, as `previous_positions` (every 0.01s: every tick)
                 set A.path = [ [x=u.x, y=u.y, r=u.r] ] ++ A.path
                 if #A.path > 256 {
-                    set A.path@(256) = nil
+                    set A.path[#] = nil
                 }
                 set u.x, u.y = phys.body_pos(u.b)
                 set A.places = nil      ;; the path moved: the places of the followers too
@@ -358,7 +358,7 @@ task Unit (A, u, fx, shots) {
                         set u.r += anim.sign(v)*1.66*math.pi*dt
                         set A.mouse_v = [v] ++ (A.mouse_v || [])
                         if #A.mouse_v > 64 {
-                            set A.mouse_v@(64) = nil
+                            set A.mouse_v[#] = nil
                         }
                     } else {
                         if input.HELD.left.n > 0 {
@@ -431,10 +431,10 @@ task Unit (A, u, fx, shots) {
 ;; The passives on the death of a unit (`Player:hit`, `player.lua:1625-1680`).
 task UnitDeathPassives (A, u, fx, shots) {
     ;; last stand: the last unit heals
-    if (#A.units == 1) && (A.units@0).last_stand {
+    if (#A.units == 1) && (A.units[0]).last_stand {
         eng.play(snd.heal1, [pitch=random.float(0.95, 1.05), volume=0.5])
         eng.play(snd.buff1, [pitch=random.float(0.9, 1.1), volume=0.5])
-        act.send(A.units@0, :Heal [ to=A.units@0, amount=10000 ])
+        act.send(A.units[0], :Heal [ to=A.units[0], amount=10000 ])
     }
     if u.kinetic_bomb {
         eng.play(snd.elementor1, [pitch=random.float(0.9, 1.1), volume=0.5])
@@ -481,7 +481,7 @@ func snake_place (A, u) {
     if !A.places {
         set A.places = snake_places(A)
     }
-    A.places@(u.index)
+    A.places[u.index]
 }
 
 ;; The places of the followers 1, 2, ...: the point of the path before the
@@ -492,13 +492,13 @@ func snake_places (A) {
     val n = #A.units
     var k = 1
     var sum = 0
-    var prev = A.units@0
+    var prev = A.units[0]
     loop i, q in A.path {
         while k < n
         set sum += math.sqrt((prev.x - q.x)*(prev.x - q.x) + (prev.y - q.y)*(prev.y - q.y))
         loop {
             while (k < n) && (sum >= 10.4*k)
-            set out@k = A.path@(i-1)
+            set out[k] = A.path[i-1]
             set k += 1
         }
         set prev = q
@@ -510,12 +510,12 @@ func snake_places (A) {
 ;; units behind it move up a place, and if it was the leader, the next
 ;; one becomes the leader (`:Snake.lead`), with a new path.
 func snake_remove (A, u) {
-    val was_leader = A.units@0 == u
+    val was_leader = A.units[0] == u
     set A.units = do {
         val kept = []
         loop _, o in A.units {
             if o != u {
-                set kept@+ = o
+                set kept[+] = o
             }
         }
         kept
@@ -529,7 +529,7 @@ func snake_remove (A, u) {
         #us == 0 => emit @:global :Arena.died
         was_leader => {
             set A.path = []
-            act.send(us@0, :Snake.lead [ u=us@0 ])
+            act.send(us[0], :Snake.lead [ u=us[0] ])
         }
     }
 }

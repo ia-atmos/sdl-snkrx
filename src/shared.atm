@@ -21,7 +21,7 @@ val W, H = eng.W, eng.H
 val STARS = eng.canvas(false, false)
 val BACK  = eng.canvas(true, false)
 val MAIN  = eng.canvas(true, true)
-eng.background(colors.bg@0)
+eng.background(colors.bg[0])
 eng.target(MAIN)
 
 pin fat_font   = eng.font("FatPixelFont", 8)
@@ -53,12 +53,12 @@ pin STAR_POSITIONS = do {
     val ps = []
     loop i in (-30, H+31) {
         if (i+30) % 15 == 0 {
-            set ps@+ = [x=-40, y=i]
+            set ps[+] = [x=-40, y=i]
         }
     }
     loop i in (-30, W+1) {
         if (i+30) % 15 == 0 {
-            set ps@+ = [x=i, y=H+40]
+            set ps[+] = [x=i, y=H+40]
         }
     }
     ps
@@ -81,7 +81,7 @@ task Star (p) {
         }
     } with {
         loop on :draw {
-            eng.draw_image(star_image, x, y, r, 0.35, 0.35, colors.bg@1)    ;; in STARS (`Stars`)
+            eng.draw_image(star_image, x, y, r, 0.35, 0.35, colors.bg[1])    ;; in STARS (`Stars`)
         }
     }
 }
@@ -107,7 +107,7 @@ func dark_text (s) {
     }
     val i, j = vector.find(s, ", bg]")
     if i {
-        s@(0, i) ++ ", fg]" ++ s@(j, #)
+        s[0, i] ++ ", fg]" ++ s[j, #]
     } else {
         s
     }
@@ -123,7 +123,7 @@ func dark_text (s) {
 task Transition (e) {
     pin st = [ x=e.x, y=e.y, rs=0, ts=0 ]
     ;; dark transitions: a dark circle, and a light text
-    val color = if STATE.dark_transitions => colors.bg@(-2) => e.color
+    val color = if STATE.dark_transitions => colors.bg[-2] => e.color
     pin t = text.new(e.lines || [ [text=dark_text(e.text || ""), font=pixul_font, alignment=:center] ])
     spawn {
         loop on :overlay {
@@ -180,10 +180,10 @@ func gold_lines (A, step) {
 
 ;; The transition from a level that is clear to the shop.
 task ClearGo (A) {
-    val l = A.units@0
+    val l = A.units[0]
     eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
     emit @:global :goto [ screen=:buy_screen, x=l && l.x || (W/2), y=l && l.y || (H/2),
-                          color=colors.fg@0, lines=gold_lines(A, -1),
+                          color=colors.fg[0], lines=gold_lines(A, -1),
                           ;; the numbers, not the arena: the transition outlives it
                           counting=[ gold_gained=A.gold_gained, gold_picked_up=A.gold_picked_up, interest=A.interest ] ]
     await false
@@ -222,10 +222,10 @@ task Modal () {
 pin SHOP_TEXTS = []
 func shop_text (s) {
     val k = to.tag(s, :hash)
-    if !SHOP_TEXTS@k {
-        set SHOP_TEXTS@k = text.new([ [text=s, font=pixul_font, alignment=:center] ])
+    if !SHOP_TEXTS[k] {
+        set SHOP_TEXTS[k] = text.new([ [text=s, font=pixul_font, alignment=:center] ])
     }
-    SHOP_TEXTS@k
+    SHOP_TEXTS[k]
 }
 
 [

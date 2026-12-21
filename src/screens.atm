@@ -82,8 +82,8 @@ task Screens () {
         pin g = [ run=new_run(), screen=[ menu.Menu, nil, "mainmenu" ] ]
         loop {
             val to = do {
-                eng.trace("go", g.screen@2)
-                pin s = spawn (g.screen@0)(g.screen@1)
+                eng.trace("go", g.screen[2])
+                pin s = spawn (g.screen[0])(g.screen[1])
                 val e = await <:goto || s>
                 if (e == :quit) || ((e ?? :goto) && (e.screen == :quit)) {
                     break

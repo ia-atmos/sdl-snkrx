@@ -66,10 +66,10 @@ task Seeker (A, e, fx, shots) {
     }
     ;; The colors of the elites and bosses.
     pin ELITE_COLORS = &[
-        speed_booster=colors.green@0, exploder=colors.blue@0, shooter=colors.fg@0, headbutter=colors.orange@0,
-        tank=colors.yellow@0, spawner=colors.purple@0, swarmer=colors.purple@0, forcer=colors.yellow@0,
+        speed_booster=colors.green[0], exploder=colors.blue[0], shooter=colors.fg[0], headbutter=colors.orange[0],
+        tank=colors.yellow[0], spawner=colors.purple[0], swarmer=colors.purple[0], forcer=colors.yellow[0],
     ]
-    set e.color = ELITE_COLORS@(e.boss || e.elite) || colors.red@0
+    set e.color = ELITE_COLORS[e.boss || e.elite] || colors.red[0]
     ;; the passives against the enemies (`enemies.lua:242-254`)
     set e.vulnerable = passives.lv(passives.level(A, :vulnerability), 1.1, 1.2, 1.3)
     if passives.level(A, :temporal_chains) {
@@ -89,7 +89,7 @@ task Seeker (A, e, fx, shots) {
         set e.hp = e.max_hp
     }
     phys.body(A.w, e, :dynamic, e.x, e.y, :enemy, [:rect, e.w, e.h])
-    set :out A.w.objs@(e.b).task = pub   ;; its contacts come to this task
+    set :out A.w.objs[e.b].task = pub   ;; its contacts come to this task
     phys.body_restitution(e.b, 0.5)
     set e.st = if e.boss => steer.steerable(e.b, e.v, 1000, 2*math.pi, 2) => steer.steerable(e.b, e.v, 2000, 4*math.pi, 4)
     val st = e.st
@@ -209,14 +209,14 @@ task Seeker (A, e, fx, shots) {
             await elite.BossAttack(A, e, fx, shots)
         }
     }
-    set A.enemies@+ = e
+    set A.enemies[+] = e
     defer {
         phys.body_free(A.w, e.b)
         set A.enemies = do {
             val es = []
             loop _, o in A.enemies {
                 if o != e {
-                    set es@+ = o
+                    set es[+] = o
                 }
             }
             es
@@ -231,13 +231,13 @@ task Seeker (A, e, fx, shots) {
         loop on :draw {
             eng.push(e.x, e.y, e.r, e.hit.s.x)
             eng.rect(e.x, e.y, e.w, e.h, if e.boss => 4 => 3, if e.boss => 4 => 3,
-                     if vfx.flashing(e.hit) => colors.fg@0 => e.color)
+                     if vfx.flashing(e.hit) => colors.fg[0] => e.color)
             eng.pop()
             if e.boss {
-                eng.line(e.x - e.w/2, e.y + 8, e.x + e.w/2, e.y + 8, colors.bg@(-3), 2)
+                eng.line(e.x - e.w/2, e.y + 8, e.x + e.w/2, e.y + 8, colors.bg[-3], 2)
                 eng.line(e.x - e.w/2, e.y + 8, e.x - e.w/2 + e.w*(e.attack_ratio || 0), e.y + 8, e.color, 2)
             }
-            act.draw_hp_bar(e, shows, e.w, e.h, colors.red@0)
+            act.draw_hp_bar(e, shows, e.w, e.h, colors.red[0])
         }
     }
 
@@ -283,7 +283,7 @@ task Seeker (A, e, fx, shots) {
                             act.dot(e, 0.6*dmg*leader_dot(A)*(A.chronomancer_dot || 1), 3)
                         }
                         if passives.level(A, :burning_strike) && random.bool(15) {
-                            act.dot(e, 0.6*dmg*leader_dot(A)*(A.chronomancer_dot || 1), 3, colors.red@0)
+                            act.dot(e, 0.6*dmg*leader_dot(A)*(A.chronomancer_dot || 1), 3, colors.red[0])
                         }
                     }
                     if h.dot {
@@ -333,8 +333,8 @@ task Seeker (A, e, fx, shots) {
                 ;; a boosted seeker goes from green to red along its boost
                 val k = 3 + 0.015*e.level
                 val n = e.boost / k
-                val gr, gg, gb = eng.comps(colors.green@0)
-                val rr, rg, rb = eng.comps(colors.red@0)
+                val gr, gg, gb = eng.comps(colors.green[0])
+                val rr, rg, rb = eng.comps(colors.red[0])
                 set e.color = eng.rgba(anim.remap(n, 1, 0.5, gr, rr), anim.remap(n, 1, 0.5, gg, rg), anim.remap(n, 1, 0.5, gb, rb))
             }
         }
@@ -345,9 +345,9 @@ task Seeker (A, e, fx, shots) {
                 loop on :step {
                     steer.update(st)
                     ;; the leader, or a construct that taunts it
-                    var l = A.units@0
+                    var l = A.units[0]
                     loop o in taunts {
-                        set l = A.w.objs@(o.body)
+                        set l = A.w.objs[o.body]
                     }
                     ifs {
                         (atk ?? ::aiming::) || (atk ?? ::charging::) => {
@@ -432,7 +432,7 @@ task Seeker (A, e, fx, shots) {
                             act.hit(o, math.floor(e.push_force/4), [from_enemy=true])
                             act.hit(e, math.floor(e.push_force/2), [from_enemy=true])
                             act.push(o, math.floor(e.push_force/2), act.angle_to(o, e.x, e.y), nil, true)
-                            spawn @fx vfx.HitCircle(c.x, c.y, [rs=6, color=colors.fg@0, duration=0.1])
+                            spawn @fx vfx.HitCircle(c.x, c.y, [rs=6, color=colors.fg[0], duration=0.1])
                             loop in 2 {
                                 spawn @fx vfx.HitParticle(c.x, c.y, [color=e.color])
                             }
@@ -453,7 +453,7 @@ task Seeker (A, e, fx, shots) {
     ;; the curses act on death
     if last.pyrod {
         val d = last.pyrod
-        spawn @fx attack.Area(A, [x=e.x, y=e.y, color=colors.red@0, w=32*d.parent.area_size_m, r=random.float(0, 2*math.pi),
+        spawn @fx attack.Area(A, [x=e.x, y=e.y, color=colors.red[0], w=32*d.parent.area_size_m, r=random.float(0, 2*math.pi),
             dmg=d.parent.area_dmg_m*d.dmg, character=d.character, level=d.level, parent=d.parent], fx)
     }
     ;; in the order of the original (`enemies.lua:613-643`)
@@ -471,14 +471,14 @@ task Seeker (A, e, fx, shots) {
         spawn @fx vfx.HitCircle(e.x, e.y) <- &[rs=6]
         var r = random.float(0, 2*math.pi)
         loop in 4 {
-            spawn @shots attack.Projectile(A, [x=e.x + 8*math.cos(r), y=e.y + 8*math.sin(r), v=250, r=r, color=colors.red@0,
+            spawn @shots attack.Projectile(A, [x=e.x + 8*math.cos(r), y=e.y + 8*math.sin(r), v=250, r=r, color=colors.red[0],
                 dmg=j.ref.dmg, pierce=(if j.lvl3 => 2 => 0), homing=j.lvl3, character=j.ref.character, parent=j.ref], fx)
             set r += math.pi/2
         }
     }
     if cur.bane {
         val b = cur.bane.v.ref
-        spawn @fx attack.DotArea(A, [x=e.x, y=e.y, rs=(if b.level == 3 => 2 => 1)*b.area_size_m*27, color=colors.purple@0,
+        spawn @fx attack.DotArea(A, [x=e.x, y=e.y, rs=(if b.level == 3 => 2 => 1)*b.area_size_m*27, color=colors.purple[0],
             dmg=b.area_dmg_m*b.dmg*(b.dot_dmg_m || 1), void_rift=true, duration=1s], fx)
     }
     if !last.from_enemy {
@@ -529,9 +529,9 @@ task Dot (e, dmg, duration, color, fx) {
         await 250ms
         eng.play(snd.hit2, [pitch=random.float(0.8, 1.2), volume=0.2])
         act.hit(e, dmg/4) <- &[dot=true]
-        spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg@0, duration=0.1])
+        spawn @fx vfx.HitCircle(e.x, e.y, [rs=6, color=colors.fg[0], duration=0.1])
         spawn @fx vfx.HitParticle(e.x, e.y, [color=e.color])
-        spawn @fx vfx.HitParticle(e.x, e.y, [color=color || colors.purple@0])
+        spawn @fx vfx.HitParticle(e.x, e.y, [color=color || colors.purple[0]])
     }
 }
 
@@ -568,7 +568,7 @@ task LauncherCurse (e, c) {
 
 ;; The damage over time of the leader (`main.current.player.dot_dmg_m`).
 func leader_dot (A) {
-    (A.units@0) && (A.units@0).dot_dmg_m || 1
+    (A.units[0]) && (A.units[0]).dot_dmg_m || 1
 }
 
 ;; A crit on an enemy (the critical strike).
@@ -579,7 +579,7 @@ task CritFx (e, fx) {
     loop in 2 {
         spawn @fx vfx.HitParticle(e.x, e.y, [color=e.color, v=random.float(100, 400)])
     }
-    spawn @fx vfx.HitCircle(e.x, e.y, [rs=12, color=colors.fg@0, duration=0.3, scale_down=true, change_color=[0.5, e.color]])
+    spawn @fx vfx.HitCircle(e.x, e.y, [rs=12, color=colors.fg[0], duration=0.3, scale_down=true, change_color=[0.5, e.color]])
 }
 
 ;; The strikes on a hit, before its damage: kinetic (a push), stunning
@@ -613,15 +613,15 @@ task PushedOnWall (A, e, fx, shots) {
     if passives.level(A, :tremor) {
         vfx.shake(2, 0.5)
         eng.play(snd.earth1, [pitch=random.float(0.95, 1.05), volume=0.5])
-        val l = A.units@0
-        spawn @fx attack.Area(A, [x=e.x, y=e.y, r=e.r, w=0.75*e.push_force*(l && l.area_size_m || 1), color=colors.yellow@0,
+        val l = A.units[0]
+        spawn @fx attack.Area(A, [x=e.x, y=e.y, r=e.r, w=0.75*e.push_force*(l && l.area_size_m || 1), color=colors.yellow[0],
                            dmg=e.push_force/2, parent=l || e], fx)
     }
     if passives.level(A, :fracture) {
         eng.play(snd.earth2, [pitch=random.float(0.95, 1.05), volume=0.5])
         loop i in 6 {
-            spawn @shots attack.Projectile(A, [x=e.x, y=e.y, color=colors.red@0, r=i*math.pi/3, v=200, dmg=30,
-                parent=A.units@0 || e, pierce=1], fx)
+            spawn @shots attack.Projectile(A, [x=e.x, y=e.y, color=colors.red[0], r=i*math.pi/3, v=200, dmg=30,
+                parent=A.units[0] || e, pierce=1], fx)
         }
     }
 }
@@ -629,12 +629,12 @@ task PushedOnWall (A, e, fx, shots) {
 ;; The passives on the death of an enemy: a ceremonial dagger, a homing
 ;; barrage, infesting critters, gold (lucky strike), a healing orb.
 task DeathPassives (A, e, fx, shots) {
-    val l = A.units@0
+    val l = A.units[0]
     if passives.level(A, :ceremonial_dagger) && l {
         eng.play(random.table([snd.scout1, snd.scout2]), [pitch=random.float(0.95, 1.05), volume=0.35])
         spawn @fx vfx.HitCircle(e.x, e.y) <- &[rs=6]
         val r = random.float(0, 2*math.pi)
-        spawn @shots attack.Projectile(A, [x=e.x + 8*math.cos(r), y=e.y + 8*math.sin(r), v=250, r=r, color=colors.red@0,
+        spawn @shots attack.Projectile(A, [x=e.x + 8*math.cos(r), y=e.y + 8*math.sin(r), v=250, r=r, color=colors.red[0],
             dmg=e.max_hp, homing=true, character=:jester, parent=l], fx)
     }
     val hb = passives.level(A, :homing_barrage)

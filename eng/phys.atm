@@ -35,8 +35,8 @@ func world (meter, tags) {
     val w = :World [ tags=[], objs=[] ]
     var i = 0
     loop _, t in tags ++ [:solid] {
-        if !w.tags@t {
-            set w.tags@t = [ cat=bit.shl(1, i), masks=0, triggers=false ]
+        if !w.tags[t] {
+            set w.tags[t] = [ cat=bit.shl(1, i), masks=0, triggers=false ]
             set i += 1
         }
     }
@@ -50,12 +50,12 @@ func world_free () {
 ;; As `disable_collision_between(t1, t2)`: bodies of t1 do not collide
 ;; with bodies of t2 (and so neither the other way, as in Box2D).
 func disable (w, t1, t2) {
-    set w.tags@t1.masks = bit.or(w.tags@t1.masks, w.tags@t2.cat)
+    set w.tags[t1].masks = bit.or(w.tags[t1].masks, w.tags[t2].cat)
 }
 
 ;; As `enable_trigger_between(t1, t2)`: bodies of t1 get a sensor.
 func trigger (w, t1, t2) {
-    set w.tags@t1.triggers = true
+    set w.tags[t1].triggers = true
 }
 
 ;; A body at (x,y), as `set_as_circle`,
@@ -67,24 +67,24 @@ func trigger (w, t1, t2) {
 ;; come fresh (it is then owned by the world, with the block of `w`), and
 ;; returns it.
 func body (w, rec, kind, x, y, group, shape) {
-    val t = w.tags@group
+    val t = w.tags[group]
     val k = match kind { :static => 0 ; :kinematic => 1 ; else => 2 }
     val b = `:number pw_body(eg_int($k), eg_dbl($x), eg_dbl($y))`
     val cat  = t.cat
     val mask = bit.not(t.masks)
     val sen  = t.triggers
-    match shape@0 {
+    match shape[0] {
         :circle => do {
-            val r = shape@1
+            val r = shape[1]
             `pw_circle(eg_int($b), eg_dbl($r), (uint64_t)a_dbl($cat), (uint64_t)(int64_t)a_dbl($mask), a_truthy($sen));`
         }
         :rect => do {
-            val bw = shape@1
-            val bh = shape@2
+            val bw = shape[1]
+            val bh = shape[2]
             `pw_rect(eg_int($b), eg_dbl($bw), eg_dbl($bh), (uint64_t)a_dbl($cat), (uint64_t)(int64_t)a_dbl($mask), a_truthy($sen));`
         }
         :polygon => do {
-            val pts = shape@1
+            val pts = shape[1]
             ```
             {
                 double xs[8], ys[8];
@@ -103,13 +103,13 @@ func body (w, rec, kind, x, y, group, shape) {
     }
     set rec.b = b
     tag(rec, group)
-    set w.objs@b = rec
-    w.objs@b
+    set w.objs[b] = rec
+    w.objs[b]
 }
 
 ;; Destroys a body, as `destroy` of the mixin.
 func body_free (w, b) {
-    set w.objs@b = nil
+    set w.objs[b] = nil
     `pw_body_free(eg_int($b));`
 }
 
@@ -164,16 +164,16 @@ func step (w, dt) {
                 y  = `:number.float PW_EV_PY[eg_int($i)]`,
             ] => []
             ;; each to the task of its body only (`set :out` in that task)
-            val oa = w.objs@a
-            val ob = w.objs@b
+            val oa = w.objs[a]
+            val ob = w.objs[b]
             if oa && ob && oa.task {
-                emit @(oa.task) tagged(names@k, [b=a, other=ob] ++ e)
+                emit @(oa.task) tagged(names[k], [b=a, other=ob] ++ e)
             }
             ;; contacts go to both bodies, sensors only to the sensor
-            val oa2 = w.objs@a
-            val ob2 = w.objs@b
+            val oa2 = w.objs[a]
+            val ob2 = w.objs[b]
             if (k < 2) && ob2 && oa2 && ob2.task {
-                emit @(ob2.task) tagged(names@k, [b=b, other=oa2] ++ e)
+                emit @(ob2.task) tagged(names[k], [b=b, other=oa2] ++ e)
             }
         }
     }

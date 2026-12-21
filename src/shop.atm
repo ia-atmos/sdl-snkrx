@@ -53,19 +53,19 @@ task ShopButton (owner, id, x, y, look, lines) {
     set pub.spring = anim.spring(1)       ;; its spring, which the owner pulls
     val s = pub.spring
     if owner.springs {
-        set :out owner.springs@id = pub  ;; the owner pulls its spring on a click
+        set :out owner.springs[id] = pub  ;; the owner pulls its spring on a click
     }
     spawn anim.UISprings(s)
     pin draw = func (over) {
         pin l = look()
         eng.push(x, y, 0, s.x)
-        eng.rect(x, y, l.w, l.h, 4, 4, if over => colors.fg@0 => l.color)
+        eng.rect(x, y, l.w, l.h, 4, 4, if over => colors.fg[0] => l.color)
         text.draw(shared.shop_text(if over => l.over => l.out), x, y + 1)
         if l.xp {
             ;; the experience of the shop, as bars
-            loop i in l.xp@0 {
+            loop i in l.xp[0] {
                 val bx = x + 0.9*l.w + i*5
-                eng.line(bx, y - l.h/3, bx, y + l.h/3, if i < l.xp@1 => colors.fg@0 => colors.bg@1, 2)
+                eng.line(bx, y - l.h/3, bx, y + l.h/3, if i < l.xp[1] => colors.fg[0] => colors.bg[1], 2)
             }
         }
         eng.pop()
@@ -98,11 +98,11 @@ task ShopButton (owner, id, x, y, look, lines) {
             ;; after the click above, which the owner handles at once
             if lines {
                 loop {
-                    val k = lines()@(0).text
+                    val k = lines()[0].text
                     par :any {
                         await info.InfoText(W/2, H/2 - 45, lines())
                     } with {
-                        await :mouse.button.dn until lines()@(0).text !? k
+                        await :mouse.button.dn until lines()[0].text !? k
                     }
                 }
             } else {
@@ -120,7 +120,7 @@ task ShopButton (owner, id, x, y, look, lines) {
 
 ;; Whether the units reach the first set of a class.
 func class_lit (class, units) {
-    classes.counts(units)@class >= classes.SETS@class@0
+    classes.counts(units)[class] >= classes.SETS[class][0]
 }
 
 ;;; CARDS ;;;
@@ -133,7 +133,7 @@ func owned_marks (character, units) {
         if classes.unit_character(u) == character {
             set n += match classes.unit_level(u) { 1 => 1 ; 2 => 3 ; else => 9 }
             if u.reserve {
-                set n += (u.reserve@1 || 0)*3 + (u.reserve@0 || 0)
+                set n += (u.reserve[1] || 0)*3 + (u.reserve[0] || 0)
             }
         }
     }
@@ -147,11 +147,11 @@ func owned_marks (character, units) {
 
 ;; The places of the icons of the classes of a card.
 func card_classes (x, y, character) {
-    val cs = data.CHARACTERS@character.classes
+    val cs = data.CHARACTERS[character].classes
     val dx = match #cs { 2 => -10 ; 3 => -20 ; else => 0 }
     val out = []
     loop i, c in cs {
-        set out@+ = [ c, x + dx + i*20, y + 6 ]
+        set out[+] = [ c, x + dx + i*20, y + 6 ]
     }
     out
 }
@@ -165,10 +165,10 @@ task ShopCard (shop, i, x, y, character, units) {
     pin si = anim.spring(1)          ;; of the icon
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s, si)
-    val cost = data.CHARACTERS@character.tier
-    val name = shared.shop_text(to.stringf("[%s]%s", data.CHARACTERS@character.color_string, string.lower(data.CHARACTERS@character.name)))
-    val ramp = colors.RAMPS@(data.CHARACTERS@character.color_string)
-    val color = data.CHARACTERS@character.color
+    val cost = data.CHARACTERS[character].tier
+    val name = shared.shop_text(to.stringf("[%s]%s", data.CHARACTERS[character].color_string, string.lower(data.CHARACTERS[character].name)))
+    val ramp = colors.RAMPS[data.CHARACTERS[character].color_string]
+    val color = data.CHARACTERS[character].color
     pin cs = []
     pin p = [ sx=1 ]            ;; the pulse while selected
     ;; the background, drawn only in the phase *over* (muted out of it)
@@ -176,7 +176,7 @@ task ShopCard (shop, i, x, y, character, units) {
         mute <:draw> on :Card.out {
             loop on :draw {
                 eng.push(x, y, 0, p.sx*s.x)
-                eng.rect(x, y, 80, 90, 6, 6, colors.bg@(-1))
+                eng.rect(x, y, 80, 90, 6, 6, colors.bg[-1])
                 eng.pop()
             }
         }
@@ -186,12 +186,12 @@ task ShopCard (shop, i, x, y, character, units) {
         loop on :draw {
             eng.push(x, y, 0, p.sx*s.x)
             loop _, q in owned_marks(character, units) {
-                eng.rect(x + 16 + q@0, y - 33, q@1, q@1, nil, nil, color)
+                eng.rect(x + 16 + q[0], y - 33, q[1], q[1], nil, nil, color)
             }
             eng.pop()
             eng.push(x, y - 26, 0, si.x)
             eng.rect(x, y - 33, 14, 14, 3, 3, color)
-            eng.print_centered(shared.pixul_font, to.string(cost), x + 0.5, y - 31, 0, 1, 1, ramp@(-5))
+            eng.print_centered(shared.pixul_font, to.string(cost), x + 0.5, y - 31, 0, 1, 1, ramp[-5])
             text.draw(name, x, y - 16)
             eng.pop()
         }
@@ -201,7 +201,7 @@ task ShopCard (shop, i, x, y, character, units) {
     pin icons = tasks()
     loop _, ci in card_classes(x, y, character) {
         val sp = vector.insert(cs, anim.spring(1))
-        spawn @icons info.ClassIcon(ci@1, ci@2, ci@0, units, character, sp)
+        spawn @icons info.ClassIcon(ci[1], ci[2], ci[0], units, character, sp)
     }
     spawn {
         loop on :Shop.denied until it.i == i {
@@ -278,9 +278,9 @@ task ShopCard (shop, i, x, y, character, units) {
 ;; The effects of a card that is bought, as `ShopCard:die`: at its icon
 ;; and at the icons of its classes.
 task CardGone (x, y, character, units, fx) {
-    spawn @fx vfx.SpawnEffect(x, y - 22, data.CHARACTERS@character.color, fx)
+    spawn @fx vfx.SpawnEffect(x, y - 22, data.CHARACTERS[character].color, fx)
     loop _, ci in card_classes(x, y, character) {
-        spawn @fx vfx.SpawnEffect(ci@1, ci@2 + 4, if class_lit(ci@0, units) => data.CLASSES@(ci@0).color => colors.bg@3, fx)
+        spawn @fx vfx.SpawnEffect(ci[1], ci[2] + 4, if class_lit(ci[0], units) => data.CLASSES[ci[0]].color => colors.bg[3], fx)
     }
 }
 
@@ -289,9 +289,9 @@ task CardGone (x, y, character, units, fx) {
 ;; The price of a unit of the party, or of one copy toward its next
 ;; level (`get_sale_price`).
 func sale_price (character, level, reserve) {
-    val t = data.CHARACTERS@character.tier
+    val t = data.CHARACTERS[character].tier
     val base = match level { 1 => t ; 2 => 2*t ; else => 6*t }
-    base + (reserve && (reserve@1*t*2 + reserve@0*t) || 0)
+    base + (reserve && (reserve[1]*t*2 + reserve[0]*t) || 0)
 }
 
 ;; A square of the party (`CharacterPart`): a unit with its level, or a
@@ -314,10 +314,10 @@ task CharacterPart (shop, row, x, u, copy, sc) {
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s)
     val level = copy || classes.unit_level(u)
-    val ramp = colors.RAMPS@(data.CHARACTERS@c.color_string)
+    val ramp = colors.RAMPS[data.CHARACTERS[c].color_string]
     ;; the colors of the square and of its digit, lit while the icon of
     ;; one of its classes is under the mouse
-    pin look = [ fill=data.CHARACTERS@c.color, digit=ramp@(-5) ]
+    pin look = [ fill=data.CHARACTERS[c].color, digit=ramp[-5] ]
     pin y = func () {
         40 + row.i*19
     }
@@ -339,8 +339,8 @@ task CharacterPart (shop, row, x, u, copy, sc) {
                     val _, my = eng.mouse()
                     val gy = math.max(40, math.min(my, 40 + (row.n - 1)*19))
                     eng.push(x, gy, 0, if copy => (sc || 1)*s.x => 1)
-                    eng.rect(x, gy, 14, 14, 3, 3, colors.bg@5)
-                    eng.print_centered(shared.pixul_font, to.string(level), x + 0.5, gy + 2, 0, 1, 1, colors.bg@10)
+                    eng.rect(x, gy, 14, 14, 3, 3, colors.bg[5])
+                    eng.print_centered(shared.pixul_font, to.string(level), x + 0.5, gy + 2, 0, 1, 1, colors.bg[10])
                     eng.pop()
                 }
             }
@@ -348,9 +348,9 @@ task CharacterPart (shop, row, x, u, copy, sc) {
     }
     spawn {
         loop e on :Shop.highlight {
-            if is.in(e.class, data.CHARACTERS@c.classes) {
-                set look.fill = if e.on => colors.bg@10 => data.CHARACTERS@c.color
-                set look.digit = if e.on => colors.bg@5 => ramp@(-5)
+            if is.in(e.class, data.CHARACTERS[c].classes) {
+                set look.fill = if e.on => colors.bg[10] => data.CHARACTERS[c].color
+                set look.digit = if e.on => colors.bg[5] => ramp[-5]
                 anim.spring_pull(s, if e.on => 0.2 => 0.05, 200, 10)
             }
         }
@@ -430,16 +430,16 @@ task Party (shop, run, fx, leveled) {
         val x = W - 30
         spawn @ps CharacterPart(shop, row, x, u)
         var px = x - 20
-        if u.reserve@1 == 1 {
+        if u.reserve[1] == 1 {
             spawn @ps CharacterPart(shop, row, px, u, 2)
             set px -= 20
         }
-        loop in u.reserve@0 {
+        loop in u.reserve[0] {
             spawn @ps CharacterPart(shop, row, px, u, 1, 0.9)
             set px -= 20
         }
         if u.character == leveled {
-            spawn @fx vfx.SpawnEffect(x, y, data.CHARACTERS@(u.character).color, fx)
+            spawn @fx vfx.SpawnEffect(x, y, data.CHARACTERS[u.character].color, fx)
         }
     }
     pin cls = classes.classes_of(run.units)
@@ -448,10 +448,10 @@ task Party (shop, run, fx, leveled) {
         spawn @ps info.ClassIcon((if #cls <= 6 => 319 => 308) + (i % w)*20, 45 + (i // w)*56, c, run.units, nil, anim.spring(1), true)
     }
     loop e on :Shop.move {
-        val a = rows@(e.from)
-        val b = rows@(e.to)
-        set rows@(e.from) = b
-        set rows@(e.to) = a
+        val a = rows[e.from]
+        val b = rows[e.to]
+        set rows[e.from] = b
+        set rows[e.to] = a
         set a.i = e.to
         set b.i = e.from
     }
@@ -469,7 +469,7 @@ task ItemCard (shop, i, x, y, p, sc) {
     set pub.spring = anim.spring(1)       ;; its spring, which the owner pulls
     val s = pub.spring
     if shop && shop.items {
-        set :out shop.items@i = pub      ;; the shop pulls its spring on `:Shop.item_up`
+        set :out shop.items[i] = pub      ;; the shop pulls its spring on `:Shop.item_up`
     }
     spawn anim.UISprings(s)
     val w = if shop => 40 => 30
@@ -480,7 +480,7 @@ task ItemCard (shop, i, x, y, p, sc) {
         mute <:draw> on :Card.out {
             loop on :draw {
                 eng.push(x, y, 0, (sc || 1)*s.x)
-                eng.rect(x, y, w, h, 6, 6, colors.bg@(-1))
+                eng.rect(x, y, w, h, 6, 6, colors.bg[-1])
                 eng.pop()
             }
         }
@@ -489,18 +489,18 @@ task ItemCard (shop, i, x, y, p, sc) {
     spawn {
         loop on :draw {
             eng.push(x, y, 0, (sc || 1)*s.x)
-            eng.draw_image(passives.IMAGES@(p.passive), x, y, 0, 0.8, 0.7, colors.fg@0)
+            eng.draw_image(passives.IMAGES[p.passive], x, y, 0, 0.8, 0.7, colors.fg[0])
             if shop && !fixed {
                 val px, py = x + w/2.5, y - h/2.5
                 ifs {
                   p.level == 1 => {
-                    eng.rect(px - 2, py, 2, 2, nil, nil, if p.xp >= 1 => colors.fg@0 => colors.bg@5)
-                    eng.rect(px + 2, py, 2, 2, nil, nil, colors.bg@5)
+                    eng.rect(px - 2, py, 2, 2, nil, nil, if p.xp >= 1 => colors.fg[0] => colors.bg[5])
+                    eng.rect(px + 2, py, 2, 2, nil, nil, colors.bg[5])
                   }
                   p.level == 2 => {
-                    eng.rect(px - 4, py, 2, 2, nil, nil, if p.xp >= 1 => colors.fg@0 => colors.bg@5)
-                    eng.rect(px, py, 2, 2, nil, nil, if p.xp >= 2 => colors.fg@0 => colors.bg@5)
-                    eng.rect(px + 4, py, 2, 2, nil, nil, colors.bg@5)
+                    eng.rect(px - 4, py, 2, 2, nil, nil, if p.xp >= 1 => colors.fg[0] => colors.bg[5])
+                    eng.rect(px, py, 2, 2, nil, nil, if p.xp >= 2 => colors.fg[0] => colors.bg[5])
+                    eng.rect(px + 4, py, 2, 2, nil, nil, colors.bg[5])
                   }
                 }
             }
@@ -561,7 +561,7 @@ task Build (run, iy) {
         val name = to.string(c, true)
         spawn @ps CharacterPart(nil, [ i=i, n=#run.units ], 20, u)
         spawn @ps shared.Text2(20 + 14 + eng.text_width(shared.pixul_font, name)/2, 40 + i*19,
-                        text.new([ [text=to.stringf("[%s]%s", data.CHARACTERS@c.color_string, name), font=shared.pixul_font, alignment=:left] ]))
+                        text.new([ [text=to.stringf("[%s]%s", data.CHARACTERS[c].color_string, name), font=shared.pixul_font, alignment=:left] ]))
     }
     loop i, p in run.passives || [] {
         spawn @ps ItemCard(nil, i, 120 + i*30, iy, p, 0.75)
@@ -579,15 +579,15 @@ func item_max_xp (level) {
 ;; Three characters for the cards, by the odds of the level of the shop,
 ;; not all of them without an attack (`set_cards`).
 func roll_cards (run) {
-    val odds = data.SHOP_ODDS@(run.shop_level)
+    val odds = data.SHOP_ODDS[run.shop_level]
     val cs = []
     loop {
         vector.clear(cs)
         loop in 3 {
             val tier = random.weighted(odds) + 1
-            set cs@+ = random.table(data.TIER_CHARACTERS@tier)
+            set cs[+] = random.table(data.TIER_CHARACTERS[tier])
         }
-        until cs -> iter.v -> any \{ data.CHARACTERS@it.attacks } -> iter.run
+        until cs -> iter.v -> any \{ data.CHARACTERS[it].attacks } -> iter.run
     }
     cs
 }
@@ -597,7 +597,7 @@ func roll_cards (run) {
 ;; (:leveled when the unit went up a level), or why not (:max_level,
 ;; :max_units; false when the gold is short).
 func shop_buy (run, character) {
-    val cost = data.CHARACTERS@character.tier
+    val cost = data.CHARACTERS[character].tier
     var u = nil
     loop _, o in run.units {
         if o.character == character {
@@ -610,22 +610,22 @@ func shop_buy (run, character) {
                 :max_level
             } else {
                 set run.gold -= cost
-                set u.reserve@0 += 1
+                set u.reserve[0] += 1
                 ifs {
-                    (u.level == 1) && (u.reserve@0 > 1) => {
-                        set u.reserve@0 = 0
+                    (u.level == 1) && (u.reserve[0] > 1) => {
+                        set u.reserve[0] = 0
                         set u.level = 2
                         return :leveled
                     }
-                    (u.level == 2) && (u.reserve@0 > 2) && (u.reserve@1 == 1) => {
-                        set u.reserve@1 = 0
-                        set u.reserve@0 = 0
+                    (u.level == 2) && (u.reserve[0] > 2) && (u.reserve[1] == 1) => {
+                        set u.reserve[1] = 0
+                        set u.reserve[0] = 0
                         set u.level = 3
                         return :leveled
                     }
-                    (u.level == 2) && (u.reserve@0 > 2) => {
-                        set u.reserve@1 += 1
-                        set u.reserve@0 = 0
+                    (u.level == 2) && (u.reserve[0] > 2) => {
+                        set u.reserve[1] += 1
+                        set u.reserve[0] = 0
                     }
                 }
                 true
@@ -634,7 +634,7 @@ func shop_buy (run, character) {
         #run.units >= max_units(run) => :max_units
         run.gold >= cost => {
             set run.gold -= cost
-            set run.units@+ = [ character=character, level=1, reserve=[0, 0] ]
+            set run.units[+] = [ character=character, level=1, reserve=[0, 0] ]
             true
         }
         else => false
@@ -643,10 +643,10 @@ func shop_buy (run, character) {
 
 ;; Sells a unit of the party, or a copy toward its next level.
 func shop_sell (run, i, copy) {
-    val u = run.units@i
+    val u = run.units[i]
     if copy {
         set run.gold += sale_price(u.character, copy)
-        set u.reserve@(copy - 1) -= 1
+        set u.reserve[copy - 1] -= 1
     } else {
         set run.gold += sale_price(u.character, u.level, u.reserve)
         vector.remove(run.units, i)
@@ -751,8 +751,8 @@ task ShopMain (run, shop) {
             do {
                 pin cs = tasks()
                 loop i in 3 {
-                    if run.cards@i {
-                        spawn @cs ShopCard(pub, i, cards_at@i, 75, run.cards@i, run.units)
+                    if run.cards[i] {
+                        spawn @cs ShopCard(pub, i, cards_at[i], 75, run.cards[i], run.units)
                     }
                 }
                 await :Shop.reroll
@@ -788,17 +788,17 @@ task ShopMain (run, shop) {
     ;; the buttons
     pin bs = tasks()
     spawn @bs ShopButton(pub, :reroll, 150, 18, \{
-        [ w=54, h=16, out="[bg10]reroll: [yellow]2", over="[fgm5]reroll: 2", color=colors.bg@1 ] })
+        [ w=54, h=16, out="[bg10]reroll: [yellow]2", over="[fgm5]reroll: 2", color=colors.bg[1] ] })
     spawn @bs ShopButton(pub, :lock, 205, 18, \{
         val t = if run.locked => "unlock" => "lock"
         [ w=(if run.locked => 44 => 32), h=16, out=(if run.locked => "[fgm5]" => "[bg10]") ++ t,
-          over="[fgm5]" ++ t, color=(if run.locked => colors.fg@0 => colors.bg@1) ] })
+          over="[fgm5]" ++ t, color=(if run.locked => colors.fg[0] => colors.bg[1]) ] })
     spawn @bs ShopButton(pub, :level, W/2, 18, \{
         [ w=16, h=16, out="[bg10]" ++ to.string(run.shop_level), over="[fgm5]" ++ to.string(run.shop_level),
-          color=colors.bg@1, xp=[max_xp(run.shop_level), run.shop_xp] ] },
+          color=colors.bg[1], xp=[max_xp(run.shop_level), run.shop_xp] ] },
         \{ info.of_shop_level(run.shop_level, run.shop_xp) })
     spawn @bs ShopButton(pub, :go, W - 90, H - 20, \{
-        [ w=28, h=18, out="[greenm5]GO!", over="[fgm5]GO!", color=colors.green@0 ] })
+        [ w=28, h=18, out="[greenm5]GO!", over="[fgm5]GO!", color=colors.green[0] ] })
     spawn @bs button.Button(pub, :restart, W/2 + 148, 18, "R", [ info=info.line("[fg]restart run") ])
     spawn @bs button.Button(pub, :guide, W/2 + 129, 18, "?", [ info=info.line("[fg]guide") ])
 
@@ -849,8 +849,8 @@ task ShopMain (run, shop) {
         }
         val but = (e ?? :Button.click) && e.but || :left     ;; a key acts as the left button
         ifs {
-            buy && run.cards@buy => {
-                val c = run.cards@buy
+            buy && run.cards[buy] => {
+                val c = run.cards[buy]
                 val ok = shop_buy(run, c)
                 emit :Shop.party [ leveled=(if ok == :leveled => c => nil) ]
                 match ok {
@@ -863,8 +863,8 @@ task ShopMain (run, shop) {
                     eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
                     coins()
                     emit :Shop.bought [ i=buy ]
-                    spawn @fx CardGone(cards_at@buy, 75, c, run.units, fx)
-                    set run.cards@buy = false
+                    spawn @fx CardGone(cards_at[buy], 75, c, run.units, fx)
+                    set run.cards[buy] = false
                     set_party_text()
                     emit :Shop.gold
                 } else {
@@ -873,10 +873,10 @@ task ShopMain (run, shop) {
                 }
             }
             e ?? :Shop.item_up => {
-                val p = run.passives@(e.i)
+                val p = run.passives[e.i]
                 if run.gold < 5 {
                     eng.play(snd.error1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                    anim.spring_pull(button.spring_of(items@(e.i)), 0.2, 200, 10)
+                    anim.spring_pull(button.spring_of(items[e.i]), 0.2, 200, 10)
                     emit :Message [ slot=:item, lines=gold_short ]
                 } else {
                     eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
@@ -893,25 +893,25 @@ task ShopMain (run, shop) {
                           }
                         }
                     }
-                    anim.spring_pull(button.spring_of(items@(e.i)), 0.2, 200, 10)
+                    anim.spring_pull(button.spring_of(items[e.i]), 0.2, 200, 10)
                     set run.gold -= 5
                     emit :Shop.gold
                 }
             }
             e ?? :Shop.item_sell => {
-                val p = run.passives@(e.i)
+                val p = run.passives[e.i]
                 eng.play(random.table([snd.coins1, snd.coins2, snd.coins3]), [pitch=random.float(0.95, 1.05), volume=0.5])
                 set run.gold += match p.level { 1 => 10 ; 2 => 20 ; else => 30 }
-                set run.pool@+ = p.passive
+                set run.pool[+] = p.passive
                 vector.remove(run.passives, e.i)
                 emit :Shop.items
                 emit :Shop.gold
             }
             e ?? :Shop.move => {
                 ;; the order of the party, saved (by the `defer` above)
-                val u = run.units@(e.from)
-                set run.units@(e.from) = run.units@(e.to)
-                set run.units@(e.to) = u
+                val u = run.units[e.from]
+                set run.units[e.from] = run.units[e.to]
+                set run.units[e.to] = u
             }
             e ?? :Shop.sell => {
                 coins()
@@ -922,10 +922,10 @@ task ShopMain (run, shop) {
             }
             (id == :reroll) && (but == :left) => {
                 if run.gold < 2 {
-                    error(button.spring_of(springs@(e.id)))
+                    error(button.spring_of(springs[e.id]))
                     emit :Message [ slot=:reroll, lines=gold_short ]
                 } else {
-                    switch(button.spring_of(springs@(e.id)))
+                    switch(button.spring_of(springs[e.id]))
                     set run.cards = roll_cards(run)
                     emit :Shop.reroll
                     set run.gold -= 2
@@ -934,14 +934,14 @@ task ShopMain (run, shop) {
             }
             (id == :lock) && (but == :left) => {
                 set run.locked = !run.locked
-                switch(button.spring_of(springs@(e.id)))
+                switch(button.spring_of(springs[e.id]))
             }
             (id == :level) && (but == :left) && (run.shop_level < 5) => {
                 if run.gold < 5 {
-                    error(button.spring_of(springs@(e.id)))
+                    error(button.spring_of(springs[e.id]))
                     emit :Message [ slot=:level, lines=gold_short ]
                 } else {
-                    switch(button.spring_of(springs@(e.id)))
+                    switch(button.spring_of(springs[e.id]))
                     set run.shop_xp += 1
                     if run.shop_xp >= max_xp(run.shop_level) {
                         set run.shop_xp = 0
@@ -953,10 +953,10 @@ task ShopMain (run, shop) {
             }
             (id == :level) && (but == :right) && (run.shop_level > 1) => {
                 if run.gold < 10 {
-                    error(button.spring_of(springs@(e.id)))
+                    error(button.spring_of(springs[e.id]))
                     emit :Message [ slot=:level, lines=gold_short ]
                 } else {
-                    switch(button.spring_of(springs@(e.id)))
+                    switch(button.spring_of(springs[e.id]))
                     set run.shop_xp = 0
                     set run.shop_level -= 1
                     set run.gold -= 10
@@ -970,7 +970,7 @@ task ShopMain (run, shop) {
                 eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
                 eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
                 eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg@0, text="[wavy, bg]restarting..." ]
+                emit @:global :goto [ screen=:restart, x=W/2, y=H/2, color=colors.fg[0], text="[wavy, bg]restarting..." ]
                 await false
             }
             (id == :go) && (but == :left) => {
@@ -980,13 +980,13 @@ task ShopMain (run, shop) {
                         lines=info.line("[fg]cannot start the round with [yellow]0 [fg]units") ]
                 } else {
                     eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
-                    if button.spring_of(springs@(e.id)) {
-                        anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)
+                    if button.spring_of(springs[e.id]) {
+                        anim.spring_pull(button.spring_of(springs[e.id]), 0.2, 200, 10)
                     }
                     eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
                     eng.play(snd.ui_transition1, [pitch=random.float(0.95, 1.05), volume=0.5])
                     emit @:global :goto [ screen=:arena, x=W - 90, y=H - 20,
-                        color=data.CHARACTERS@((random.table(run.units)).character).color,
+                        color=data.CHARACTERS[(random.table(run.units)).character].color,
                         text="[wavy, bg]level " ++ to.string(run.level) ++ "/" ++ to.string(25*(run.loop + 1)) ]
                     await false
                 }

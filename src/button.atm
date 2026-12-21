@@ -34,7 +34,7 @@ task Button (owner, id, x, y, label, opts) {
     set pub.spring = anim.spring(1)       ;; its spring, which the owner pulls
     val s = pub.spring
     if owner.springs {
-        set :out owner.springs@id = pub  ;; the owner pulls its spring on a click
+        set :out owner.springs[id] = pub  ;; the owner pulls its spring on a click
     }
     spawn anim.UISprings(s)
 
@@ -59,7 +59,7 @@ task Button (owner, id, x, y, label, opts) {
                 await :mouse.motion -> filter inside
             } with {
                 loop on :draw {
-                    draw(bg_color@0, t_out)
+                    draw(bg_color[0], t_out)
                 }
             }
         }
@@ -86,7 +86,7 @@ task Button (owner, id, x, y, label, opts) {
             }
         } with {
             loop on :draw {
-                draw(colors.fg@0, t_over)
+                draw(colors.fg[0], t_over)
             }
         }
     }

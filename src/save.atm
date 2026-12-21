@@ -36,8 +36,8 @@ func load (name) {
 ;; An achievement, as `state.achievement_x = true; system.save_state()`
 ;; with `steam.userStats.setAchievement`: once, saved with the state.
 func achieve (name) {
-    if !STATE.achievements@name {
-        set STATE.achievements@name = true
+    if !STATE.achievements[name] {
+        set STATE.achievements[name] = true
         eng.trace("achievement", name)
         save("state.atm", STATE)
     }
@@ -47,10 +47,10 @@ func achieve (name) {
 ;; it, which others may hold (the volumes are the engine's).
 func fill (t, s) {
     loop k, v in s {
-        if (t@k ?? :table) && (v ?? :table) {
-            fill(t@k, v)
+        if (t[k] ?? :table) && (v ?? :table) {
+            fill(t[k], v)
         } else {
-            set t@k = v
+            set t[k] = v
         }
     }
 }
@@ -73,7 +73,7 @@ func run_save (run) {
         locked = run.locked && run.cards && true, cards = run.locked && run.cards,
         units = run.units -> iter.v -> map \(u) {
             [ character=classes.unit_character(u), level=classes.unit_level(u),
-              reserve=[u.reserve && u.reserve@0 || 0, u.reserve && u.reserve@1 || 0] ]
+              reserve=[u.reserve && u.reserve[0] || 0, u.reserve && u.reserve[1] || 0] ]
         } -> to.vector,
         passives = run.passives -> iter.v -> map \{ [ passive=it.passive, level=it.level, xp=it.xp ] } -> to.vector,
         pool = run.pool || [],

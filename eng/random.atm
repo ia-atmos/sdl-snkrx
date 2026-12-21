@@ -58,7 +58,7 @@ func int (a, b) {
 
 ;; An element of a vector, as `random:table(t)`.
 func table (t) {
-    t@(below(#t))
+    t[below(#t)]
 }
 
 ;; True with a chance in percent, as `random:bool(chance)`.

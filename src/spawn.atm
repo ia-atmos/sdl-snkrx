@@ -37,10 +37,10 @@ task SpawnMarker (x, y) {
                 loop on :draw {
                     eng.push(x, y, r, s.x)
                     eng.push(x, y, r + math.pi/4)
-                    eng.rect(x, y, 24, 6, 4, 4, colors.red@0)
+                    eng.rect(x, y, 24, 6, 4, 4, colors.red[0])
                     eng.pop()
                     eng.push(x, y, r + 3*math.pi/4)
-                    eng.rect(x, y, 24, 6, 4, 4, colors.red@0)
+                    eng.rect(x, y, 24, 6, 4, 4, colors.red[0])
                     eng.pop()
                     eng.pop()
                 }
@@ -78,8 +78,8 @@ task SpawnN (A, p, n, pass, foes, fx, shots) {
     pin ss = tasks()
     loop i in (n || 4) {
         await 100ms
-        val o = offsets@(i % 5)
-        spawn @ss SpawnOne(A, p.x + o@0, p.y + o@1, pass, foes, fx, shots)
+        val o = offsets[i % 5]
+        spawn @ss SpawnOne(A, p.x + o[0], p.y + o[1], pass, foes, fx, shots)
     }
     await :all ss
 }
@@ -91,12 +91,12 @@ task SpawnOne (A, x, y, pass, foes, fx, shots) {
     if !pass && spawn_blocked(A, x, y) {
         set A.spawns_prevented += 1
     } else {
-        val ws = data.LEVELS@(A.level).elite_weights
+        val ws = data.LEVELS[A.level].elite_weights
         var sum = 0
         loop _, w in ws {
             set sum += w
         }
-        val elite = if random.bool(sum) => (data.LEVELS@(A.level).elite_types)@(random.weighted(ws)) => nil
+        val elite = if random.bool(sum) => (data.LEVELS[A.level].elite_types)[random.weighted(ws)] => nil
         spawn @foes seeker.Seeker(A, [x=x, y=y, level=A.level, elite=elite], fx, shots)
     }
 }
@@ -138,7 +138,7 @@ task MarkLater (A, ps, n, pass, foes, fx, shots) {
 ;; points, which lasts as the original's flag `spawning_enemies`.
 task SpawnDistributed (A, foes, fx, shots) {
     pin kinds = [:g4, :g4_4, :g4_4_4, :g2x4, :g3x4, :g4x2]   ;; "4", "4+4", "4+4+4", "2x4", "3x4", "4x2"
-    val kind = kinds@(random.weighted &[20, 20, 10, 15, 10, 15])
+    val kind = kinds[random.weighted &[20, 20, 10, 15, 10, 15]]
     pin ps = spawn_points(A)
     match kind {
         :g4 => par :all {

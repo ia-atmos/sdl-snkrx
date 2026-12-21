@@ -60,7 +60,7 @@ task Menu () {
     spawn {
         loop {
             await 2s
-            anim.spring_pull(button.spring_of(springs@:soundtrack), 0.025, 200, 10)
+            anim.spring_pull(button.spring_of(springs[:soundtrack]), 0.025, 200, 10)
         }
     }
 
@@ -72,7 +72,7 @@ task Menu () {
                 eng.play(snd.ui_transition2, [pitch=random.float(0.95, 1.05), volume=0.5])
                 eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
                 eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                emit @:global :goto [ screen=:buy_screen, x=W/2, y=H/2, color=colors.fg@0,
+                emit @:global :goto [ screen=:buy_screen, x=W/2, y=H/2, color=colors.fg[0],
                                       text="[wavy, bg]starting..." ]
                 await false
             }
@@ -82,7 +82,7 @@ task Menu () {
             \{ is.in(it, [:soundtrack, :discord]) } => {
                 ;; a page in the browser, as `system.open_url`
                 eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
-                anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)
+                anim.spring_pull(button.spring_of(springs[e.id]), 0.2, 200, 10)
                 eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
                 eng.open_url(if id == :soundtrack => "https://kubbimusic.com/album/ember"
                                                    => "https://discord.gg/4d6GWmChKY")

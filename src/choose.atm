@@ -25,12 +25,12 @@ task PassiveCard (screen, i, x, y, passive) {
     pin s = anim.spring(1)
     anim.spring_pull(s, 0.2, 200, 10)
     spawn anim.UISprings(s)
-    pin name = text.new([ [text="[fg, wavy_mid]" ++ data.PASSIVES@passive.name, font=shared.pixul_font, alignment=:center] ])
+    pin name = text.new([ [text="[fg, wavy_mid]" ++ data.PASSIVES[passive].name, font=shared.pixul_font, alignment=:center] ])
     spawn {
         loop on :draw {
             eng.push(x, y, 0, s.x)
             text.draw(name, x, y - 20)
-            eng.draw_image(passives.IMAGES@passive, x, y + 24, 0, 1, 1, colors.fg@0)
+            eng.draw_image(passives.IMAGES[passive], x, y + 24, 0, 1, 1, colors.fg[0])
             eng.pop()
         }
     }
@@ -53,13 +53,13 @@ task PassiveCard (screen, i, x, y, passive) {
                 }
             } with {
                 await info.InfoText(W/2, H/2 + H/4 - 6,
-                    [ [text=data.PASSIVES@passive.description, font=shared.pixul_font, alignment=:center, height_multiplier=1.25] ], true)
+                    [ [text=data.PASSIVES[passive].description, font=shared.pixul_font, alignment=:center, height_multiplier=1.25] ], true)
             }
         }
     } with {
         ;; the keys 1, 2, 3, which pick the passives in order
         pin DIGITS = &['1', '2', '3']
-        loop on :key.dn until it.char == DIGITS@i {
+        loop on :key.dn until it.char == DIGITS[i] {
             emit @screen :Passive.pick [ i=i ]
         }
     }
@@ -98,7 +98,7 @@ task ChoosePassive (A, ui) {
     pin bs = tasks()
     spawn @bs shop.ShopButton(me, :reroll, W - 40, H - 40, \{
         [ w=60, h=16, out="[bg10]reroll: [yellow]" ++ to.string(price.reroll),
-          over="[fgm5]reroll: " ++ to.string(price.reroll), color=colors.bg@(-2) ] })
+          over="[fgm5]reroll: " ++ to.string(price.reroll), color=colors.bg[-2] ] })
     loop {
         val picked = do {
             pin cs = tasks()
@@ -107,7 +107,7 @@ task ChoosePassive (A, ui) {
             loop i in 4 {
                 if #run.pool > 0 {
                     val p = random.table_remove(run.pool)
-                    set cards@+ = p
+                    set cards[+] = p
                     spawn @cs PassiveCard(me, i, W/2 - w/2 + i*90 + 35 + 45, H/2 - (if (i % 2) == 0 => 20 => 0), p)
                 }
             }
@@ -120,11 +120,11 @@ task ChoosePassive (A, ui) {
                     (e.id == :reroll) && (e.but == :left) => {
                         if run.gold < price.reroll {
                             eng.play(snd.error1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                            anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)
+                            anim.spring_pull(button.spring_of(springs[e.id]), 0.2, 200, 10)
                             emit @me :Message [ slot=:reroll, lines=info.line("[fg]not enough gold") ]
                         } else {
                             eng.play(snd.ui_switch2, [pitch=random.float(0.95, 1.05), volume=0.5])
-                            anim.spring_pull(button.spring_of(springs@(e.id)), 0.2, 200, 10)
+                            anim.spring_pull(button.spring_of(springs[e.id]), 0.2, 200, 10)
                             set run.gold -= price.reroll
                             set price.reroll = 5
                             break(:reroll)
@@ -137,19 +137,19 @@ task ChoosePassive (A, ui) {
             ;; the chosen one joins the run; the others go back to the pool
             loop i, p in cards {
                 if i == picked {
-                    set run.passives@+ = [ passive=p, level=1, xp=0 ]
+                    set run.passives[+] = [ passive=p, level=1, xp=0 ]
                 } else {
-                    set run.pool@+ = p
+                    set run.pool[+] = p
                 }
             }
             if picked != nil {
                 eng.play(snd.ui_switch1, [pitch=random.float(0.95, 1.05), volume=0.5])
-                eng.trace("passive", cards@picked)
+                eng.trace("passive", cards[picked])
             }
             break
         }
         loop _, p in cards {
-            set run.pool@+ = p
+            set run.pool[+] = p
         }
     }
     ;; the global time comes back in 0.25s before the transition (the main

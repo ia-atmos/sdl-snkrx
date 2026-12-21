@@ -15,7 +15,7 @@ spawn input.Input()
 
 pin ps = []
 loop _, p in passives.POOL {
-    set ps@+ = [ passive=p, level=3, xp=0 ]
+    set ps[+] = [ passive=p, level=3, xp=0 ]
 }
 pin run = [ level=6, loop=0, gold=40, units=[
     [:vagrant, 3], [:archer, 3], [:scout, 3], [:wizard, 3], [:swordsman, 3], [:squire, 3],

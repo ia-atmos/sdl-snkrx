@@ -14,8 +14,8 @@ pin rs = []
 pin ss = []
 loop i in 3 {
     val r = phys.body(w, [], :dynamic, 100 + i, 100, :enemy, [:rect, 14, 6])
-    set rs@+ = r
-    set ss@+ = steer.steerable(r.b, 100, 2000, 2*math.pi, 2)
+    set rs[+] = r
+    set ss[+] = steer.steerable(r.b, 100, 2000, 2*math.pi, 2)
 }
 pin wr = []
 phys.body(w, wr, :dynamic, 240, 200, :enemy, [:rect, 14, 6])
@@ -38,10 +38,10 @@ loop st_ on :step {
     if eng.tick() % 60 == 0 {
         pin out = [to.string(eng.tick())]
         loop _, r in rs {
-            set out@+ = f(r.x) ++ "," ++ f(r.y)
+            set out[+] = f(r.x) ++ "," ++ f(r.y)
         }
         val x, y = phys.body_pos(wr.b)
-        set out@+ = "wander " ++ f(x) ++ "," ++ f(y)
+        set out[+] = "wander " ++ f(x) ++ "," ++ f(y)
         print(vector.join(out, "  "))
     }
     until eng.tick() == 240

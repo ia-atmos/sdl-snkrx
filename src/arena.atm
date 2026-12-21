@@ -83,7 +83,7 @@ task Wall (A, x1, y1, x2, y2) {
     }
     pin vs = rect_vertices(x1, y1, x2, y2)
     loop on :draw {
-        eng.polygon(vs, colors.bg@(-1))
+        eng.polygon(vs, colors.bg[-1])
     }
 }
 
@@ -154,14 +154,14 @@ task Arena (A, enemies) {
     spawn {
         loop on :draw {
             eng.pop()
-            eng.canvas_draw_outside(shared.STARS, A.x1, A.y1, A.x2, A.y2, colors.white@0)
+            eng.canvas_draw_outside(shared.STARS, A.x1, A.y1, A.x2, A.y2, colors.white[0])
         }
     }
     pin ui = tasks()
     pin spawns = tasks()
 
     loop _, rect in arena_walls(A) {
-        spawn @main Wall(A, rect@0, rect@1, rect@2, rect@3)
+        spawn @main Wall(A, rect[0], rect[1], rect[2], rect[3])
     }
     spawn shared.Stars()
 
@@ -195,11 +195,11 @@ task Arena (A, enemies) {
             pin ps = []
             loop _, u in A.units {
                 if classes.has_class(u, :psyker) {
-                    set ps@+ = u
+                    set ps[+] = u
                 }
             }
             pin orb = \(u) {
-                [ x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg@0, v=200,
+                [ x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg[0], v=200,
                   dmg=u.dmg, character=:psyker, parent=u ]
             }
             loop _, u in ps {
@@ -256,7 +256,7 @@ task Arena (A, enemies) {
             :menu => await false
             :fixed => {
                 loop _, e in enemies {
-                    spawn @foes seeker.Seeker(A, [x=e@0, y=e@1, level=e@2, elite=e@3, boss=e@4], effects, shots)
+                    spawn @foes seeker.Seeker(A, [x=e[0], y=e[1], level=e[2], elite=e[3], boss=e[4]], effects, shots)
                 }
                 await levels.Quiet(A, foes, spawns)
             }

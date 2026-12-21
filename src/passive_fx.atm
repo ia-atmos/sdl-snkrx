@@ -25,7 +25,7 @@ func mages (A) {
     val out = []
     loop _, u in A.units {
         if classes.has_class(u, :mage) {
-            set out@+ = u
+            set out[+] = u
         }
     }
     out
@@ -43,7 +43,7 @@ task Passives (A, fx, shots) {
         if #ms > 0 {
             var m = random.table(ms)
             loop in 1000 {
-                while !data.CHARACTERS@(m.character).attacks
+                while !data.CHARACTERS[m.character].attacks
                 set m = random.table(ms)
             }
             set m.awakening_aspd_m = passives.lv(awakening, 1.5, 1.75, 2)
@@ -105,7 +105,7 @@ task DivinePunishment (A, fx) {
         }
         loop _, e in A.enemies {
             act.hit(e, 10*n)
-            spawn @fx vfx.LightningLine([x=e.x, y=e.y - 32], e, colors.blue@0, fx)
+            spawn @fx vfx.LightningLine([x=e.x, y=e.y - 32], e, colors.blue[0], fx)
             eng.play(random.table([snd.spark1, snd.spark2, snd.spark3]), [pitch=random.float(0.9, 1.1), volume=0.3])
         }
     }
@@ -116,7 +116,7 @@ task Shoot5 (A, fx, shots) {
     pin bs = tasks()
     loop {
         await 330ms
-        val u = A.units@4
+        val u = A.units[4]
         if u {
             val t = attack.closest_enemy(A, u.x, u.y, 96)
             val r = if t => act.angle_to(u, t.x, t.y) => random.float(0, 2*math.pi)
@@ -130,7 +130,7 @@ task Death6 (A) {
     loop {
         await 3s
         eng.play(snd.flagellant1, [pitch=random.float(0.95, 1.05), volume=0.4])
-        val u = A.units@5
+        val u = A.units[5]
         if u {
             eng.play(snd.hit2, [pitch=random.float(0.95, 1.05), volume=0.4])
             act.hit(u, 0.1*u.max_hp)
@@ -142,9 +142,9 @@ task Death6 (A) {
 task Psycholeak (A, fx) {
     loop {
         await 10s
-        val u = A.units@0
+        val u = A.units[0]
         if u {
-            spawn @fx attack.Projectile(A, [x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg@0,
+            spawn @fx attack.Projectile(A, [x=u.x + 24*math.cos(u.r), y=u.y + 24*math.sin(u.r), r=0, color=colors.fg[0],
                 v=200, dmg=u.dmg, character=:psyker, parent=u], fx)
         }
     }
@@ -167,7 +167,7 @@ task OuroborosR (A, l, fx, shots) {
     pin bs = tasks()
     loop {
         await(passives.lv(l, 500ms, 330ms, 250ms))
-        val lead = A.units@0
+        val lead = A.units[0]
         if lead && (input.mouse_turning(A, 1) || input.held_for(:right, 1)) {
             val t = attack.closest_enemy(A, lead.x, lead.y, 96)
             val u = random.table(A.units)
@@ -214,7 +214,7 @@ task UnitPassives (A, u) {
 task Grows (u, k, d, v) {
     loop {
         await(d)
-        set u@k += v
+        set u[k] += v
     }
 }
 

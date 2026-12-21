@@ -42,8 +42,8 @@ import math, os, to, bit
 ;; renderer (`eg_init_post`, `eg_flush`).
 do {
     val sc = `:number.float eg_init_pre()`
-    sdl.window [ title="SNKRX", width=math.floor(480*sc + 0.5), height=math.floor(270*sc + 0.5),
-                 fps=60, fixed=true, passes=[:advance, :draw, :overlay], clear=false ]
+    sdl.window([ title="SNKRX", width=math.floor(480*sc + 0.5), height=math.floor(270*sc + 0.5),
+                 fps=60, fixed=true, passes=[:advance, :draw, :overlay], clear=false ])
     `eg_init_post();`
 }
 defer {
@@ -226,7 +226,7 @@ func rgba (r, g, b, a) {
 
 ;; A color from "#rrggbb".
 func hex (s) {
-    val n = to.number("0x" ++ s@(1, #))
+    val n = to.number("0x" ++ s[1, #])
     bit.or(bit.shl(n, 8), 0xFF)
 }
 
@@ -299,7 +299,7 @@ func sound (file, kind) {
 ;; Plays a sound, as `sound:play{pitch=, volume=}`: an instance.
 func play (snd, opts) {
     val i = snd.i
-    val v = (opts && opts.volume || 1) * VOLUME@(snd.kind)
+    val v = (opts && opts.volume || 1) * VOLUME[snd.kind]
     val p = opts && opts.pitch || 1
     val l = opts && opts.loop
     `:number eg_snd_play(eg_int($i), eg_dbl($v), eg_dbl($p), a_truthy($l))`

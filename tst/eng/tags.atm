@@ -5,7 +5,7 @@ val colors = import "../../eng/color.atm"
 val text = import "../../eng/text.atm"
 
 val main = eng.canvas(true, true)
-eng.background(colors.bg@0)
+eng.background(colors.bg[0])
 pin fat   = eng.font("FatPixelFont", 8)
 pin pixul = eng.font("PixulBrush", 8)
 

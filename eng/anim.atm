@@ -106,13 +106,13 @@ task During (dur, f) {
 task Tween (dur, target, source, method) {
     pin from = []
     loop k in source {
-        set from@k = target@k
+        set from[k] = target[k]
     }
     val f = method || linear
     await During(dur, \(timer) {
         val t = f(timer / dur)
         loop k, v in source {
-            set target@k = lerp(t, from@k, v)
+            set target[k] = lerp(t, from[k], v)
         }
     })
 }
@@ -124,7 +124,7 @@ task Tween (dur, target, source, method) {
 task TweenReal (dur, target, source, method) {
     pin from = []
     loop k in source {
-        set from@k = target@k
+        set from[k] = target[k]
     }
     val f = method || linear
     val end = math.floor(dur*1000000 + 0.5)    ;; in whole microseconds
@@ -133,7 +133,7 @@ task TweenReal (dur, target, source, method) {
         set timer = math.min(timer + e.us, end)
         val t = if end > 0 => f(timer / end) => 1
         loop k, v in source {
-            set target@k = lerp(t, from@k, v)
+            set target[k] = lerp(t, from[k], v)
         }
         until timer >= end
     }
