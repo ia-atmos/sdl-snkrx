@@ -31,7 +31,7 @@ mkdir -p ext
 # are their lang-next since atmos#205; the events of lang a18129be (no
 # `emit @:task`); `pub` is the running task (lang 2bbc8ab6, atmos#229);
 # the migration of lang MIGRATE.md to 6842f5be (2026-12-19)
-ATMOS_REV=0b21c713  # branch main of ia-atmos/lang
+ATMOS_REV=362e041a  # branch main of ia-atmos/lang
 ENVSDL_REV=e959650  # branch main of ia-atmos/env-sdl
 BOX2D_REV=v3.1.1
 SNKRX_REV=6b93a64
